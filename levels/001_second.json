@@ -8,6 +8,17 @@
   "spawn": [32, 192],
   "background": "backgrounds",
   "background_frame": 0,
+  "enemies": [
+    {
+      "type": "arduino"
+    },
+    {
+      "type": "esp"
+    },
+    {
+      "type": "stm"
+    }
+  ],
   "solids": [
     {
       "rect": [0, 208, 512, 16],

@@ -15,6 +15,13 @@ void init_player_stats(struct player_stats *s){
     s->invincibility = false;
 }
 
+void player_award_leds(struct player_stats *s, int amount, int points){
+    s->LEDs += amount;
+    s->score += points;
+    s->lives += s->LEDs / 100;
+    s->LEDs %= 100;
+}
+
 void init_enemy_stats(struct enemy_stats *s, enemy_type type){
     switch (type){
         case ENEMY_TYPE_ARDUINO:

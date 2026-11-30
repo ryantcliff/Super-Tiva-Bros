@@ -80,7 +80,7 @@ class Render:
 	def add_object(self, game_object):
 		self.objects.append(game_object)
 
-	def draw(self, led_count=0):
+	def draw(self, led_count=0, score=0, lives=3):
 		self.screen.fill((0, 0, 0))
 		objects = sorted(
 			self.objects,
@@ -101,8 +101,13 @@ class Render:
 				sprite.image,
 				(screen_x, screen_y)
 			)
-		label = self.hud_font.render(f"LEDs: {led_count}", True, (255, 255, 255))
-		self.screen.blit(label, (8, 8))
+		for message, x in (
+			(f"LEDs: {led_count}/100", 5),
+			(f"Score: {score}", 95),
+			(f"Lives: {lives}", 203),
+		):
+			label = self.hud_font.render(message, True, (255, 255, 255))
+			self.screen.blit(label, (x, 8))
 		pygame.display.flip()
 
 	def tick(self, fps=60):

@@ -32,6 +32,7 @@ def read_item_types():
         if effect["kind"] != "increment_counter" or effect["counter"] != "leds":
             raise ValueError(f"Unsupported item effect: {name}")
         integer(effect["amount"], f"{name}: effect amount", 1, 65535)
+        integer(definition["points"], f"{name}: points", 0, 65535)
     return item_types
 
 def read_levels():
@@ -149,6 +150,7 @@ def generate(levels):
         "    ItemEffectKind effect_kind;",
         "    ItemCounter effect_counter;",
         "    uint16_t effect_amount;",
+        "    uint16_t points;",
         "} LevelItem;", "",
         "typedef struct {",
         "    LevelID id;", "    uint16_t width;", "    uint16_t height;",
@@ -189,7 +191,8 @@ def generate(levels):
                     f"    {{ITEM_TYPE_{item['type'].upper()}, {{{x}, {y}, {w}, {h}}}, "
                     f"ITEM_EFFECT_{effect['kind'].upper()}, "
                     f"ITEM_COUNTER_{effect['counter'].upper()}, "
-                    f"{effect['amount']}u}},"
+                    f"{effect['amount']}u, "
+                    f"{item_types[item['type']]['points']}u}},"
                 )
             source += ["};", ""]
 

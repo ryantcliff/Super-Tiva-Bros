@@ -1,0 +1,51 @@
+{
+    "schema_version": 1,
+    "types": {
+        "ones": {
+            "id": 0,
+            "sprite": {
+                "folder": "projectile_sprites",
+                "frame": 0
+            },
+            "hitbox": [8, 8],
+            "speed": 180,
+            "gravity": 900,
+            "damage": 1,
+            "lifetime_ms": 3000,
+            "bounces": true,
+            "pierces": false,
+            "impact_effect": "knockback"
+        },
+        "zeros": {
+            "id": 1,
+            "sprite": {
+                "folder": "projectile_sprites",
+                "frame": 1
+            },
+            "hitbox": [8, 8],
+            "speed": 180,
+            "gravity": 900,
+            "damage": 1,
+            "lifetime_ms": 3000,
+            "bounces": false,
+            "pierces": true,
+            "impact_effect": "freeze"
+        },
+        "static": {
+            "id": 2,
+            "sprite": {
+                "folder": "projectile_sprites",
+                "frame": 2
+            },
+            "hitbox": [8, 8],
+            "speed": 180,
+            "gravity": 0,
+            "damage": 1,
+            "lifetime_ms": 3000,
+            "bounces": false,
+            "pierces": false,
+            "impact_effect": null
+        }
+    } 
+
+}

@@ -40,6 +40,7 @@ typedef struct enemy_stats{
 
 void init_game_stats(struct game_stats *s);
 void init_player_stats(struct player_stats *s);
+void player_award_leds(struct player_stats *s, int amount, int points);
 void init_enemy_stats(struct enemy_stats *s, enemy_type type);
 
 #endif

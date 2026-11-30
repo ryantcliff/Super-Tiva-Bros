@@ -39,6 +39,11 @@ size_t protocol_encode(
     }
     packet[14u + PROTOCOL_ITEM_BYTES] = (uint8_t)(snapshot->led_count & 0xFFu);
     packet[15u + PROTOCOL_ITEM_BYTES] = (uint8_t)(snapshot->led_count >> 8u);
+    packet[16u + PROTOCOL_ITEM_BYTES] = (uint8_t)(snapshot->score & 0xFFu);
+    packet[17u + PROTOCOL_ITEM_BYTES] = (uint8_t)(snapshot->score >> 8u);
+    packet[18u + PROTOCOL_ITEM_BYTES] = (uint8_t)(snapshot->score >> 16u);
+    packet[19u + PROTOCOL_ITEM_BYTES] = (uint8_t)(snapshot->score >> 24u);
+    packet[20u + PROTOCOL_ITEM_BYTES] = snapshot->lives;
 
     // todo: enemies and other stuff
     
