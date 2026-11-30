@@ -13,6 +13,7 @@ static const LevelSolid level_0_solids[] = {
 static const LevelSolid level_1_solids[] = {
     {0, 208, 512, 16},
     {96, 160, 48, 16},
+    {112, 160, 16, 16},
     {224, 144, 64, 16},
     {368, 176, 16, 32},
     {416, 160, 48, 16},

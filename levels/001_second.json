@@ -22,11 +22,15 @@
   "solids": [
     {
       "rect": [0, 208, 512, 16],
-      "sprite": null
+      "sprite": "ground"
     },
     {
       "rect": [96, 160, 48, 16],
       "sprite": "brick"
+    },
+    {
+      "rect": [112, 160, 16, 16],
+      "sprite": "question_block"
     },
     {
       "rect": [224, 144, 64, 16],
