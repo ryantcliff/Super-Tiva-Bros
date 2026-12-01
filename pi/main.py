@@ -120,10 +120,11 @@ def build_level_scene(renderer, level_id, tivo):
 
 	if goal is not None and goal["type"] == "flagpole":
 		gx, gy, _, pole_height = goal["rect"]
+		pole_x = gx - 4
 
 		flagpole = RenderObject(
 			"interactable_sprites",
-			gx,
+			pole_x,
 			gy,
 			layer=2,
 		)
@@ -132,6 +133,7 @@ def build_level_scene(renderer, level_id, tivo):
 		pole_sprite.image = pygame.transform.scale(
 			pole_sprite.image, (pole_sprite.image.get_width(), pole_height)
 		)
+		flagpole.set_position()
 		renderer.add_object(flagpole)
 
 		flag_top = gy + 8
@@ -139,7 +141,7 @@ def build_level_scene(renderer, level_id, tivo):
 		flag.set_sprite(2)  # 02_guat_flag.png
 		flag_image = flag.get_sprite().image
 		flag_travel = max(0, pole_height - 8 - flag_image.get_height())
-		flag.set_position(gx + 8 - flag_image.get_width(), flag_top)
+		flag.set_position(pole_x + 8 - flag_image.get_width(), flag_top)
 		renderer.add_object(flag)
 
 		door = goal.get("door")
