@@ -26,7 +26,7 @@
         },
         "jump": {
             "files": [
-                "music/mario-jump-sound-effect-1.mp3"
+                "music/maro-jump-sound-effect_1.mp3"
             ],
             "loop": false,
             "volume": 0.4

@@ -211,11 +211,11 @@ def main(argv=None) -> int:
 						if snapshot.fall_count != previous_snapshot.fall_count:
 							play_sound_event("die")
 
-						if flag_clip_playing and not pygame.mixer.music.get_busy():
-							flag_clip_playing = False
-							flag_audio_done = True
-
-						previous_snapshot = snapshot
+				if flag_clip_playing and not pygame.mixer.music.get_busy():
+						flag_clip_playing = False
+						flag_audio_done = True
+					
+				previous_snapshot = snapshot
 				
 				for i, item in enumerate(item_objects):
 					item.visible = not bool(
