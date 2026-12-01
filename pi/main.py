@@ -83,32 +83,34 @@ def build_level_scene(renderer, level_id, tivo):
 	add_level_tiles(renderer, {"solids": level.get("decor", [])})
 	add_level_tiles(renderer, level)
 	add_level_tiles(renderer, {
-        "solids": [
-            {
-                "rect": block["rect"],
-                "sprite": "question_block" if block["kind"] == "question" else "brick",
-            }
-            for block in level.get("reward_blocks", [])
-            if block["kind"] in ("question", "brick")
-        ]
-    })
-
-    for pipe in level.get("pipes", []):
-        if pipe.get("mouth") != "top":
-            continue
-        x, y, _, height = pipe["rect"]
-        tiles = [
-            {"rect": [x, y, 16, 16], "sprite": "pipe_top_left"},
-            {"rect": [x + 16, y, 16, 16], "sprite": "pipe_top_right"},
-        ]
-        for tile_y in range(y + 16, y + height, 16):
-            tiles.extend(
-                [
-                    {"rect": [x, tile_y, 16, 16], "sprite": "pipe_body_left"},
-                    {"rect": [x + 16, tile_y, 16, 16], "sprite": "pipe_body_right"},
-                ]
-            )
-            add_level_tiles(renderer, {"solids": tiles})
+		"solids": [
+			{
+				"rect": block["rect"],
+				"sprite": "question_block" if block["kind"] == "question" else "brick",
+				}
+			for block in level.get("reward_blocks", [])
+			if block["kind"] in ("question", "brick")
+			]
+		})
+	
+	for pipe in level.get("pipes", []):
+		if pipe.get("mouth") != "top":
+			continue
+		x, y, _, height = pipe["rect"]
+		tiles = [
+			{"rect": [x, y, 16, 16], "sprite": "pipe_top_left"},
+			{"rect": [x + 16, y, 16, 16], "sprite": "pipe_top_right"},
+			]
+		
+		for tile_y in range(y + 16, y + height, 16):
+			tiles.extend(
+				[
+					{"rect": [x, tile_y, 16, 16], "sprite": "pipe_body_left"},
+					{"rect": [x + 16, tile_y, 16, 16], "sprite": "pipe_body_right"},
+					]
+					)
+		
+		add_level_tiles(renderer, {"solids": tiles})
 
 
 	flag = None
