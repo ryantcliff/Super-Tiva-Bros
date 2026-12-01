@@ -48,12 +48,16 @@ typedef struct {
     size_t solid_count;
    LevelSolid goal;
    uint8_t has_goal;
+   LevelSolid goal_door;
     const LevelItem *items;
     size_t item_count;
+   uint8_t has_arduino;
+   int16_t arduino_x;
+   int16_t arduino_y;
 } LevelDefinition;
 
 const LevelDefinition *level_get(LevelID id);
 const LevelDefinition *level_get_next(LevelID id);
 
-#define LEVEL_MAX_ITEMS 3
+#define LEVEL_MAX_ITEMS 1
 #endif

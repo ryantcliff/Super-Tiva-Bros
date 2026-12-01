@@ -30,6 +30,10 @@ SPRITE_TYPES = {
 	"brick": ("block_sprites", 1),
 	"ground": ("block_sprites", 0),
 	"question_block": ("block_sprites", 2),
+	"pipe_body_left": ("pipe_sprites", 0),
+	"pipe_body_right": ("pipe_sprites", 1),
+	"pipe_top_left": ("pipe_sprites", 2),
+	"pipe_top_right": ("pipe_sprites", 3),
 }
 
 def load_level(level_id):

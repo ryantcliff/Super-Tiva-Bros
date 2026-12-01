@@ -34,6 +34,7 @@ def build_level_scene(renderer, level_id, tivo):
 	renderer.objects.clear()
 
 	renderer.add_object(background)
+	add_level_tiles(renderer, {"solids": level.get("decor", [])})
 	add_level_tiles(renderer, level)
 
 	goal = level.get("goal")
@@ -49,6 +50,12 @@ def build_level_scene(renderer, level_id, tivo):
 		)
 		flagpole.set_sprite(3)
 		renderer.add_object(flagpole)
+		door = goal.get("door")
+		if door is not None:
+			dx, dy, _, _ = door["rect"]
+			door_object = RenderObject("interactable_sprites", dx, dy, layer=2)
+			door_object.set_sprite(0)
+			renderer.add_object(door_object)
 
 	item_objects = []
 	for item in level.get("items", []):

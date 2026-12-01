@@ -43,7 +43,7 @@
 			"contains": null,
 			"after_hit": null
 		},
-		"question": {
+		"question_block": {
 			"id": 3,
 			"sprite": {
 				"folder": "block_sprites",
@@ -53,9 +53,23 @@
 			"collision": "solid",
 			"breakable": false,
 			"points_on_break": 0,
-			"on_hit": "release_item",
+			"on_hit": null,
 			"contains": null,
-			"after_hit": "brick"
+			"after_hit": null
+		},
+		"underground_brick": {
+			"id": 4,
+			"sprite": {
+				"folder": "block_sprites",
+				"frame": 5
+			},
+			"hitbox": [16, 16],
+			"collision": "solid",
+			"breakable": false,
+			"points_on_break": 0,
+			"on_hit": null,
+			"contains": null,
+			"after_hit": null
 		}
 	}
 }

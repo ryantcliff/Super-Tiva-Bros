@@ -1,0 +1,13 @@
+{
+    "schema_version": 1,
+    "types": {
+        "knockback": {
+            "id": 0,
+            "kind": "impulse"
+        },
+        "freeze": {
+            "id": 1,
+            "kind": "disable_movement"
+        }
+    }
+}

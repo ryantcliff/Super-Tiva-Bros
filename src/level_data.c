@@ -4,10 +4,15 @@
 #define ARRAY_COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
 static const LevelSolid level_0_solids[] = {
-    {0, 208, 512, 16},
-    {176, 176, 48, 16},
-    {320, 160, 64, 16},
-    {272, 176, 16, 32},
+    {0, 208, 560, 16},
+    {592, 208, 432, 16},
+    {128, 160, 80, 16},
+    {256, 192, 32, 16},
+    {368, 176, 32, 32},
+    {448, 176, 64, 16},
+    {704, 192, 32, 16},
+    {736, 176, 48, 32},
+    {784, 192, 32, 16},
 };
 
 static const LevelSolid level_1_solids[] = {
@@ -19,15 +24,9 @@ static const LevelSolid level_1_solids[] = {
     {416, 160, 48, 16},
 };
 
-static const LevelItem level_0_items[] = {
-    {ITEM_TYPE_LED, {128, 192, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
-    {ITEM_TYPE_LED, {240, 192, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
-    {ITEM_TYPE_LED, {400, 192, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
-};
-
 static const LevelDefinition levels[] = {
-    {LEVEL_ID_START, 512, 224, 100.0f, 192.0f, level_0_solids, ARRAY_COUNT(level_0_solids), {464, 64, 16, 144}, 1u, level_0_items, ARRAY_COUNT(level_0_items)},
-    {LEVEL_ID_SECOND, 512, 224, 32.0f, 192.0f, level_1_solids, ARRAY_COUNT(level_1_solids), {0, 0, 0, 0}, 0u, NULL, 0u},
+    {LEVEL_ID_START, 1024, 224, 32.0f, 192.0f, level_0_solids, ARRAY_COUNT(level_0_solids), {880, 64, 16, 144}, 1u, {976, 176, 16, 32}, NULL, 0u, 0u, 0, 0},
+    {LEVEL_ID_SECOND, 512, 224, 32.0f, 192.0f, level_1_solids, ARRAY_COUNT(level_1_solids), {0, 0, 0, 0}, 0u, {0, 0, 0, 0}, NULL, 0u, 1u, 200, 192},
 };
 
 const LevelDefinition *level_get(LevelID id) {
