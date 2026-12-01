@@ -62,12 +62,22 @@ def read_item_types():
         ITEM_TYPES_FILE.read_text(encoding="utf-8")
     )["types"]
     for name, definition in item_types.items():
-        effect = definition["effect"]
-        if effect["kind"] != "increment_counter" or effect["counter"] != "leds":
-            raise ValueError(f"Unsupported item effect: {name}")
-        integer(effect["amount"], f"{name}: effect amount", 1, 65535)
         integer(definition["points"], f"{name}: points", 0, 65535)
+        effects = definition.get("effects")
+        if not isinstance(effects, list) or not effects:
+            raise ValueError(f"{name}: effects must be a populated list")
+
+        for effect in effects:
+            if not isinstance(effect, dict) or not isinstance(effect.get("kind"), str):
+                raise ValueError(f"{name}: each effects needs a kind")
+
+            if effect["kind"] == "increment_counter":
+                if effect.get("counter") not in ("leds", "health", "lives"):
+                    raise ValueError(f"{name}: unknown counter")
+                integer(effect.get("amount"), f"{name}: effect amount", 1, 65535)
+
     return item_types
+
 
 def read_levels(types):
     paths = sorted(LEVELS_DIR.glob("*.json"))
@@ -111,9 +121,9 @@ def read_levels(types):
             if x+w > width or y+h > height:
                 raise ValueError(f"{path.name}: solid {i} extends outside level")
             sprite = solid.get("sprite")
-            if sprite not in (None, "brick", "ground", "question_block"):
+            if sprite not in (None, "brick", "ground", "question_block", "chiseled_block", "underground_block", "underground_brick"):
                 raise ValueError(f"{path.name}: unsupported sprite '{sprite}' (add renderer mapping first)")
-            if sprite in ("brick", "ground", "question_block") and (w % 16 or h % 16):
+            if sprite is not None and (w % 16 or h % 16):
                 raise ValueError(f"{path.name}: {sprite} dimensions must be multiples of 16")
         if not isinstance(data.get("background"), str) or not data["background"]:
             raise ValueError(f"{path.name}: background folder required")

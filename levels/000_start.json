@@ -2,48 +2,757 @@
   "id": 0,
   "symbol": "START",
   "name": "World 1-1",
-  "width": 1024,
-  "height": 224,
-  "spawn": [32, 192],
+  "width": 3376,
+  "height": 479,
+  "spawn": [
+    42,
+    191
+  ],
   "background": "backgrounds",
   "background_frame": 0,
   "goal": {
     "type": "flagpole",
-    "rect": [880, 64, 16, 144],
+    "rect": [
+      3172,
+      39,
+      8,
+      152
+    ],
     "door": {
       "type": "castle_door",
-      "rect": [976, 176, 16, 32]
+      "rect": [
+        3257,
+        176,
+        30,
+        31
+      ]
     }
   },
   "items": [],
   "enemies": [],
-  "solids": [
-    {"rect": [0, 208, 560, 16], "sprite": "ground"},
-    {"rect": [592, 208, 432, 16], "sprite": "ground"},
-
-    {"rect": [128, 160, 80, 16], "sprite": "brick"},
-    {"rect": [256, 192, 32, 16], "sprite": null},
-    {"rect": [368, 176, 32, 32], "sprite": null},
-    {"rect": [448, 176, 64, 16], "sprite": "brick"},
-
-    {"rect": [704, 192, 32, 16], "sprite": "brick"},
-    {"rect": [736, 176, 48, 32], "sprite": "brick"},
-    {"rect": [784, 192, 32, 16], "sprite": "brick"}
+  "reward_blocks": [
+    {
+      "kind": "question",
+      "rect": [
+        256,
+        143,
+        16,
+        16
+      ],
+      "reward": "led"
+    },
+    {
+      "kind": "question",
+      "rect": [
+        336,
+        143,
+        16,
+        16
+      ],
+      "reward": "battery"
+    },
+    {
+      "kind": "question",
+      "rect": [
+        368,
+        143,
+        16,
+        16
+      ],
+      "reward": "led"
+    },
+    {
+      "kind": "question",
+      "rect": [
+        352,
+        79,
+        16,
+        16
+      ],
+      "reward": "led"
+    },
+    {
+      "kind": "question",
+      "rect": [
+        1248,
+        143,
+        16,
+        16
+      ],
+      "reward": "battery"
+    },
+    {
+      "kind": "question",
+      "rect": [
+        1504,
+        79,
+        16,
+        16
+      ],
+      "reward": "led"
+    },
+    {
+      "kind": "question",
+      "rect": [
+        1696,
+        143,
+        16,
+        16
+      ],
+      "reward": "led"
+    },
+    {
+      "kind": "question",
+      "rect": [
+        1744,
+        143,
+        16,
+        16
+      ],
+      "reward": "led"
+    },
+    {
+      "kind": "question",
+      "rect": [
+        1744,
+        79,
+        16,
+        16
+      ],
+      "reward": "battery"
+    },
+    {
+      "kind": "question",
+      "rect": [
+        1792,
+        143,
+        16,
+        16
+      ],
+      "reward": "led"
+    },
+    {
+      "kind": "question",
+      "rect": [
+        2064,
+        79,
+        16,
+        16
+      ],
+      "reward": "led"
+    },
+    {
+      "kind": "question",
+      "rect": [
+        2080,
+        79,
+        16,
+        16
+      ],
+      "reward": "led"
+    },
+    {
+      "kind": "question",
+      "rect": [
+        2720,
+        143,
+        16,
+        16
+      ],
+      "reward": "led"
+    },
+    {
+      "kind": "hidden",
+      "rect": [
+        1024,
+        127,
+        16,
+        16
+      ],
+      "reward": "static_shield"
+    },
+    {
+      "kind": "brick",
+      "rect": [
+        1504,
+        143,
+        16,
+        16
+      ],
+      "reward": "led"
+    },
+    {
+      "kind": "brick",
+      "rect": [
+        1616,
+        143,
+        16,
+        16
+      ],
+      "reward": "rgb_led"
+    }
   ],
-  "decor": [
-    {"rect": [256, 192, 16, 16], "sprite": "pipe_top_left"},
-    {"rect": [272, 192, 16, 16], "sprite": "pipe_top_right"},
-    
-    {"rect": [368, 176, 16, 16], "sprite": "pipe_top_left"},
-    {"rect": [384, 176, 16, 16], "sprite": "pipe_top_right"},
-    {"rect": [368, 192, 16, 16], "sprite": "pipe_body_left"},
-    {"rect": [384, 192, 16, 16], "sprite": "pipe_body_right"},
-
-    {"rect": [944, 128, 16, 16], "sprite": "brick"},
-    {"rect": [976, 128, 16, 16], "sprite": "brick"},
-    {"rect": [1008, 128, 16, 16], "sprite": "brick"},
-    {"rect": [944, 144, 80, 32], "sprite": "brick"},
-    {"rect": [944, 176, 32, 32], "sprite": "brick"},
-    {"rect": [992, 176, 32, 32], "sprite": "brick"}
+  "solids": [
+    {
+      "rect": [
+        0,
+        207,
+        1104,
+        16
+      ],
+      "sprite": "ground"
+    },
+    {
+      "rect": [
+        1136,
+        207,
+        240,
+        16
+      ],
+      "sprite": "ground"
+    },
+    {
+      "rect": [
+        1424,
+        207,
+        1024,
+        16
+      ],
+      "sprite": "ground"
+    },
+    {
+      "rect": [
+        2480,
+        207,
+        896,
+        16
+      ],
+      "sprite": "ground"
+    },
+    {
+      "rect": [
+        320,
+        143,
+        16,
+        16
+      ],
+      "sprite": "brick"
+    },
+    {
+      "rect": [
+        352,
+        143,
+        16,
+        16
+      ],
+      "sprite": "brick"
+    },
+    {
+      "rect": [
+        384,
+        143,
+        16,
+        16
+      ],
+      "sprite": "brick"
+    },
+    {
+      "rect": [
+        1232,
+        143,
+        16,
+        16
+      ],
+      "sprite": "brick"
+    },
+    {
+      "rect": [
+        1264,
+        143,
+        16,
+        16
+      ],
+      "sprite": "brick"
+    },
+    {
+      "rect": [
+        1280,
+        79,
+        128,
+        16
+      ],
+      "sprite": "brick"
+    },
+    {
+      "rect": [
+        1456,
+        143,
+        48,
+        16
+      ],
+      "sprite": "brick"
+    },
+    {
+      "rect": [
+        1504,
+        143,
+        16,
+        16
+      ],
+      "sprite": "brick"
+    },
+    {
+      "rect": [
+        1600,
+        143,
+        16,
+        16
+      ],
+      "sprite": "brick"
+    },
+    {
+      "rect": [
+        1888,
+        143,
+        16,
+        16
+      ],
+      "sprite": "brick"
+    },
+    {
+      "rect": [
+        1936,
+        79,
+        48,
+        16
+      ],
+      "sprite": "brick"
+    },
+    {
+      "rect": [
+        2048,
+        79,
+        16,
+        16
+      ],
+      "sprite": "brick"
+    },
+    {
+      "rect": [
+        2096,
+        79,
+        16,
+        16
+      ],
+      "sprite": "brick"
+    },
+    {
+      "rect": [
+        2064,
+        143,
+        32,
+        16
+      ],
+      "sprite": "brick"
+    },
+    {
+      "rect": [
+        2688,
+        143,
+        32,
+        16
+      ],
+      "sprite": "brick"
+    },
+    {
+      "rect": [
+        2736,
+        143,
+        16,
+        16
+      ],
+      "sprite": "brick"
+    },
+    {
+      "rect": [
+        2144,
+        191,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2160,
+        175,
+        16,
+        32
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2176,
+        159,
+        16,
+        48
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2192,
+        143,
+        16,
+        64
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2288,
+        191,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2272,
+        175,
+        16,
+        32
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2256,
+        159,
+        16,
+        48
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2240,
+        143,
+        16,
+        64
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2368,
+        191,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2384,
+        175,
+        16,
+        32
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2400,
+        159,
+        16,
+        48
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2416,
+        143,
+        16,
+        64
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2432,
+        143,
+        16,
+        64
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2528,
+        191,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2512,
+        175,
+        16,
+        32
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2496,
+        159,
+        16,
+        48
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2480,
+        143,
+        16,
+        64
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2897,
+        191,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2912,
+        175,
+        16,
+        32
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2928,
+        159,
+        16,
+        48
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2944,
+        143,
+        16,
+        64
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2960,
+        127,
+        16,
+        80
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2976,
+        111,
+        16,
+        96
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2992,
+        95,
+        16,
+        112
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        3008,
+        79,
+        16,
+        128
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        3024,
+        79,
+        16,
+        128
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2368,
+        463,
+        272,
+        16
+      ],
+      "sprite": "underground_block"
+    },
+    {
+      "rect": [
+        2368,
+        271,
+        16,
+        176
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2432,
+        399,
+        112,
+        48
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2432,
+        262,
+        112,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        912,
+        143,
+        32,
+        64
+      ]
+    }
+  ],
+  "pipes": [
+    {
+      "id": "1_1_1",
+      "kind": "phony",
+      "rect": [
+        448,
+        175,
+        32,
+        32
+      ],
+      "mouth": "top"
+    },
+    {
+      "id": "1_1_2",
+      "kind": "phony",
+      "rect": [
+        608,
+        159,
+        32,
+        48
+      ],
+      "mouth": "top"
+    },
+    {
+      "id": "1_1_3",
+      "kind": "phony",
+      "rect": [
+        736,
+        143,
+        32,
+        64
+      ],
+      "mouth": "top"
+    },
+    {
+      "id": "1_1_4",
+      "kind": "departure",
+      "rect": [
+        912,
+        143,
+        32,
+        64
+      ],
+      "mouth": "top",
+      "exit": "1_1_5"
+    },
+    {
+      "id": "1_1_5",
+      "kind": "arrival",
+      "rect": [
+        2392,
+        240,
+        32,
+        32
+      ],
+      "mouth": "bottom"
+    },
+    {
+      "id": "1_1_6",
+      "kind": "departure",
+      "rect": [
+        2576,
+        415,
+        48,
+        32
+      ],
+      "mouth": "left",
+      "exit": "1_1_8"
+    },
+    {
+      "id": "1_1_7",
+      "kind": "phony",
+      "rect": [
+        2610,
+        271,
+        28,
+        176
+      ],
+      "mouth": null
+    },
+    {
+      "id": "1_1_8",
+      "kind": "arrival",
+      "rect": [
+        2608,
+        175,
+        32,
+        32
+      ],
+      "mouth": "top"
+    },
+    {
+      "id": "1_1_9",
+      "kind": "phony",
+      "rect": [
+        2864,
+        175,
+        32,
+        32
+      ],
+      "mouth": "top"
+    }
   ]
 }

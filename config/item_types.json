@@ -6,14 +6,120 @@
             "points": 200,
             "sprite": {
                 "folder": "item_sprites",
-                "frame": 1
+                "frame": [0, 1]
             },
             "hitbox": [16, 16],
-            "effect": {
-                "kind": "increment_counter",
-                "counter": "leds",
-                "amount": 1
-            }
+            "effects": [
+                {
+                    "kind": "increment_counter",
+                    "counter": "leds",
+                    "amount": 1,
+                    "duration": null
+                }
+            ]
+        },
+        "battery": {
+            "id": 1,
+            "points": 1000,
+            "sprite": {
+                "folder": "item_sprites",
+                "frame": [2]
+            },
+            "hitbox": [16, 16],
+            "effects": [
+                {
+                    "kind": "increment_counter",
+                    "counter": "health",
+                    "amount": 1,
+                    "duration": null
+                },
+                {
+                    "kind": "grow",
+                    "counter": null,
+                    "amount": null,
+                    "duration": null
+                }
+            ]
+        },
+        "one_flower": {
+            "id": 2,
+            "points": 1000,
+            "sprite": {
+                "folder": "item_sprites",
+                "frame": [3]
+            },
+            "hitbox": [16, 16],
+            "effects": [
+                {
+                    "kind": "increment_counter",
+                    "counter": "health",
+                    "amount": 1,
+                    "duration": null
+                },
+                {
+                    "kind": "enable_ones",
+                    "counter": null,
+                    "amount": null,
+                    "duration": null
+                }
+            ]
+        },
+        "zero_flower": {
+            "id": 3,
+            "points": 1000,
+            "sprite": {
+                "folder": "item_sprites",
+                "frame": [4]
+            },
+            "hitbox": [16, 16],
+            "effects": [
+                {
+                    "kind": "increment_counter",
+                    "counter": "health",
+                    "amount": 1,
+                    "duration": null
+                },
+                {
+                    "kind": "enable_zeros",
+                    "counter": null,
+                    "amount": null,
+                    "duration": null
+                }
+            ]
+        },
+        "static_shield": {
+            "id": 4,
+            "points": 0,
+            "sprite": {
+                "folder": "item_sprites",
+                "frame": [5]
+            },
+            "hitbox": [16, 16],
+            "effects": [
+                {
+                    "kind": "increment_counter",
+                    "counter": "lives",
+                    "amount": 1,
+                    "duration": null
+                }
+            ]
+        },
+        "rgb_led": {
+            "id": 5,
+            "points": 1000,
+            "sprite": {
+                "folder": "item_sprites",
+                "frame": [6, 7, 8, 9, 10, 11]
+            },
+            "hitbox": [16, 16],
+            "effects": [
+                {
+                    "kind": "invincibility",
+                    "counter": null,
+                    "amount": null,
+                    "duration": 12
+                }
+            ]
         }
     }
 }
