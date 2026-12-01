@@ -19,8 +19,6 @@
         },
         "flag_reached": {
             "files": [
-                "music/hub-intro-sound.mp3",
-                "music/ill-kick-your-butt-in-smash-bros.mp3",
                 "music/du-bist-gut-genug.mp3"
             ],
             "loop": false,

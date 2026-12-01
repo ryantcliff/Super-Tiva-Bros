@@ -45,6 +45,25 @@ def play_music_event(event_name):
 		pygame.mixer.music.play(-1 if event["loop"] else 0)
 	except (OSError, pygame.error) as error:
 		print(f"Music unavailable for {event_name}: {error}", file=sys.stderr)
+		return False
+
+	return True
+
+def play_sound_event(event_name):
+	event = AUDIO_EVENTS[event_name]
+	choices = event.get("files")
+	filename = random.choice(choices) if choices else event.get("file")
+	track = MUSIC_LIBRARY.get(filename)
+	if track is None:
+		print(f"Sound file missing for {event_name}: {filename}", file=sys.stderr)
+		return
+
+	try:
+		sound = pygame.mixer.Sound(str(track))
+		sound.set_volume(event["volume"])
+		sound.play()
+	except (OSError, pygame.error) as error:
+		print(f"Sound unavailable for {event_name}: {error}", file=sys.stderr)
 
 
 def build_level_scene(renderer, level_id, tivo):
@@ -138,7 +157,9 @@ def main(argv=None) -> int:
 		tivo.set_sprite(0)
 
 		active_level_id = None
-		previous_flag_drop = 0
+		previous_snapshot = None
+		flag_clip_playing = False
+		flag_audio_done = False
 		item_objects = []
 		running = True
 
@@ -159,26 +180,43 @@ def main(argv=None) -> int:
 				buttons = keyboard.poll() if keyboard is not None else 0
 				if keyboard is not None and not keyboard.running:
 					break
-				snapshot = reader.poll(buttons)
 
-				if snapshot.level_id != active_level_id:
+				spi_buttons = (buttons & ~0x04) | (0x04 if flag_audio_done else 0)
+				snapshot = reader.poll(spi_buttons)
+				level_changed = snapshot.level_id != active_level_id
+
+				if level_changed:
 					item_objects, flag, flag_top, flag_travel = build_level_scene(
-						renderer,
-						snapshot.level_id,
-						tivo,
+						renderer, snapshot.level_id, tivo,
 					)
 					active_level_id = snapshot.level_id
-					previous_flag_drop = 0
+					flag_clip_playing = False
+					flag_audo_done = False
 					play_music_event("background_music")
 					print(f"Loaded Level {active_level_id}")
 
-				if snapshot.flag_drop > 0 and previous_flag_drop == 0:
-					play_music_event("flag_reached")
-				elif snapshot.flag_drop == 0 and previous_flag_drop > 0:
-					play_music_event("background_music")
+				previous_drop = previous_snapshot.flag_drop if previous_snapshot else 0
+				if not level_changed:
+					if snapshot.flag_drop > 0 and previous_drop == 0:
+						flag_clip_playing = play_music_event("flag_reached")
+						flag_audio_done = not flag_clip_playing
+					elif snapshot.flag_drop == 0 and previous_drop > 0:
+						flag_clip_playing = False
+						flag_audio_done = False
+						play_music_event("background_music")
 
-				previous_flag_drop = snapshot.flag_drop
+					if previous_snapshot is not None:
+						if snapshot.jump_count != previous_snapshot.jump_count:
+							play_sound_event("jump")
+						if snapshot.fall_count != previous_snapshot.fall_count:
+							play_sound_event("die")
 
+						if flag_clip_playing and not pygame.mixer.music.get_busy():
+							flag_clip_playing = False
+							flag_audio_done = True
+
+						previous_snapshot = snapshot
+				
 				for i, item in enumerate(item_objects):
 					item.visible = not bool(
 						snapshot.collected_items[i // 8] & (1 << (i % 8))

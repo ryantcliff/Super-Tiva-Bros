@@ -6,9 +6,9 @@
 #include "level_data.h"
 
 #define PROTOCOL_MAGIC          0xA5u
-#define PROTOCOL_VERSION        6u
+#define PROTOCOL_VERSION        7u
 #define PROTOCOL_ITEM_BYTES     ((LEVEL_MAX_ITEMS + 7u) / 8u)
-#define PROTOCOL_PACKET_SIZE    (14u + PROTOCOL_ITEM_BYTES + 9u)
+#define PROTOCOL_PACKET_SIZE    (14u + PROTOCOL_ITEM_BYTES + 11u)
 
 typedef enum{
     PLAYER_IDLE,
@@ -36,6 +36,8 @@ typedef struct{
     uint8_t lives;
     uint8_t flag_drop;
     uint8_t menu_selection;
+    uint8_t jump_count;
+    uint8_t fall_count;
 } GameSnapshot;
 
 size_t protocol_encode(const GameSnapshot *snapshot, uint8_t packet[PROTOCOL_PACKET_SIZE]);
