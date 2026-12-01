@@ -11,10 +11,9 @@ MAX_ITEMS = max(1, *(
     for path in LEVELS_DIR.glob("*.json")
 ))
 ITEM_BYTES = (MAX_ITEMS + 7) // 8
-PACKET_STRUCT = struct.Struct(f"<BBBhhhhBBB{ITEM_BYTES}sHIB")
-
+PACKET_STRUCT = struct.Struct(f"<BBBhhhhBBB{ITEM_BYTES}sHIBBB")
 PROTOCOL_MAGIC = 0xA5
-PROTOCOL_VERSION = 0x05
+PROTOCOL_VERSION = 0x06
 
 PLAYER_IDLE = 0
 PLAYER_WALKING = 1
@@ -25,18 +24,20 @@ FACING_RIGHT = 1
 
 @dataclass(frozen=True)
 class GameSnapshot:
-	sequence: int
-	player_x: int
-	player_y: int
-	camera_x: int
-	camera_y: int
-	player_state: int
-	facing_direction: int
-	level_id: int = 0
-	collected_items: bytes = bytes(ITEM_BYTES)
-	led_count: int = 0
-	score: int = 0
-	lives: int = 3
+    sequence: int
+    player_x: int
+    player_y: int
+    camera_x: int
+    camera_y: int
+    player_state: int
+    facing_direction: int
+    level_id: int = 0
+    collected_items: bytes = bytes(ITEM_BYTES)
+    led_count: int = 0
+    score: int = 0
+    lives: int = 3
+    flag_drop: int = 0
+    menu_selection: int = 0
 
 
 def decode_packet(packet: bytes) -> GameSnapshot:
@@ -58,6 +59,8 @@ def decode_packet(packet: bytes) -> GameSnapshot:
         led_count,
         score,
         lives,
+        flag_drop,
+        menu_selection,
     ) = PACKET_STRUCT.unpack(packet)
 
     if magic != PROTOCOL_MAGIC:
@@ -78,5 +81,7 @@ def decode_packet(packet: bytes) -> GameSnapshot:
         collected_items=collected_items,
         led_count=led_count,
         score=score,
-        lives=lives
+        lives=lives,
+        flag_drop=flag_drop,
+        menu_selection=menu_selection,
     )

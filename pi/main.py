@@ -37,6 +37,14 @@ def build_level_scene(renderer, level_id, tivo):
 	add_level_tiles(renderer, {"solids": level.get("decor", [])})
 	add_level_tiles(renderer, level)
 
+	flag = RenderObject("interactable_sprites", gx, gy + 8, layer=2)
+	flag.set_sprite(2)  # 02_guat_flag.png
+	flag_image = flag.get_sprite().image
+	flag_top = gy + 8
+	flag_travel = max(0, goal["rect"][3] - 8 - flag_image.get_height())
+	flag.set_position(gx + 8 - flag_image.get_width(), flag_top)
+	renderer.add_object(flag)
+
 	goal = level.get("goal")
 
 	if goal is not None and goal["type"] == "flagpole":
@@ -67,7 +75,7 @@ def build_level_scene(renderer, level_id, tivo):
 		item_objects.append(item_object)
 
 	renderer.add_object(tivo)
-	return item_objects
+	return item_objects, flag, flag_top, flag_travel
 
 
 def main(argv=None) -> int:
@@ -121,7 +129,7 @@ def main(argv=None) -> int:
 				snapshot = reader.poll(buttons)
 
 				if snapshot.level_id != active_level_id:
-					item_objects = build_level_scene(
+					item_objects, flag, flag_top, flag_travel = build_level_scene(
 						renderer,
 						snapshot.level_id,
 						tivo,
@@ -150,7 +158,13 @@ def main(argv=None) -> int:
 					snapshot.camera_x,
 					snapshot.camera_y
 				)
-				renderer.draw(snapshot.led_count, snapshot.score, snapshot.lives)
+
+				if flag is not None:
+					flag.set_position(
+						flag.x, flag_top + flag_travel * snapshot.flag_drop // 255
+					)
+
+				renderer.draw(snapshot.led_count, snapshot.score, snapshot.lives, snapshot.menu_selection)
 				renderer.tick(60)
 
 		except KeyboardInterrupt:

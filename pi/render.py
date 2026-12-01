@@ -85,7 +85,7 @@ class Render:
 	def add_object(self, game_object):
 		self.objects.append(game_object)
 
-	def draw(self, led_count=0, score=0, lives=3):
+	def draw(self, led_count=0, score=0, lives=3, menu_selection=0):
 		self.screen.fill((0, 0, 0))
 		objects = sorted(
 			self.objects,
@@ -107,12 +107,19 @@ class Render:
 				(screen_x, screen_y)
 			)
 		for message, x in (
-			(f"LEDs: {led_count}/100", 5),
+			(f"LEDs: {led_count}", 5),
 			(f"Score: {score}", 95),
 			(f"Lives: {lives}", 203),
 		):
 			label = self.hud_font.render(message, True, (255, 255, 255))
 			self.screen.blit(label, (x, 8))
+		if menu_selection:
+			pygame.draw.rect(self.screen, (20, 24, 32), (52, 65, 152, 94))
+      for text, y in (("PAUSED", 78), ("Resume", 105), ("Restart Game", 126)):
+				selected = (menu_selection == 1 and y == 105) or (menu_selection == 2 and y == 126)
+				color = (255, 220, 90) if selected else (255, 255, 255)
+				label = self.hud_font.render(text, True, color)
+				self.screen.blit(label, label.get_rect(center=(128, y)))
 		frame = pygame.transform.scale(self.screen, self.safe_size)
 		self.display.fill((0, 0, 0))
 		self.display.blit(frame, frame.get_rect(center=self.display.get_rect().center))

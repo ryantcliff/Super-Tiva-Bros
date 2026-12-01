@@ -125,6 +125,13 @@ typedef enum {
 } FinishPhase;
 
 #define FLAG_SLIDE_SPEED 90.0f
+#define FLAG_DROP_SECONDS 0.75f
+
+typedef enum{
+	MENU_CLOSED,
+	MENU_RESUME,
+	MENU_RESTART
+} MenuSelection;
 
 void main(void){
 	GameSnapshot snapshot = {
@@ -148,6 +155,8 @@ void main(void){
 	uint8_t buttons = 0u;
 	uint8_t collected[LEVEL_MAX_ITEMS] = {0};
 	FinishPhase finish_phase = FINISH_PLAYING;
+	MenuSelection menu_selection = MENU_CLOSED;
+	float flag_progress = 0.0f;
 
 	#if DEVELOPMENT_SPI_KEYBOARD_INPUT
 	uint32_t last_spi_input_generation = 0u;
@@ -259,11 +268,34 @@ void main(void){
 			}
 			#else
 			buttons = input_controller_read();
-			#endif			
+			#endif
+
+			input_update(&controls, buttons);
+			bool menu_tick = menu_selection != MENU_CLOSED;
+			if(input_pressed(&controls, INPUT_BUTTON_START)){
+				menu_selection = menu_selection == MENU_CLOSED ? MENU_RESUME : MENU_CLOSED;
+				menu_tick = true;
+			}
+			else if(menu_selection != MENU_CLOSED){
+				if(input_pressed(&controls, INPUT_BUTTON_UP | INPUT_BUTTON_DOWN)){
+					menu_selection = menu_selection == MENU_RESUME ? MENU_RESTART : MENU_RESUME;
+				}
+				if(input_pressed(&controls, INPUT_BUTTON_A)){
+					if(menu_selection == MENU_RESUME){
+						menu_selection = MENU_CLOSED;
+					}
+					else if(game_load_level(LEVEL_ID_START, &active_level, &player_entity, &game_camera, &snapshot)){
+						init_player_stats(&player_statistics);
+						memset(collected, 0, sizeof(collected));
+						finish_phase = FINISH_PLAYING;
+						flag_progress = 0.0f;
+						menu_selection = MENU_CLOSED;
+					}
+				}
+			}
 
 			// update player movement
-			if(finish_phase == FINISH_PLAYING){
-				input_update(&controls, buttons);
+			if(!menu_tick && finish_phase == FINISH_PLAYING){
 
 				if(input_down(&controls, INPUT_BUTTON_LEFT) != 0){
 					physics_set_velocity_x(&player_physics, -PLAYER_MOVE_SPEED);
@@ -363,7 +395,7 @@ void main(void){
 				}
 			}
 
-			if(active_level->has_goal != 0u){
+			if(!menu_tick && active_level->has_goal != 0u){
 			    const LevelSolid *pole = &active_level->goal;
 				const LevelSolid *door = &active_level->goal_door;
 
@@ -379,6 +411,13 @@ void main(void){
 				physics_set_velocity(&player_physics, 0.0f, 0.0f);
 				player_object.x = (float)pole->x;
 				snapshot.facing_direction = FACING_RIGHT;
+				float floor_y = (float)pole->y + pole->height - player_object.height;
+				float height_above_floor = floor_y - player_object.y;
+				if(height_above_floor < 0.0f){
+					height_above_floor = 0.0f;
+				}
+				player_statistics.score += 100 + 100 * (int)(height_above_floor / 16.0f);
+				flag_progress = 0.0f;
 				finish_phase = FINISH_SLIDING;
 			}
 		}
@@ -386,8 +425,14 @@ void main(void){
 			float floor_y = (float)pole->y + pole->height - player_object.height;
 
 			player_object.y += FLAG_SLIDE_SPEED * FIXED_DELTA_TIME;
-			if(player_object.y >= floor_y) {
+			if(player_object.y >= floor_y){
 				player_object.y = floor_y;
+			}
+			flag_progress += FIXED_DELTA_TIME / FLAG_DROP_SECONDS;
+			if(flag_progress > 1.0f){
+				flag_progress = 1.0f;
+			}
+			if(player_object.y >= floor_y && flag_progress >= 1.0f){
 				player_entity.grounded = true;
 				player_physics.velocity_x = PLAYER_MOVE_SPEED;
 				finish_phase = FINISH_WALKING;
@@ -459,6 +504,8 @@ void main(void){
 			snapshot.led_count = (uint16_t)player_statistics.LEDs;
 			snapshot.score = (uint32_t)player_statistics.score;
 			snapshot.lives = (uint8_t)player_statistics.lives;
+			snapshot.flag_drop = (uint8_t)(flag_progress * 255.0f);
+			snapshot.menu_selection = (uint8_t)menu_selection;
 
 			++snapshot.sequence;
 			if(protocol_encode(&snapshot, pi_packet) == PROTOCOL_PACKET_SIZE){

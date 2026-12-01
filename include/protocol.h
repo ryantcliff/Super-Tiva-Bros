@@ -34,6 +34,8 @@ typedef struct{
     uint16_t led_count;
     uint32_t score;
     uint8_t lives;
+    uint8_t flag_drop;
+    uint8_t menu_selection;
 } GameSnapshot;
 
 size_t protocol_encode(const GameSnapshot *snapshot, uint8_t packet[PROTOCOL_PACKET_SIZE]);
