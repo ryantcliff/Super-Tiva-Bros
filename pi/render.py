@@ -68,7 +68,12 @@ class Render:
 
 	def __enter__(self):
 		pygame.init()
-		self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+		self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SCALED | pygame.FULLSCREEN)
+		pygame.mouse.set_visible(False)
+		self.display = self.screen
+		self.screen = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT)).convert()
+		width, height = self.display.get_size()
+		self.safe_size = (width * 9 // 10, height * 9 // 10)
 		pygame.display.set_caption("Super Tiva Bros")
 		self.clock = pygame.time.Clock()
 		self.hud_font = pygame.font.Font(None, 18)
@@ -108,6 +113,9 @@ class Render:
 		):
 			label = self.hud_font.render(message, True, (255, 255, 255))
 			self.screen.blit(label, (x, 8))
+		frame = pygame.transform.scale(self.screen, self.safe_size)
+		self.display.fill((0, 0, 0))
+		self.display.blit(frame, frame.get_rect(center=self.display.get_rect().center))
 		pygame.display.flip()
 
 	def tick(self, fps=60):
