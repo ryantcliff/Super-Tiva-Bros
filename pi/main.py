@@ -37,18 +37,14 @@ def build_level_scene(renderer, level_id, tivo):
 	add_level_tiles(renderer, {"solids": level.get("decor", [])})
 	add_level_tiles(renderer, level)
 
-	flag = RenderObject("interactable_sprites", gx, gy + 8, layer=2)
-	flag.set_sprite(2)  # 02_guat_flag.png
-	flag_image = flag.get_sprite().image
-	flag_top = gy + 8
-	flag_travel = max(0, goal["rect"][3] - 8 - flag_image.get_height())
-	flag.set_position(gx + 8 - flag_image.get_width(), flag_top)
-	renderer.add_object(flag)
 
+	flag = None
+	flag_top = 0
+	flag_travel = 0
 	goal = level.get("goal")
 
 	if goal is not None and goal["type"] == "flagpole":
-		gx, gy, _, _ = goal["rect"]
+		gx, gy, _, pole_height = goal["rect"]
 
 		flagpole = RenderObject(
 			"interactable_sprites",
@@ -58,6 +54,15 @@ def build_level_scene(renderer, level_id, tivo):
 		)
 		flagpole.set_sprite(3)
 		renderer.add_object(flagpole)
+
+		flag_top = gy + 8
+		flag = RenderObject("interactable_sprites", gx, flag_top, layer=2)
+		flag.set_sprite(2)  # 02_guat_flag.png
+		flag_image = flag.get_sprite().image
+		flag_travel = max(0, pole_height - 8 - flag_image.get_height())
+		flag.set_position(gx + 8 - flag_image.get_width(), flag_top)
+		renderer.add_object(flag)
+
 		door = goal.get("door")
 		if door is not None:
 			dx, dy, _, _ = door["rect"]
