@@ -128,6 +128,10 @@ def build_level_scene(renderer, level_id, tivo):
 			layer=2,
 		)
 		flagpole.set_sprite(3)
+		pole_sprite = flagpole.get_sprite()
+		pole_sprite.image = pygame.transform.scale(
+			pole_sprite.image, (pole_sprite.image.get_width(), pole_height)
+		)
 		renderer.add_object(flagpole)
 
 		flag_top = gy + 8
