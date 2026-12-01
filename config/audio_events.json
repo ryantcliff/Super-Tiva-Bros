@@ -2,7 +2,7 @@
     "schema_version": 1,
     "types": {
         "background_music": {
-            "file": "music/tes_theme.wav",
+            "file": "music/nokia-kick-ringtone.mp3",
             "loop": true,
             "volume": 0.5
         },
@@ -12,21 +12,28 @@
                 "music/lego-die.mp3",
                 "music/mi-bombo.mp3",
                 "music/huh-cat-meme.mp3",
-                "music/vine-boom.mp3"
+                "music/vine-boom.mp3",
+                "music/death-bong.mp3"
+
             ],
             "loop": false,
-            "volume": 0.7
+            "volume": 2
         },
         "flag_reached": {
             "files": [
-                "music/du-bist-gut-genug.mp3"
+                "music/du-bist-gut-genug.mp3",
+                "music/1-000-000-000-iq.mp3",
+                "music/hold-up-bass-boosted.mp3",
+                "music/helicopter-helicopter-parakofer-parakofer.mp3",
+                "music/piccolo-aura.mp3"
             ],
             "loop": false,
             "volume": 1
         },
         "jump": {
             "files": [
-                "music/maro-jump-sound-effect_1.mp3"
+                "music/maro-jump-sound-effect_1.mp3",
+                "music/smoke-detector-beep.mp3"
             ],
             "loop": false,
             "volume": 0.4
