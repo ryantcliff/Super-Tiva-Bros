@@ -275,7 +275,7 @@ void main(void){
 			bool flag_audio_done = (spi_slave_input_read() & SPI_FLAG_AUDIO_DONE) != 0u;
 
 			#if DEVELOPMENT_SPI_KEYBOARD_INPUT
-			buttons &= (uint8_t)~SPI_FLAG_AUDIO_DONE
+			buttons &= (uint8_t)~SPI_FLAG_AUDIO_DONE;
 			#endif
 
 			input_update(&controls, buttons);
@@ -412,6 +412,7 @@ void main(void){
 			if(!menu_tick && active_level->has_goal != 0u){
 			    const LevelSolid *pole = &active_level->goal;
 				const LevelSolid *door = &active_level->goal_door;
+			
 
 				if(finish_phase == FINISH_PLAYING) {
 			object pole_object;
@@ -476,6 +477,7 @@ void main(void){
 				}
 			}
 		}
+	}
 
 			snapshot.player_x = (int16_t)player_object.x;
 			snapshot.player_y = (int16_t)player_object.y;
