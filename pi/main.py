@@ -5,6 +5,7 @@ import json
 import sys
 from contextlib import nullcontext
 from pathlib import Path
+import random
 
 import pygame
 from .render import Render, RenderObject
@@ -12,12 +13,38 @@ from .tiva_game_state import TivaGameStateReader
 from .player_view import select_player_sprite
 from .level import load_level, add_level_tiles
 
-BACKGROUND_MUSIC = Path(__file__).resolve().parent / "assets" / "music" / "tes_theme.wav"
+ASSET_DIR = Path(__file__).resolve().parent / "assets"
+CONFIG_DIR = ASSET_DIR.parent.parent / "config"
+
+MUSIC_LIBRARY = {
+	path.relative_to(ASSET_DIR).as_posix(): path
+	for path in (ASSET_DIR / "music").iterdir()
+	if path.is_file() and path.suffix.lower() in {".mp3", ".wav"}
+}
+
+AUDIO_EVENTS = json.loads(
+	(CONFIG_DIR / "audio_events.json").read_text(encoding="utf-8")
+)["types"]
 
 ITEM_TYPES = json.loads(
-    (Path(__file__).resolve().parents[1] / "config" / "item_types.json")
-    .read_text(encoding="utf-8")
+	(CONFIG_DIR / "item_types.json").read_text(encoding="utf-8")
 )["types"]
+
+def play_music_event(event_name):
+	event = AUDIO_EVENTS[event_name]
+	choices = event.get("files")
+	filename = random.choice(choices) if choices else event.get("file")
+	track = MUSIC_LIBRARY.get(filename)
+	if track is None:
+		print(f"Music file missing for {event_name}: {filename}", file=sys.stderr)
+		return
+
+	try:
+		pygame.mixer.music.load(str(track))
+		pygame.mixer.music.set_volume(event["volume"])
+		pygame.mixer.music.play(-1 if event["loop"] else 0)
+	except (OSError, pygame.error) as error:
+		print(f"Music unavailable for {event_name}: {error}", file=sys.stderr)
 
 
 def build_level_scene(renderer, level_id, tivo):
@@ -111,6 +138,7 @@ def main(argv=None) -> int:
 		tivo.set_sprite(0)
 
 		active_level_id = None
+		previous_flag_drop = 0
 		item_objects = []
 		running = True
 
@@ -139,15 +167,17 @@ def main(argv=None) -> int:
 						snapshot.level_id,
 						tivo,
 					)
-					if active_level_id is None:
-						try:
-							pygame.mixer.music.load(str(BACKGROUND_MUSIC))
-							pygame.mixer.music.set_volume(0.5)
-							pygame.mixer.music.play(-1)
-						except (OSError, pygame.error) as error:
-							print(f"Background music unavailable: {error}", file=sys.stderr)
 					active_level_id = snapshot.level_id
-					print(f"Loaded level {active_level_id}")
+					previous_flag_drop = 0
+					play_music_event("background_music")
+					print(f"Loaded Level {active_level_id}")
+
+				if snapshot.flag_drop > 0 and previous_flag_drop == 0:
+					play_music_event("flag_reached")
+				elif snapshot.flag_drop == 0 and previous_flag_drop > 0:
+					play_music_event("background_music")
+
+				previous_flag_drop = snapshot.flag_drop
 
 				for i, item in enumerate(item_objects):
 					item.visible = not bool(
