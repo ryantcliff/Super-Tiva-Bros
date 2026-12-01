@@ -115,7 +115,7 @@ class Render:
 			self.screen.blit(label, (x, 8))
 		if menu_selection:
 			pygame.draw.rect(self.screen, (20, 24, 32), (52, 65, 152, 94))
-      for text, y in (("PAUSED", 78), ("Resume", 105), ("Restart Game", 126)):
+			for text, y in (("PAUSED", 78), ("Resume", 105), ("Restart Game", 126)):
 				selected = (menu_selection == 1 and y == 105) or (menu_selection == 2 and y == 126)
 				color = (255, 220, 90) if selected else (255, 255, 255)
 				label = self.hud_font.render(text, True, color)
