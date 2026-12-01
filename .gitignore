@@ -147,3 +147,6 @@ Desktop.ini
 
 # TES Hardware
 /Tiva-Entertainment-System-Hardware/
+
+# Pi Dev Scripts
+run_stb.sh
