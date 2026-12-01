@@ -82,8 +82,7 @@ def build_level_scene(renderer, level_id, tivo):
 	renderer.add_object(background)
 	add_level_tiles(renderer, {"solids": level.get("decor", [])})
 	add_level_tiles(renderer, level)
-
-    add_level_tiles(renderer, {
+	add_level_tiles(renderer, {
         "solids": [
             {
                 "rect": block["rect"],
@@ -93,7 +92,7 @@ def build_level_scene(renderer, level_id, tivo):
             if block["kind"] in ("question", "brick")
         ]
     })
-	
+
     for pipe in level.get("pipes", []):
         if pipe.get("mouth") != "top":
             continue
