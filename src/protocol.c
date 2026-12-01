@@ -44,6 +44,8 @@ size_t protocol_encode(
     packet[18u + PROTOCOL_ITEM_BYTES] = (uint8_t)(snapshot->score >> 16u);
     packet[19u + PROTOCOL_ITEM_BYTES] = (uint8_t)(snapshot->score >> 24u);
     packet[20u + PROTOCOL_ITEM_BYTES] = snapshot->lives;
+    packet[21u + PROTOCOL_ITEM_BYTES] = snapshot->flag_drop;
+    packet[22u + PROTOCOL_ITEM_BYTES] = snapshot->menu_selection;
 
     // todo: enemies and other stuff
     
