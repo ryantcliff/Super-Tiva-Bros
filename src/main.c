@@ -457,7 +457,18 @@ void main(void){
 			float door_x = (float)door->x
 			             + ((float)door->width - player_object.width) / 2.0f;
 
-			player_object.x += PLAYER_MOVE_SPEED * FIXED_DELTA_TIME;
+			if(player_object.x < door_x){
+				player_physics.velocity_x = PLAYER_MOVE_SPEED;
+				contacts = collision_move_static(
+					&player_object,
+					&player_physics,
+					active_level->solids,
+					active_level->solid_count,
+					FIXED_DELTA_TIME
+				);
+				player_entity.grounded = contacts.grounded;
+			}
+			
 			if (player_object.x >= door_x) {
 				player_object.x = door_x;
 				physics_set_velocity(&player_physics, 0.0f, 0.0f);
