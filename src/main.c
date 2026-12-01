@@ -193,6 +193,7 @@ void main(void){
 
 	snapshot.player_x = (int16_t)player_object.x;
 	snapshot.player_y = (int16_t)player_object.y;
+	snapshot.lives = (uint8_t)player_statistics.lives;
 
 	if(protocol_encode(&snapshot, pi_packet) != PROTOCOL_PACKET_SIZE){
 		while(1){}
@@ -323,7 +324,7 @@ void main(void){
 			        if(item->effect_kind == ITEM_EFFECT_INCREMENT_COUNTER){
 			            switch(item->effect_counter){
 			            case ITEM_COUNTER_LEDS:
-			                player_statistics.LEDs += item->effect_amount;
+			                player_award_leds(&player_statistics, item->effect_amount, item->points);
 			                break;
 			            }
 			        }
@@ -410,6 +411,8 @@ void main(void){
 			}
 
 			snapshot.led_count = (uint16_t)player_statistics.LEDs;
+			snapshot.score = (uint32_t)player_statistics.score;
+			snapshot.lives = (uint8_t)player_statistics.lives;
 
 			++snapshot.sequence;
 			if(protocol_encode(&snapshot, pi_packet) == PROTOCOL_PACKET_SIZE){

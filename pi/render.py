@@ -68,7 +68,12 @@ class Render:
 
 	def __enter__(self):
 		pygame.init()
-		self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+		self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SCALED | pygame.FULLSCREEN)
+		pygame.mouse.set_visible(False)
+		self.display = self.screen
+		pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT)).convert()
+		width, height = self.display.get_size()
+		self.safe_size = (width * 9 // 10, height * 9 // 10)
 		pygame.display.set_caption("Super Tiva Bros")
 		self.clock = pygame.time.Clock()
 		self.hud_font = pygame.font.Font(None, 18)
@@ -80,7 +85,7 @@ class Render:
 	def add_object(self, game_object):
 		self.objects.append(game_object)
 
-	def draw(self, led_count=0):
+	def draw(self, led_count=0, score=0, lives=3):
 		self.screen.fill((0, 0, 0))
 		objects = sorted(
 			self.objects,
@@ -101,8 +106,16 @@ class Render:
 				sprite.image,
 				(screen_x, screen_y)
 			)
-		label = self.hud_font.render(f"LEDs: {led_count}", True, (255, 255, 255))
-		self.screen.blit(label, (8, 8))
+		for message, x in (
+			(f"LEDs: {led_count}/100", 5),
+			(f"Score: {score}", 95),
+			(f"Lives: {lives}", 203),
+		):
+			label = self.hud_font.render(message, True, (255, 255, 255))
+			self.screen.blit(label, (x, 8))
+		frame = pygame.transform.scale(self.screen, self.safe_size)
+		self.display.fill((0, 0, 0))
+		self.display.blit(frame, frame.get_rect(center=self.display.get_rect().center))
 		pygame.display.flip()
 
 	def tick(self, fps=60):

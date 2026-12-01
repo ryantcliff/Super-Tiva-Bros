@@ -35,6 +35,7 @@ typedef struct {
     ItemEffectKind effect_kind;
     ItemCounter effect_counter;
     uint16_t effect_amount;
+    uint16_t points;
 } LevelItem;
 
 typedef struct {

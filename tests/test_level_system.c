@@ -5,6 +5,7 @@
 #include "camera.h"
 #include "object.h"
 #include "physics.h"
+#include "statistics.h"
 
 int main(void){
     const LevelDefinition *level = level_get(LEVEL_ID_START);
@@ -12,10 +13,30 @@ int main(void){
     physics motion;
     CollisionContacts contacts;
     camera view;
+    player_stats stats;
 
     assert(level != NULL);
     assert(level->width == 512);
     assert(level->solid_count == 4);
+    assert(level->item_count == 3);
+    assert(level->items[0].effect_amount == 1u);
+    assert(level->items[0].points == 200u);
+
+    // test LED rewards and repeated 100-LED extra lives
+    init_player_stats(&stats);
+    assert(stats.lives == 3 && stats.LEDs == 0 && stats.score == 0);
+    player_award_leds(&stats, 1, level->items[0].points);
+    assert(stats.lives == 3 && stats.LEDs == 1 && stats.score == 200);
+    for(int i = 1; i < 99; ++i){
+        player_award_leds(&stats, 1, 200);
+    }
+    assert(stats.lives == 3 && stats.LEDs == 99 && stats.score == 19800);
+    player_award_leds(&stats, 1, 200);
+    assert(stats.lives == 4 && stats.LEDs == 0 && stats.score == 20000);
+    for(int i = 0; i < 100; ++i){
+        player_award_leds(&stats, 1, 200);
+    }
+    assert(stats.lives == 5 && stats.LEDs == 0 && stats.score == 40000);
 
     // test 0: auto level progression
     const LevelDefinition *next_level = level_get_next(LEVEL_ID_START);

@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 
-import pygame
+import argparse
 import json
+import sys
+from contextlib import nullcontext
 from pathlib import Path
+
+import pygame
 from .render import Render, RenderObject
 from .tiva_game_state import TivaGameStateReader
 from .player_view import select_player_sprite
-from .ssh_keyboard_input import SshKeyboardInput
 from .level import load_level, add_level_tiles
+
+BACKGROUND_MUSIC = Path(__file__).resolve().parent / "assets" / "music" / "tes_theme.wav"
 
 ITEM_TYPES = json.loads(
     (Path(__file__).resolve().parents[1] / "config" / "item_types.json")
@@ -58,9 +63,22 @@ def build_level_scene(renderer, level_id, tivo):
 	return item_objects
 
 
-def main() -> int:
+def main(argv=None) -> int:
+	parser = argparse.ArgumentParser(description="Run Super Tiva Bros")
+	parser.add_argument(
+		"--controller",
+		action="store_true",
+		help="use the physical controller connected to the Tiva",
+	)
+	args = parser.parse_args(argv)
+	keyboard_context = nullcontext()
+	if not args.controller:
+		from .ssh_keyboard_input import SshKeyboardInput
+
+		keyboard_context = SshKeyboardInput()
+
 	with (
-		SshKeyboardInput() as keyboard,
+		keyboard_context as keyboard,
 		TivaGameStateReader() as reader,
 		Render() as renderer
 	):
@@ -77,7 +95,7 @@ def main() -> int:
 		running = True
 
 		try:
-			while running and keyboard.running:
+			while running:
 				for event in pygame.event.get():
 					if event.type == pygame.QUIT:
 						running = False
@@ -90,8 +108,8 @@ def main() -> int:
 				if not running:
 					break
 
-				buttons = keyboard.poll()
-				if not keyboard.running:
+				buttons = keyboard.poll() if keyboard is not None else 0
+				if keyboard is not None and not keyboard.running:
 					break
 				snapshot = reader.poll(buttons)
 
@@ -101,6 +119,13 @@ def main() -> int:
 						snapshot.level_id,
 						tivo,
 					)
+					if active_level_id is None:
+						try:
+							pygame.mixer.music.load(str(BACKGROUND_MUSIC))
+							pygame.mixer.music.set_volume(0.5)
+							pygame.mixer.music.play(-1)
+						except (OSError, pygame.error) as error:
+							print(f"Background music unavailable: {error}", file=sys.stderr)
 					active_level_id = snapshot.level_id
 					print(f"Loaded level {active_level_id}")
 
@@ -118,7 +143,7 @@ def main() -> int:
 					snapshot.camera_x,
 					snapshot.camera_y
 				)
-				renderer.draw(snapshot.led_count)
+				renderer.draw(snapshot.led_count, snapshot.score, snapshot.lives)
 				renderer.tick(60)
 
 		except KeyboardInterrupt:
