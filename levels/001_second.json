@@ -10,13 +10,7 @@
   "background_frame": 0,
   "enemies": [
     {
-      "type": "arduino"
-    },
-    {
-      "type": "esp"
-    },
-    {
-      "type": "stm"
+      "type": "arduino", "x": 200, "y": 192
     }
   ],
   "solids": [

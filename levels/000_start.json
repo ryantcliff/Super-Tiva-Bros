@@ -1,25 +1,49 @@
 {
   "id": 0,
   "symbol": "START",
-  "name": "Prototype level",
-  "width": 512,
+  "name": "World 1-1",
+  "width": 1024,
   "height": 224,
-  "spawn": [100, 192],
+  "spawn": [32, 192],
   "background": "backgrounds",
   "background_frame": 0,
   "goal": {
     "type": "flagpole",
-    "rect": [464, 64, 16, 144]
+    "rect": [880, 64, 16, 144],
+    "door": {
+      "type": "castle_door",
+      "rect": [976, 176, 16, 32]
+    }
   },
-  "items": [
-    {"type": "led", "rect": [128, 192, 16, 16]},
-    {"type": "led", "rect": [240, 192, 16, 16]},
-    {"type": "led", "rect": [400, 192, 16, 16]}
-  ],
+  "items": [],
+  "enemies": [],
   "solids": [
-    {"rect": [0, 208, 512, 16], "sprite": "ground"},
-    {"rect": [176, 176, 48, 16], "sprite": "brick"},
-    {"rect": [320, 160, 64, 16], "sprite": "question_block"},
-    {"rect": [272, 176, 16, 32], "sprite": "brick"}
+    {"rect": [0, 208, 560, 16], "sprite": "ground"},
+    {"rect": [592, 208, 432, 16], "sprite": "ground"},
+
+    {"rect": [128, 160, 80, 16], "sprite": "brick"},
+    {"rect": [256, 192, 32, 16], "sprite": null},
+    {"rect": [368, 176, 32, 32], "sprite": null},
+    {"rect": [448, 176, 64, 16], "sprite": "brick"},
+
+    {"rect": [704, 192, 32, 16], "sprite": "brick"},
+    {"rect": [736, 176, 48, 32], "sprite": "brick"},
+    {"rect": [784, 192, 32, 16], "sprite": "brick"}
+  ],
+  "decor": [
+    {"rect": [256, 192, 16, 16], "sprite": "pipe_top_left"},
+    {"rect": [272, 192, 16, 16], "sprite": "pipe_top_right"},
+    
+    {"rect": [368, 176, 16, 16], "sprite": "pipe_top_left"},
+    {"rect": [384, 176, 16, 16], "sprite": "pipe_top_right"},
+    {"rect": [368, 192, 16, 16], "sprite": "pipe_body_left"},
+    {"rect": [384, 192, 16, 16], "sprite": "pipe_body_right"},
+
+    {"rect": [944, 128, 16, 16], "sprite": "brick"},
+    {"rect": [976, 128, 16, 16], "sprite": "brick"},
+    {"rect": [1008, 128, 16, 16], "sprite": "brick"},
+    {"rect": [944, 144, 80, 32], "sprite": "brick"},
+    {"rect": [944, 176, 32, 32], "sprite": "brick"},
+    {"rect": [992, 176, 32, 32], "sprite": "brick"}
   ]
 }

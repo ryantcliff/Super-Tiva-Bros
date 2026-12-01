@@ -28,7 +28,7 @@
 #define FIXED_DELTA_TIME	(1.0f/60.0f)
 
 #ifndef DEVELOPMENT_SPI_KEYBOARD_INPUT
-#define DEVELOPMENT_SPI_KEYBOARD_INPUT 1
+#define DEVELOPMENT_SPI_KEYBOARD_INPUT 0
 #endif
 
 #define SPI_INPUT_TIMEOUT_TICKS 6u
@@ -100,6 +100,32 @@ static bool game_load_level(
 	return true;
 }
 
+static void load_arduino(
+    const LevelDefinition *level,
+    enemy *arduino,
+    object *body,
+    physics *motion,
+    enemy_stats *stats
+){
+    if (level->has_arduino == 0u) {
+        return;
+    }
+
+    object_init(body, level->arduino_x, level->arduino_y,
+                16, 16, OBJECT_TYPE_ENEMY);
+    physics_init(motion, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    enemy_init(arduino, ENEMY_TYPE_ARDUINO, body, motion, stats);
+}
+
+typedef enum {
+    FINISH_PLAYING,
+    FINISH_SLIDING,
+    FINISH_WALKING,
+    FINISH_DONE
+} FinishPhase;
+
+#define FLAG_SLIDE_SPEED 90.0f
+
 void main(void){
 	GameSnapshot snapshot = {
 		.sequence = 0u,
@@ -121,6 +147,7 @@ void main(void){
 	uint8_t pi_packet[PROTOCOL_PACKET_SIZE];
 	uint8_t buttons = 0u;
 	uint8_t collected[LEVEL_MAX_ITEMS] = {0};
+	FinishPhase finish_phase = FINISH_PLAYING;
 
 	#if DEVELOPMENT_SPI_KEYBOARD_INPUT
 	uint32_t last_spi_input_generation = 0u;
@@ -235,138 +262,157 @@ void main(void){
 			#endif			
 
 			// update player movement
-			input_update(&controls, buttons);
+			if(finish_phase == FINISH_PLAYING){
+				input_update(&controls, buttons);
 
-			if(input_down(&controls, INPUT_BUTTON_LEFT) != 0){
-				physics_set_velocity_x(&player_physics, -PLAYER_MOVE_SPEED);
-				snapshot.facing_direction = FACING_LEFT;
-			}
-			else if(input_down(&controls, INPUT_BUTTON_RIGHT) != 0u){
-				physics_set_velocity_x(&player_physics, PLAYER_MOVE_SPEED);
-				snapshot.facing_direction = FACING_RIGHT;
-			}
-			else if(
-			    (buttons & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) ==
-			    (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)
-			){
-			    physics_set_velocity_x(&player_physics, 0.0f);
-			}
-			else if(
-			    player_is_grounded(&player_entity) &&
-			    (input_pressed(&controls, INPUT_BUTTON_A) == 0u)
-			){
-			    player_apply_ground_deceleration(
-			        &player_entity,
-			        PLAYER_GROUND_DECELERATION,
-			        FIXED_DELTA_TIME
-			    );
-			}
+				if(input_down(&controls, INPUT_BUTTON_LEFT) != 0){
+					physics_set_velocity_x(&player_physics, -PLAYER_MOVE_SPEED);
+					snapshot.facing_direction = FACING_LEFT;
+				}
+				else if(input_down(&controls, INPUT_BUTTON_RIGHT) != 0u){
+					physics_set_velocity_x(&player_physics, PLAYER_MOVE_SPEED);
+					snapshot.facing_direction = FACING_RIGHT;
+				}
+				else if(
+				    (buttons & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) ==
+				    (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)
+				){
+				    physics_set_velocity_x(&player_physics, 0.0f);
+				}
+				else if(
+				    player_is_grounded(&player_entity) &&
+				    (input_pressed(&controls, INPUT_BUTTON_A) == 0u)
+				){
+				    player_apply_ground_deceleration(
+				        &player_entity,
+				        PLAYER_GROUND_DECELERATION,
+				        FIXED_DELTA_TIME
+				    );
+				}
 
-			if(input_pressed(&controls, INPUT_BUTTON_A) != 0u){
-				(void)player_try_jump(&player_entity, PLAYER_JUMP_SPEED);
-			}
+				if(input_pressed(&controls, INPUT_BUTTON_A) != 0u){
+					(void)player_try_jump(&player_entity, PLAYER_JUMP_SPEED);
+				}
 
-			contacts = collision_move_static(
-				&player_object,
-				&player_physics,
-				active_level->solids,
-				active_level->solid_count,
-				FIXED_DELTA_TIME
-			);
-			player_entity.grounded = contacts.grounded;
+				contacts = collision_move_static(
+					&player_object,
+					&player_physics,
+					active_level->solids,
+					active_level->solid_count,
+					FIXED_DELTA_TIME
+				);
+				player_entity.grounded = contacts.grounded;
 
-			float max_player_x = (float)active_level->width - player_object.width;
+				float max_player_x = (float)active_level->width - player_object.width;
 
-			if(max_player_x < PLAYER_MIN_X){
-			    max_player_x = PLAYER_MIN_X;
-			}
+				if(max_player_x < PLAYER_MIN_X){
+				    max_player_x = PLAYER_MIN_X;
+				}
 
-			if(player_object.x < PLAYER_MIN_X){
-			    player_object.x = PLAYER_MIN_X;
-			    if(player_physics.velocity_x < 0.0f){
-			        player_physics.velocity_x = 0.0f;
-			    }
-			}
-			else if(player_object.x > max_player_x){
-			    player_object.x = max_player_x;
-			    if(player_physics.velocity_x > 0.0f){
-			        player_physics.velocity_x = 0.0f;
-			    }
-			}
+				if(player_object.x < PLAYER_MIN_X){
+				    player_object.x = PLAYER_MIN_X;
+				    if(player_physics.velocity_x < 0.0f){
+				        player_physics.velocity_x = 0.0f;
+				    }
+				}
+				else if(player_object.x > max_player_x){
+				    player_object.x = max_player_x;
+				    if(player_physics.velocity_x > 0.0f){
+				        player_physics.velocity_x = 0.0f;
+				    }
+				}
 
+				if(player_object.y >= (float)active_level->height){
+					game_load_level(active_level->id, &active_level, &player_entity, &game_camera, &snapshot);
+				}
 
-			for(size_t i = 0; i < active_level->item_count; i++){
-			    if(collected[i]){
-			        continue;
-			    }
+				for(size_t i = 0; i < active_level->item_count; i++){
+				    if(collected[i]){
+				        continue;
+				    }
 
-			    const LevelItem *item = &active_level->items[i];
-			    object item_object;
-			    collision item_collision;
+				    const LevelItem *item = &active_level->items[i];
+				    object item_object;
+				    collision item_collision;
 
-			    object_init(
-			        &item_object,
-			        item->rect.x,
-			        item->rect.y,
-			        item->rect.width,
-			        item->rect.height,
-			        OBJECT_TYPE_ITEM
-			    );
+				    object_init(
+				        &item_object,
+				        item->rect.x,
+				        item->rect.y,
+				        item->rect.width,
+				        item->rect.height,
+				        OBJECT_TYPE_ITEM
+				    );
 
-			    collision_init(
-			        &item_collision,
-			        &player_object,
-			        &item_object
-			    );
+				    collision_init(
+				        &item_collision,
+				        &player_object,
+				        &item_object
+				    );
 
-			    if(collision_check(&item_collision)){
-			        collected[i] = 1;
-			        if(item->effect_kind == ITEM_EFFECT_INCREMENT_COUNTER){
-			            switch(item->effect_counter){
-			            case ITEM_COUNTER_LEDS:
-			                player_award_leds(&player_statistics, item->effect_amount, item->points);
-			                break;
-			            }
-			        }
-			    }
+				    if(collision_check(&item_collision)){
+				        collected[i] = 1;
+				        if(item->effect_kind == ITEM_EFFECT_INCREMENT_COUNTER){
+				            switch(item->effect_counter){
+				            case ITEM_COUNTER_LEDS:
+				                player_award_leds(&player_statistics, item->effect_amount, item->points);
+				                break;
+				            }
+				        }
+				    }
+				}
 			}
 
 			if(active_level->has_goal != 0u){
-			    object goal_object;
-			    collision goal_collision;
+			    const LevelSolid *pole = &active_level->goal;
+				const LevelSolid *door = &active_level->goal_door;
 
-			    object_init(
-			        &goal_object,
-			        active_level->goal.x,
-			        active_level->goal.y,
-			        active_level->goal.width,
-			        active_level->goal.height,
-			        OBJECT_TYPE_INTERACTIVE
-			    );
+				if(finish_phase == FINISH_PLAYING) {
+			object pole_object;
+			collision pole_contact;
 
-			    collision_init(
-			        &goal_collision,
-			        &player_object,
-			        &goal_object
-			    );
+			object_init(&pole_object, pole->x, pole->y,
+						pole->width, pole->height, OBJECT_TYPE_INTERACTIVE);
+			collision_init(&pole_contact, &player_object, &pole_object);
 
-			    if(collision_check(&goal_collision)){
-			        const LevelDefinition *next_level =
-			            level_get_next(active_level->id);
-
-			        if(next_level != NULL){
-			            if(game_load_level(
-			                next_level->id,
-			                &active_level,
-			                &player_entity,
-			                &game_camera,
-			                &snapshot
-			            )){
-			                memset(collected, 0, sizeof(collected));
-			            }
-			        }
-			    }
+			if(collision_check(&pole_contact)) {
+				physics_set_velocity(&player_physics, 0.0f, 0.0f);
+				player_object.x = (float)pole->x;
+				snapshot.facing_direction = FACING_RIGHT;
+				finish_phase = FINISH_SLIDING;
 			}
+		}
+		else if (finish_phase == FINISH_SLIDING) {
+			float floor_y = (float)pole->y + pole->height - player_object.height;
+
+			player_object.y += FLAG_SLIDE_SPEED * FIXED_DELTA_TIME;
+			if(player_object.y >= floor_y) {
+				player_object.y = floor_y;
+				player_entity.grounded = true;
+				player_physics.velocity_x = PLAYER_MOVE_SPEED;
+				finish_phase = FINISH_WALKING;
+			}
+		}
+		else if (finish_phase == FINISH_WALKING) {
+			float door_x = (float)door->x
+						+ ((float)door->width - player_object.width) / 2.0f;
+
+			player_object.x += PLAYER_MOVE_SPEED * FIXED_DELTA_TIME;
+			if(player_object.x >= door_x) {
+				player_object.x = door_x;
+				physics_set_velocity(&player_physics, 0.0f, 0.0f);
+				finish_phase = FINISH_DONE;
+
+				const LevelDefinition *next_level = level_get_next(active_level->id);
+				if(next_level != NULL &&
+					game_load_level(next_level->id, &active_level,
+						&player_entity, &game_camera, &snapshot)) {
+					memset(collected, 0, sizeof(collected));
+					finish_phase = FINISH_PLAYING;
+                }
+            }
+        }
+    }
 
 			snapshot.player_x = (int16_t)player_object.x;
 			snapshot.player_y = (int16_t)player_object.y;
