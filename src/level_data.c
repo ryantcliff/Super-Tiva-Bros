@@ -50,6 +50,7 @@ static const LevelSolid level_0_solids[] = {
     {2992, 95, 16, 112},
     {3008, 79, 16, 128},
     {3024, 79, 16, 128},
+    {3168, 191, 16, 16},
     {2368, 463, 272, 16},
     {2368, 271, 16, 176},
     {2432, 399, 112, 48},
@@ -66,9 +67,22 @@ static const LevelSolid level_1_solids[] = {
     {416, 160, 48, 16},
 };
 
+static const LevelEnemy level_0_enemies[] = {
+    {0u, 352, 191, 16u, 16u, 40.0f, 400.0f, 100u},  /* arduino */
+    {0u, 816, 191, 16u, 16u, 40.0f, 400.0f, 100u},  /* arduino */
+    {0u, 840, 191, 16u, 16u, 40.0f, 400.0f, 100u},  /* arduino */
+    {0u, 1552, 191, 16u, 16u, 40.0f, 400.0f, 100u},  /* arduino */
+    {0u, 1576, 191, 16u, 16u, 40.0f, 400.0f, 100u},  /* arduino */
+    {2u, 1712, 191, 16u, 16u, 30.0f, 600.0f, 400u},  /* stm */
+};
+
+static const LevelEnemy level_1_enemies[] = {
+    {0u, 200, 192, 16u, 16u, 40.0f, 400.0f, 100u},  /* arduino */
+};
+
 static const LevelDefinition levels[] = {
-    {LEVEL_ID_START, 3376, 479, 42.0f, 191.0f, level_0_solids, ARRAY_COUNT(level_0_solids), {3172, 39, 8, 152}, 1u, {3257, 176, 30, 31}, NULL, 0u, 0u, 0, 0},
-    {LEVEL_ID_SECOND, 512, 224, 32.0f, 192.0f, level_1_solids, ARRAY_COUNT(level_1_solids), {0, 0, 0, 0}, 0u, {0, 0, 0, 0}, NULL, 0u, 1u, 200, 192},
+    {LEVEL_ID_START, 3376, 479, 42.0f, 191.0f, level_0_solids, ARRAY_COUNT(level_0_solids), {3172, 39, 8, 152}, 1u, {3257, 176, 30, 31}, NULL, 0u, level_0_enemies, ARRAY_COUNT(level_0_enemies)},
+    {LEVEL_ID_SECOND, 512, 224, 32.0f, 192.0f, level_1_solids, ARRAY_COUNT(level_1_solids), {0, 0, 0, 0}, 0u, {0, 0, 0, 0}, NULL, 0u, level_1_enemies, ARRAY_COUNT(level_1_enemies)},
 };
 
 const LevelDefinition *level_get(LevelID id) {

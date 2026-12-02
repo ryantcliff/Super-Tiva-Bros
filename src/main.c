@@ -49,6 +49,9 @@
 uint32_t previous_ms;
 uint32_t game_accumulator;
 
+/* Every enemy in the active level. Respawned by game_load_level. */
+static enemy_group level_enemies;
+
 static bool game_load_level(
 	LevelID level_id,
 	const LevelDefinition **active_level,
@@ -89,6 +92,8 @@ static bool game_load_level(
 
 	camera_set_position(game_camera, 0.0f, 0.0f);
 
+	enemy_group_spawn(&level_enemies, next);
+
 	snapshot->level_id = (uint8_t)next->id;
 	snapshot->player_x = (int16_t)player_entity->object->x;
 	snapshot->player_y = (int16_t)player_entity->object->y;
@@ -100,21 +105,28 @@ static bool game_load_level(
 	return true;
 }
 
-static void load_arduino(
-    const LevelDefinition *level,
-    enemy *arduino,
-    object *body,
-    physics *motion,
-    enemy_stats *stats
+/* Tivo died (fell in a pit or touched an enemy): lose a life and restart the
+ * level. Running out of lives starts the whole game over from the first level. */
+static void game_player_died(
+	const LevelDefinition **active_level,
+	player *player_entity,
+	camera *game_camera,
+	GameSnapshot *snapshot,
+	uint8_t collected[LEVEL_MAX_ITEMS]
 ){
-    if (level->has_arduino == 0u) {
-        return;
-    }
+	player_stats *stats = player_entity->stats;
+	LevelID restart_id = (*active_level)->id;
 
-    object_init(body, level->arduino_x, level->arduino_y,
-                16, 16, OBJECT_TYPE_ENEMY);
-    physics_init(motion, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-    enemy_init(arduino, ENEMY_TYPE_ARDUINO, body, motion, stats);
+	stats->lives -= 1;
+	if(stats->lives <= 0){
+		init_player_stats(stats);
+		memset(collected, 0, LEVEL_MAX_ITEMS);
+		restart_id = LEVEL_ID_START;
+	}
+
+	if(game_load_level(restart_id, active_level, player_entity, game_camera, snapshot)){
+		++snapshot->fall_count;
+	}
 }
 
 typedef enum {
@@ -178,6 +190,7 @@ void main(void){
 	}
 
 	snapshot.level_id = (uint8_t)active_level->id;
+	enemy_group_spawn(&level_enemies, active_level);
 
 	#if !DEVELOPMENT_SPI_KEYBOARD_INPUT
 	input_controller_init(16000000u);
@@ -337,6 +350,8 @@ void main(void){
 					++snapshot.jump_count;
 				}
 
+				float player_prev_bottom = player_object.y + (float)player_object.height;
+
 				contacts = collision_move_static(
 					&player_object,
 					&player_physics,
@@ -365,11 +380,38 @@ void main(void){
 				    }
 				}
 
-				if(
-					player_object.y >= (float)active_level->height &&
-					game_load_level(active_level->id, &active_level, &player_entity, &game_camera, &snapshot)
-				){
-					++snapshot.fall_count;
+				if(player_object.y >= (float)active_level->height){
+					game_player_died(&active_level, &player_entity, &game_camera, &snapshot, collected);
+				}
+
+				enemy_group_update(
+					&level_enemies,
+					active_level,
+					game_camera.x,
+					game_camera.x + SCREEN_WIDTH,
+					FIXED_DELTA_TIME
+				);
+
+				for(size_t i = 0; i < level_enemies.count; i++){
+					enemy *foe = &level_enemies.enemies[i];
+					EnemyContact contact = enemy_check_player(
+						foe,
+						&player_object,
+						player_prev_bottom,
+						player_physics.velocity_y
+					);
+
+					if(contact == ENEMY_CONTACT_STOMP){
+						foe->stats->isAlive = false;
+						player_statistics.score += foe->points;
+						player_physics.velocity_y = -foe->stomp_bounce;
+						player_entity.grounded = false;
+						++snapshot.stomp_count;
+					}
+					else if(contact == ENEMY_CONTACT_HURT){
+						game_player_died(&active_level, &player_entity, &game_camera, &snapshot, collected);
+						break;
+					}
 				}
 
 				for(size_t i = 0; i < active_level->item_count; i++){
@@ -530,6 +572,16 @@ void main(void){
 			        snapshot.collected_items[i / 8u] |=
 			            (uint8_t)(1u << (i % 8u));
 			    }
+			}
+
+			memset(snapshot.enemies, 0, sizeof(snapshot.enemies));
+			for(size_t i = 0; i < level_enemies.count; i++){
+				const enemy *foe = &level_enemies.enemies[i];
+				snapshot.enemies[i].x = (int16_t)foe->object->x;
+				snapshot.enemies[i].y = (int16_t)foe->object->y;
+				snapshot.enemies[i].flags =
+					(uint8_t)((foe->stats->isAlive ? ENEMY_FLAG_ALIVE : 0u) |
+					          (foe->direction > 0 ? ENEMY_FLAG_FACING_RIGHT : 0u));
 			}
 
 			snapshot.led_count = (uint16_t)player_statistics.LEDs;

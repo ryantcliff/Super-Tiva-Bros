@@ -43,6 +43,20 @@ typedef struct {
     uint16_t points;
 } LevelItem;
 
+/* One enemy spawn. type is the id from config/enemy_types.json, which
+ * matches the enemy_type enum in statistics.h. Per-type numbers are
+ * copied in so the Tiva never has to read the config. */
+typedef struct {
+    uint8_t type;
+    int16_t x;
+    int16_t y;
+    uint8_t width;
+    uint8_t height;
+    float speed;
+    float stomp_bounce;
+    uint16_t points;
+} LevelEnemy;
+
 typedef struct {
     LevelID id;
     uint16_t width;
@@ -56,13 +70,13 @@ typedef struct {
    LevelSolid goal_door;
     const LevelItem *items;
     size_t item_count;
-   uint8_t has_arduino;
-   int16_t arduino_x;
-   int16_t arduino_y;
+    const LevelEnemy *enemies;
+    size_t enemy_count;
 } LevelDefinition;
 
 const LevelDefinition *level_get(LevelID id);
 const LevelDefinition *level_get_next(LevelID id);
 
 #define LEVEL_MAX_ITEMS 1
+#define LEVEL_MAX_ENEMIES 6
 #endif

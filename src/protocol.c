@@ -48,8 +48,15 @@ size_t protocol_encode(
     packet[22u + PROTOCOL_ITEM_BYTES] = snapshot->menu_selection;
     packet[23u + PROTOCOL_ITEM_BYTES] = snapshot->jump_count;
     packet[24u + PROTOCOL_ITEM_BYTES] = snapshot->fall_count;
+    packet[25u + PROTOCOL_ITEM_BYTES] = snapshot->stomp_count;
 
-    // todo: enemies and other stuff
-    
+    // enemies: LEVEL_MAX_ENEMIES slots of x, y, flags (unused slots are all 0)
+    for(size_t i = 0u; i < LEVEL_MAX_ENEMIES; ++i){
+        size_t offset = 26u + PROTOCOL_ITEM_BYTES + i * PROTOCOL_ENEMY_SIZE;
+        insert_int16(packet, offset, snapshot->enemies[i].x);
+        insert_int16(packet, offset + 2u, snapshot->enemies[i].y);
+        packet[offset + 4u] = snapshot->enemies[i].flags;
+    }
+
     return PROTOCOL_PACKET_SIZE;
 }

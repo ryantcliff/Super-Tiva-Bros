@@ -173,16 +173,19 @@ def read_levels(types):
             if item["type"] not in item_types:
                 raise ValueError(f"Unknown item: {item['type']}")
 
-        # Check enemies against the shared registry
+        # Check enemies against the shared registry (config/enemy_types.json)
         enemies = data.get("enemies", [])
-        if not isinstance(enemies, list) or len(enemies) > 1:
-            raise ValueError(f"{path.name}: expected more than negative enemies")
-        if enemies:
-            spawn = enemies[0]
-            if not isinstance(spawn, dict) or spawn.get("type") != "arduino":
-                raise ValueError(f"{path.name}: expected arduino")
-            integer(spawn.get("x"), f"{path.name}: enemy x", 0, width - 16)
-            integer(spawn.get("y"), f"{path.name}: enemy y", 0, height - 16)
+        if not isinstance(enemies, list):
+            raise ValueError(f"{path.name}: enemies must be a list")
+        for i, spawn in enumerate(enemies):
+            if not isinstance(spawn, dict):
+                raise ValueError(f"{path.name}: enemy {i} must be an object")
+            definition = types["enemies"].get(spawn.get("type"))
+            if definition is None:
+                raise ValueError(f"{path.name}: enemy {i} has unknown type {spawn.get('type')!r}")
+            hit_w, hit_h = definition["hitbox"]
+            integer(spawn.get("x"), f"{path.name}: enemy {i} x", 0, width - hit_w)
+            integer(spawn.get("y"), f"{path.name}: enemy {i} y", 0, height - hit_h)
 
         levels.append(data)
     return sorted(levels, key=lambda item: item["id"])
@@ -224,6 +227,19 @@ def generate(levels, types):
         "    uint16_t effect_amount;",
         "    uint16_t points;",
         "} LevelItem;", "",
+        "/* One enemy spawn. type is the id from config/enemy_types.json, which",
+        " * matches the enemy_type enum in statistics.h. Per-type numbers are",
+        " * copied in so the Tiva never has to read the config. */",
+        "typedef struct {",
+        "    uint8_t type;",
+        "    int16_t x;",
+        "    int16_t y;",
+        "    uint8_t width;",
+        "    uint8_t height;",
+        "    float speed;",
+        "    float stomp_bounce;",
+        "    uint16_t points;",
+        "} LevelEnemy;", "",
         "typedef struct {",
         "    LevelID id;", "    uint16_t width;", "    uint16_t height;",
         "    float spawn_x;", "    float spawn_y;",
@@ -233,9 +249,8 @@ def generate(levels, types):
         "   LevelSolid goal_door;",
         "    const LevelItem *items;",
         "    size_t item_count;",
-        "   uint8_t has_arduino;",
-        "   int16_t arduino_x;",
-        "   int16_t arduino_y;",
+        "    const LevelEnemy *enemies;",
+        "    size_t enemy_count;",
         "} LevelDefinition;", "",
         "const LevelDefinition *level_get(LevelID id);",
         "const LevelDefinition *level_get_next(LevelID id);",
@@ -272,6 +287,25 @@ def generate(levels, types):
                 )
             source += ["};", ""]
 
+    enemy_types = types["enemies"]
+    for level in levels:
+        enemies = level.get("enemies", [])
+        if enemies:
+            source.append(f"static const LevelEnemy level_{level['id']}_enemies[] = {{")
+            for spawn in enemies:
+                definition = enemy_types[spawn["type"]]
+                hit_w, hit_h = definition["hitbox"]
+                bounce = definition["combat"]["stomp_bounce"]
+                bounce_strength = bounce["strength"] if bounce.get("enabled") else 0
+                source.append(
+                    f"    {{{definition['id']}u, {spawn['x']}, {spawn['y']}, "
+                    f"{hit_w}u, {hit_h}u, "
+                    f"{float(definition['movement']['speed'])}f, "
+                    f"{float(bounce_strength)}f, "
+                    f"{definition['defeat_points']}u}},  /* {spawn['type']} */"
+                )
+            source += ["};", ""]
+
     source.append("static const LevelDefinition levels[] = {")
 
     for level in levels:
@@ -304,11 +338,12 @@ def generate(levels, types):
             has_goal = "0u"
             door_data = "{0, 0, 0, 0}"
 
-        enemies = level.get("enemies", [])
-        arduino_spawn = "0u, 0, 0"
-        if enemies:
-            spawn = enemies[0]
-            arduino_spawn = f"1u, {spawn['x']}, {spawn['y']}"
+        enemy_arr = f"level_{level['id']}_enemies"
+        enemy_ptr, enemy_count = (
+            (enemy_arr, f"ARRAY_COUNT({enemy_arr})")
+            if level.get("enemies", [])
+            else ("NULL", "0u")
+        )
 
         source.append(
             f"    {{LEVEL_ID_{level['symbol']}, "
@@ -317,7 +352,7 @@ def generate(levels, types):
             f"{level['spawn'][1]}.0f, "
             f"{ptr}, {count}, "
             f"{goal_data}, {has_goal}, {door_data}, {item_ptr}, {item_count}, "
-            f"{arduino_spawn}}},"
+            f"{enemy_ptr}, {enemy_count}}},"
         )
 
     source += [
@@ -347,6 +382,11 @@ def generate(levels, types):
     header.insert(
         header.index("#endif"),
         f"#define LEVEL_MAX_ITEMS {max_items}"
+    )
+    max_enemies = max(1, *(len(level.get("enemies", [])) for level in levels))
+    header.insert(
+        header.index("#endif"),
+        f"#define LEVEL_MAX_ENEMIES {max_enemies}"
     )
     return "\n".join(header), "\n".join(source)
 
