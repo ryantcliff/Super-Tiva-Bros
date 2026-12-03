@@ -19,7 +19,7 @@
             "defeat_points": 100,
             "movement": {
                 "behavior": "patrol",
-                "speed": 40,
+                "speed": 30,
                 "gravity": 900,
                 "turn_at_edges": true
             },
@@ -100,7 +100,7 @@
                 "stompable": true,
                 "stomp_bounce": {
                     "enabled": true,
-                    "strength": 600
+                    "strength": 400
                 },
                 "vulnerable_to_projectiles": true
             },

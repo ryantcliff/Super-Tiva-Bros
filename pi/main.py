@@ -101,6 +101,15 @@ def build_level_scene(renderer, level_id, tivo):
 		})
 	
 	for pipe in level.get("pipes", []):
+		if pipe.get("mouth") == "left":
+			x, y, width, _ = pipe["rect"]
+			for offset in range(0, width, 16):
+				for row, frame in enumerate((9, 8) if offset == 0 else (7, 6)):
+					tile = RenderObject("pipe_sprites", x + offset, y + row * 16, layer=2)
+					tile.set_sprite(frame)
+					renderer.add_object(tile)
+			continue
+
 		if pipe.get("mouth") != "top":
 			continue
 		x, y, _, height = pipe["rect"]

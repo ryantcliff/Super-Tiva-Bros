@@ -433,7 +433,7 @@ void main(void){
 						}
 					}
 				}
-				else if(input_pressed(&controls, INPUT_BUTTON_RIGHT) != 0u){
+				else if(input_down(&controls, INPUT_BUTTON_RIGHT) != 0u){
 					float right_of_player_x = player_object.x + player_object.width;
 					float center_of_player_y = player_object.y + (player_object.height / 2.0f);
 					for(size_t i = 0; i < active_level->pipe_link_count; i++){

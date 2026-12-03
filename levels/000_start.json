@@ -659,6 +659,9 @@
       ],
       "sprite": "underground_brick"
     },
+    {"rect": [2624, 271, 16, 192], "sprite": "underground_brick"},
+    {"rect": [2576, 431, 48, 32]},
+    {"rect": [2608, 175, 32, 32]},
     {
       "rect": [
         912,
@@ -730,7 +733,7 @@
       "kind": "departure",
       "rect": [
         2576,
-        415,
+        431,
         48,
         32
       ],
