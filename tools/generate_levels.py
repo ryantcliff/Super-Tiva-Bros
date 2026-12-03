@@ -288,7 +288,7 @@ def generate(levels, types):
             source.append(f"static const LevelItem level_{level['id']}_items[] = {{")
             for item in items:
                 x, y, w, h = item["rect"]
-                effect = item_types[item["type"]]["effect"]
+                effect = item_types[item["type"]]["effects"][0]
                 source.append(
                     f"    {{ITEM_TYPE_{item['type'].upper()}, {{{x}, {y}, {w}, {h}}}, "
                     f"ITEM_EFFECT_{effect['kind'].upper()}, "

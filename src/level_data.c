@@ -52,7 +52,7 @@ static const LevelSolid level_0_solids[] = {
     {3024, 79, 16, 128},
     {3168, 191, 16, 16},
     {2368, 463, 272, 16},
-    {2368, 271, 16, 176},
+    {2368, 271, 16, 192},
     {2432, 399, 112, 48},
     {2432, 262, 112, 16},
     {2624, 271, 16, 192},
@@ -70,13 +70,46 @@ static const LevelSolid level_1_solids[] = {
     {416, 160, 48, 16},
 };
 
+static const LevelItem level_0_items[] = {
+    {ITEM_TYPE_LED, {2432, 383, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {2448, 383, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {2464, 383, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {2480, 383, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {2496, 383, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {3012, 383, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {3028, 383, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {2432, 351, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {2448, 351, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {2464, 351, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {2480, 351, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {2496, 351, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {3012, 351, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {3028, 351, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {2448, 319, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {2464, 319, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {2480, 319, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {2496, 319, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {3012, 319, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+};
+
 static const LevelEnemy level_0_enemies[] = {
     {0u, 352, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
+    {0u, 640, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
     {0u, 816, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
     {0u, 840, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
+    {0u, 1280, 64, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
+    {0u, 1312, 64, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
     {0u, 1552, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
     {0u, 1576, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
     {2u, 1712, 191, 16u, 16u, 30.0f, 400.0f, 400u},  /* stm */
+    {0u, 1824, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
+    {0u, 1848, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
+    {0u, 1984, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
+    {0u, 2008, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
+    {0u, 2048, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
+    {0u, 2072, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
+    {0u, 2784, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
+    {0u, 2808, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
 };
 
 static const LevelEnemy level_1_enemies[] = {
@@ -89,7 +122,7 @@ static const LevelPipeLink level_0_pipe_links[] = {
 };
 
 static const LevelDefinition levels[] = {
-    {LEVEL_ID_START, 3376, 479, 42.0f, 191.0f, level_0_solids, ARRAY_COUNT(level_0_solids), {3172, 39, 8, 152}, 1u, {3257, 176, 30, 31}, NULL, 0u, level_0_enemies, ARRAY_COUNT(level_0_enemies), level_0_pipe_links, ARRAY_COUNT(level_0_pipe_links)},
+    {LEVEL_ID_START, 3376, 479, 42.0f, 191.0f, level_0_solids, ARRAY_COUNT(level_0_solids), {3172, 39, 8, 152}, 1u, {3257, 176, 30, 31}, level_0_items, ARRAY_COUNT(level_0_items), level_0_enemies, ARRAY_COUNT(level_0_enemies), level_0_pipe_links, ARRAY_COUNT(level_0_pipe_links)},
     {LEVEL_ID_SECOND, 512, 224, 32.0f, 192.0f, level_1_solids, ARRAY_COUNT(level_1_solids), {0, 0, 0, 0}, 0u, {0, 0, 0, 0}, NULL, 0u, level_1_enemies, ARRAY_COUNT(level_1_enemies), NULL, 0u},
 };
 
