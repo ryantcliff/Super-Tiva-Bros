@@ -24,9 +24,6 @@ struct physics *enemy_get_physics(struct enemy *e);
 void enemy_set_stats(struct enemy *e, struct enemy_stats *stats);
 struct enemy_stats *enemy_get_stats(struct enemy *e);
 
-/* Components must be non-null and outlive the enemy. Initialize object and
- * physics before calling; their configuration is preserved except object type.
- * Enemy statistics are reset for the supplied type. No memory is allocated. */
 void enemy_init(struct enemy *e, enemy_type type, struct object *obj,
                 struct physics *phys, struct enemy_stats *stats);
 void enemy_update(struct enemy *e, const LevelDefinition *level, float delta_time);

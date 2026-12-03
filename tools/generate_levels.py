@@ -224,6 +224,15 @@ def generate(levels, types):
         "    uint16_t effect_amount;",
         "    uint16_t points;",
         "} LevelItem;", "",
+        "typedef enum{",
+        "   PIPE_MOUTH_TOP, PIPE_MOUTH_BOTTOM, PIPE_MOUTH_LEFT, PIPE_MOUTH_RIGHT,",
+        "} PipeMouth;", "",
+        "typedef struct {",
+        "   LevelSolid entrance;",
+        "   LevelSolid exit;",
+        "   PipeMouth entrance_mouth;",
+        "   PipeMouth exit_mouth;",
+        "} LevelPipeLink;", "",
         "typedef struct {",
         "    LevelID id;", "    uint16_t width;", "    uint16_t height;",
         "    float spawn_x;", "    float spawn_y;",
@@ -236,6 +245,8 @@ def generate(levels, types):
         "   uint8_t has_arduino;",
         "   int16_t arduino_x;",
         "   int16_t arduino_y;",
+        "   const LevelPipeLink *pipe_links;",
+        "   size_t pipe_link_count;",
         "} LevelDefinition;", "",
         "const LevelDefinition *level_get(LevelID id);",
         "const LevelDefinition *level_get_next(LevelID id);",
@@ -271,6 +282,29 @@ def generate(levels, types):
                     f"{item_types[item['type']]['points']}u}},"
                 )
             source += ["};", ""]
+
+    pipe_arrays = {}
+    for level in levels:
+        pipes = level.get("pipes", [])
+        pipes_by_id = {pipe["id"]: pipe for pipe in pipes}
+        rows = []
+        for pipe in pipes:
+            if pipe["kind"] != "departure":
+                continue
+            destination = pipes_by_id[pipe["exit"]]
+            entrance_rect = ", ".join(map(str, pipe["rect"]))
+            entrance_mouth = f"PIPE_MOUTH_{pipe['mouth'].upper()}"
+            exit_rect = ", ".join(map(str, destination["rect"]))
+            exit_mouth = f"PIPE_MOUTH_{destination['mouth'].upper()}"
+            rows.append(
+                f"  {{{{{entrance_rect}}}, {{{exit_rect}}}, "
+                f"{entrance_mouth}, {exit_mouth}}},"
+            )
+
+        if rows:
+            name = f"level_{level["id"]}_pipe_links"
+            pipe_arrays[level["id"]] = name
+            source += [f"static const LevelPipeLink {name}[] = {{", *rows, "};", ""]
 
     source.append("static const LevelDefinition levels[] = {")
 
@@ -310,6 +344,9 @@ def generate(levels, types):
             spawn = enemies[0]
             arduino_spawn = f"1u, {spawn['x']}, {spawn['y']}"
 
+        pipe_array = pipe_arrays.get(level["id"])
+        pipe_data = f"{pipe_array}, ARRAY_COUNT({pipe_array})" if pipe_array else "NULL, 0u"
+
         source.append(
             f"    {{LEVEL_ID_{level['symbol']}, "
             f"{level['width']}, {level['height']}, "
@@ -317,7 +354,7 @@ def generate(levels, types):
             f"{level['spawn'][1]}.0f, "
             f"{ptr}, {count}, "
             f"{goal_data}, {has_goal}, {door_data}, {item_ptr}, {item_count}, "
-            f"{arduino_spawn}}},"
+            f"{arduino_spawn}, {pipe_data}}},"
         )
 
     source += [
