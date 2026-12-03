@@ -46,8 +46,10 @@
 uint32_t previous_ms;
 uint32_t game_accumulator;
 
-/* Every enemy in the active level. Respawned by game_load_level. */
+// Every enemy in the active level, respawned by game_load_level
 static enemy_group level_enemies;
+
+static bool is_underground = false;
 
 static bool game_load_level(
 	LevelID level_id,
@@ -64,6 +66,8 @@ static bool game_load_level(
 	}
 
 	*active_level = next;
+
+	is_underground = false;
 
 	object_set_position(
 		player_entity->object,
@@ -102,8 +106,8 @@ static bool game_load_level(
 	return true;
 }
 
-/* Tivo died (fell in a pit or touched an enemy): lose a life and restart the
- * level. Running out of lives starts the whole game over from the first level. */
+// Tivo died (fell in a pit or touched an enemy): lose a life and restart the
+// level. Running out of lives starts the whole game over from the first level
 static void game_player_died(
 	const LevelDefinition **active_level,
 	player *player_entity,
@@ -168,6 +172,7 @@ static void exit_pipe(
 	}
 	player_object->x = exit_x;
 	player_object->y = exit_y;
+	is_underground = exit_y >= SCREEN_HEIGHT;
 	physics_set_velocity(player_physics, 0.0f, 0.0f);
 	player_entity->grounded = false;
 
@@ -473,6 +478,7 @@ void main(void){
 					}
 				}
 
+				// world bounds check
 				float max_player_x = (float)active_level->width - player_object.width;
 
 				if(max_player_x < PLAYER_MIN_X){
@@ -491,10 +497,14 @@ void main(void){
 				        player_physics.velocity_x = 0.0f;
 				    }
 				}
+				//
 
-				if(player_object.y >= (float)active_level->height){
+				// pit death check
+				float death_y = is_underground ? (float)active_level->height : (float)SCREEN_HEIGHT;
+				if(player_object.y >= death_y){
 					game_player_died(&active_level, &player_entity, &game_camera, &snapshot, collected);
 				}
+				//
 
 				enemy_group_update(
 					&level_enemies,
@@ -674,7 +684,7 @@ void main(void){
 			}
 			game_camera.y = 0.0f;
 			snapshot.camera_x = (int16_t)game_camera.x;
-			snapshot.camera_y = 0;
+			snapshot.camera_y = is_underground ? (int16_t)(active_level->height - SCREEN_HEIGHT) : 0;
 			if(player_object.y >= SCREEN_HEIGHT){
 				snapshot.camera_y = (int16_t)(active_level->height - SCREEN_HEIGHT);
 			}
