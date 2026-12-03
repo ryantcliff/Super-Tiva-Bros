@@ -322,7 +322,7 @@ def main(argv=None) -> int:
 				# animate visible items
 				if not paused:
 					item_animation_tick +=1
-				for i, item in enumerate(item_objects):
+				for i, (item, frames) in enumerate(item_objects):
 					item.visible = not bool(
 						snapshot.collected_items[i // 8] & (1 << (i % 8))
 					)
