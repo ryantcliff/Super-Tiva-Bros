@@ -55,6 +55,9 @@ static const LevelSolid level_0_solids[] = {
     {2368, 271, 16, 176},
     {2432, 399, 112, 48},
     {2432, 262, 112, 16},
+    {2624, 271, 16, 192},
+    {2576, 431, 48, 32},
+    {2608, 175, 32, 32},
     {912, 143, 32, 64},
 };
 
@@ -68,21 +71,21 @@ static const LevelSolid level_1_solids[] = {
 };
 
 static const LevelEnemy level_0_enemies[] = {
-    {0u, 352, 191, 16u, 16u, 40.0f, 400.0f, 100u},  /* arduino */
-    {0u, 816, 191, 16u, 16u, 40.0f, 400.0f, 100u},  /* arduino */
-    {0u, 840, 191, 16u, 16u, 40.0f, 400.0f, 100u},  /* arduino */
-    {0u, 1552, 191, 16u, 16u, 40.0f, 400.0f, 100u},  /* arduino */
-    {0u, 1576, 191, 16u, 16u, 40.0f, 400.0f, 100u},  /* arduino */
-    {2u, 1712, 191, 16u, 16u, 30.0f, 600.0f, 400u},  /* stm */
+    {0u, 352, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
+    {0u, 816, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
+    {0u, 840, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
+    {0u, 1552, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
+    {0u, 1576, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
+    {2u, 1712, 191, 16u, 16u, 30.0f, 400.0f, 400u},  /* stm */
 };
 
 static const LevelEnemy level_1_enemies[] = {
-    {0u, 200, 192, 16u, 16u, 40.0f, 400.0f, 100u},  /* arduino */
+    {0u, 200, 192, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
 };
 
 static const LevelPipeLink level_0_pipe_links[] = {
   {{912, 143, 32, 64}, {2392, 240, 32, 32}, PIPE_MOUTH_TOP, PIPE_MOUTH_BOTTOM},
-  {{2576, 415, 48, 32}, {2608, 175, 32, 32}, PIPE_MOUTH_LEFT, PIPE_MOUTH_TOP},
+  {{2576, 431, 48, 32}, {2608, 175, 32, 32}, PIPE_MOUTH_LEFT, PIPE_MOUTH_TOP},
 };
 
 static const LevelDefinition levels[] = {
