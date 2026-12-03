@@ -246,6 +246,7 @@ def main(argv=None) -> int:
 		item_objects = []
 		enemy_objects = []
 		squash_timers = {}
+		was_paused = False
 		running = True
 
 		try:
@@ -280,9 +281,19 @@ def main(argv=None) -> int:
 					flag_audo_done = False
 					play_music_event("background_music")
 					print(f"Loaded Level {active_level_id}")
+					
+					paused = snapshot.menu_selection != 0
+					if pygame.mixer.get_init() and (paused != was_paused or (paused and level_changed)):
+						if paused:
+							pygame.mixer.music.pause()
+							pygame.mixer.pause()
+						else:
+							pygame.mixer.music.unpause()
+							pygame.mixer.unpause()
+						was_paused = paused
 
 				previous_drop = previous_snapshot.flag_drop if previous_snapshot else 0
-				if not level_changed:
+				if not level_changed and not paused:
 					if snapshot.flag_drop > 0 and previous_drop == 0:
 						flag_clip_playing = play_music_event("flag_reached")
 						flag_audio_done = not flag_clip_playing
@@ -299,7 +310,7 @@ def main(argv=None) -> int:
 						if snapshot.stomp_count != previous_snapshot.stomp_count:
 							play_sound_event("stomp")
 
-				if flag_clip_playing and not pygame.mixer.music.get_busy():
+				if not paused and flag_clip_playing and not pygame.mixer.music.get_busy():
 						flag_clip_playing = False
 						flag_audio_done = True
 					
@@ -310,7 +321,8 @@ def main(argv=None) -> int:
 						snapshot.collected_items[i // 8] & (1 << (i % 8))
 					)
 
-				update_enemy_objects(enemy_objects, snapshot, squash_timers)
+				if not paused:
+					update_enemy_objects(enemy_objects, snapshot, squash_timers)
 
 				tivo.set_position(
 					snapshot.player_x,

@@ -715,7 +715,10 @@ void main(void){
 			snapshot.flag_drop = (uint8_t)(flag_progress * 255.0f);
 			snapshot.menu_selection = (uint8_t)menu_selection;
 
-			++snapshot.sequence;
+			if(!menu_tick){
+				++snapshot.sequence;
+			}
+
 			if(protocol_encode(&snapshot, pi_packet) == PROTOCOL_PACKET_SIZE){
 				(void)spi_slave_publish(pi_packet);
 			}
