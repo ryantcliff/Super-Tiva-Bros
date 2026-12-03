@@ -8,6 +8,7 @@
 typedef enum {
     LEVEL_ID_START = 0,
     LEVEL_ID_SECOND = 1,
+    LEVEL_ID_THIRD = 2,
 } LevelID;
 
 typedef struct {
@@ -92,7 +93,7 @@ typedef struct {
 const LevelDefinition *level_get(LevelID id);
 const LevelDefinition *level_get_next(LevelID id);
 
-#define LEVEL_MAX_LED_BLOCKS 10
+#define LEVEL_MAX_LED_BLOCKS 11
 #define LEVEL_MAX_ITEMS 19
 #define LEVEL_MAX_ENEMIES 17
 #endif

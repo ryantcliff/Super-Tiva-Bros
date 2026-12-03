@@ -99,10 +99,11 @@ def build_level_scene(renderer, level_id, tivo):
 
 		x, y, _, _ = block["rect"]
 		block_object = RenderObject("block_sprites", x, y, layer=2)
-		block_object.set_sprite(2 if kind == "question" else 1)
+		initial_frame = 2 if kind == "question" else 1
+		block_object.set_sprite(initial_frame)
 		renderer.add_object(block_object)
-		if kind == "question" and block["reward"] == "led":
-			led_block_objects.append(block_object)
+		if kind in ("question", "brick") and block["reward"] == "led":
+			led_block_objects.append((block_object), initial_frame)
 	
 	for pipe in level.get("pipes", []):
 		if "tiles" in pipe:
@@ -328,10 +329,10 @@ def main(argv=None) -> int:
 				previous_snapshot = snapshot
 
 				# empty blocks
-				for i, block_object in enumerate(led_block_objects):
+				for i, (block_object, initial_frame) in enumerate(led_block_objects):
 					bit = MAX_ITEMS + i
 					used = snapshot.collected_items[bit // 8] & (1 << (bit % 8))
-					block_object.set_sprite(7 if used else 2)
+					block_object.set_sprite(7 if used else initial_frame)
 				
 				# animate visible items
 				if not paused:

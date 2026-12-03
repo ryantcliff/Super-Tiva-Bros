@@ -31,7 +31,10 @@ def main() -> int:
 
     with Render() as renderer:
         pygame.display.set_caption(f"Level {level_id} preview")
-        renderer.add_object(RenderObject("backgrounds", 0, 0, layer=1))
+        level_object = RenderObject("backgrounds", 0, 0, layer=1)
+        level_object.set_sprite(level_id)
+        renderer.add_object(level_object)
+
         add_level_tiles(renderer, level)
         add_level_tiles(renderer, {
             "solids": [

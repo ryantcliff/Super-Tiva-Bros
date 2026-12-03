@@ -369,7 +369,7 @@ def generate(levels, types):
     for level in levels:
         blocks = [
             block for block in level.get("reward_blocks", [])
-            if block["kind"] == "question" and block["reward"] == "led"
+            if block["kind"] in ("question", "brick") and block["reward"] == "led"
         ]
         if not blocks:
             continue

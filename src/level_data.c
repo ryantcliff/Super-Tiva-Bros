@@ -106,12 +106,76 @@ static const LevelSolid level_0_solids[] = {
 };
 
 static const LevelSolid level_1_solids[] = {
-    {0, 208, 512, 16},
-    {96, 160, 48, 16},
-    {112, 160, 16, 16},
-    {224, 144, 64, 16},
-    {368, 176, 16, 32},
-    {416, 160, 48, 16},
+    {0, 208, 384, 32},
+    {2400, 208, 672, 32},
+    {0, 272, 16, 176},
+    {160, 176, 16, 16},
+    {160, 192, 16, 16},
+    {176, 176, 16, 16},
+    {176, 192, 16, 16},
+    {192, 176, 16, 16},
+    {192, 192, 16, 16},
+    {208, 176, 16, 16},
+    {208, 192, 16, 16},
+    {192, 160, 16, 16},
+    {208, 160, 16, 16},
+    {192, 144, 16, 16},
+    {208, 144, 16, 16},
+    {40, 272, 32, 16},
+    {1648, 400, 32, 48},
+    {1744, 384, 32, 64},
+    {1840, 416, 32, 32},
+    {1616, 512, 32, 16},
+    {1808, 656, 16, 16},
+    {1808, 672, 16, 16},
+    {1824, 656, 16, 16},
+    {1824, 672, 16, 16},
+    {1840, 656, 16, 16},
+    {1840, 672, 16, 16},
+    {1856, 656, 16, 16},
+    {1856, 672, 16, 16},
+    {1840, 640, 16, 16},
+    {1856, 640, 16, 16},
+    {1840, 624, 16, 16},
+    {1856, 624, 16, 16},
+    {1840, 608, 16, 16},
+    {1856, 608, 16, 16},
+    {1840, 592, 16, 16},
+    {1856, 592, 16, 16},
+    {1840, 576, 16, 16},
+    {1856, 576, 16, 16},
+    {1840, 560, 16, 16},
+    {1856, 560, 16, 16},
+    {1840, 544, 16, 16},
+    {1856, 544, 16, 16},
+    {1840, 528, 16, 16},
+    {1856, 528, 16, 16},
+    {1840, 512, 16, 16},
+    {1856, 512, 16, 16},
+    {2656, 368, 16, 16},
+    {2656, 384, 16, 16},
+    {2672, 368, 16, 16},
+    {2672, 384, 16, 16},
+    {2688, 368, 16, 16},
+    {2688, 384, 16, 16},
+    {2704, 368, 16, 16},
+    {2704, 384, 16, 16},
+    {2688, 352, 16, 16},
+    {2704, 352, 16, 16},
+    {2688, 336, 16, 16},
+    {2704, 336, 16, 16},
+    {2688, 320, 16, 16},
+    {2704, 320, 16, 16},
+    {2688, 304, 16, 16},
+    {2704, 304, 16, 16},
+    {2688, 288, 16, 16},
+    {2704, 288, 16, 16},
+    {2688, 272, 16, 16},
+    {2704, 272, 16, 16},
+    {2448, 176, 32, 32},
+    {2849, 400, 32, 48},
+    {2912, 400, 32, 48},
+    {2976, 400, 32, 48},
 };
 
 static const LevelItem level_0_items[] = {
@@ -156,13 +220,16 @@ static const LevelEnemy level_0_enemies[] = {
     {0u, 2808, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
 };
 
-static const LevelEnemy level_1_enemies[] = {
-    {0u, 200, 192, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
-};
-
 static const LevelPipeLink level_0_pipe_links[] = {
   {{912, 143, 32, 64}, {2392, 240, 32, 32}, PIPE_MOUTH_TOP, PIPE_MOUTH_BOTTOM},
   {{2576, 415, 48, 32}, {2608, 175, 32, 32}, PIPE_MOUTH_LEFT, PIPE_MOUTH_TOP},
+};
+
+static const LevelPipeLink level_1_pipe_links[] = {
+  {{160, 176, 16, 32}, {40, 272, 32, 16}, PIPE_MOUTH_LEFT, PIPE_MOUTH_BOTTOM},
+  {{1648, 400, 32, 48}, {1616, 512, 32, 16}, PIPE_MOUTH_TOP, PIPE_MOUTH_BOTTOM},
+  {{1808, 656, 16, 32}, {1840, 416, 32, 32}, PIPE_MOUTH_LEFT, PIPE_MOUTH_TOP},
+  {{2656, 368, 16, 32}, {2448, 176, 32, 32}, PIPE_MOUTH_LEFT, PIPE_MOUTH_TOP},
 };
 
 static const LevelSolid level_0_led_blocks[] = {
@@ -176,11 +243,13 @@ static const LevelSolid level_0_led_blocks[] = {
     {2064, 79, 16, 16},
     {2080, 79, 16, 16},
     {2720, 143, 16, 16},
+    {1504, 143, 16, 16},
 };
 
 static const LevelDefinition levels[] = {
     {LEVEL_ID_START, 3376, 479, 42.0f, 191.0f, level_0_solids, ARRAY_COUNT(level_0_solids), {3172, 39, 8, 152}, 1u, {3257, 176, 30, 31}, level_0_items, ARRAY_COUNT(level_0_items), level_0_enemies, ARRAY_COUNT(level_0_enemies), level_0_pipe_links, ARRAY_COUNT(level_0_pipe_links), level_0_led_blocks, ARRAY_COUNT(level_0_led_blocks)},
-    {LEVEL_ID_SECOND, 512, 224, 32.0f, 192.0f, level_1_solids, ARRAY_COUNT(level_1_solids), {0, 0, 0, 0}, 0u, {0, 0, 0, 0}, NULL, 0u, level_1_enemies, ARRAY_COUNT(level_1_enemies), NULL, 0u, NULL, 0u},
+    {LEVEL_ID_SECOND, 3072, 720, 32.0f, 191.0f, level_1_solids, ARRAY_COUNT(level_1_solids), {2756, 40, 8, 152}, 1u, {2840, 176, 30, 31}, NULL, 0u, NULL, 0u, level_1_pipe_links, ARRAY_COUNT(level_1_pipe_links), NULL, 0u},
+    {LEVEL_ID_THIRD, 2816, 240, 32.0f, 191.0f, NULL, 0u, {2436, 40, 8, 152}, 1u, {2537, 176, 30, 31}, NULL, 0u, NULL, 0u, NULL, 0u, NULL, 0u},
 };
 
 const LevelDefinition *level_get(LevelID id) {
