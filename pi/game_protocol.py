@@ -17,7 +17,16 @@ def _max_per_level(key):
 
 
 MAX_ITEMS = _max_per_level("items")
-ITEM_BYTES = (MAX_ITEMS + 7) // 8
+
+MAX_LED_BLOCKS = max(1, *(
+    sum(
+        block["kind"] == "question" and block["reward"] == "led"
+        for block in json.loads(path.read_text(encoding="utf-8")).get("reward_blocks", [])
+    )
+    for path in LEVELS_DIR.glob("*.json")
+))
+
+ITEM_BYTES = (MAX_ITEMS + MAX_LED_BLOCKS + 7) // 8
 
 # Each enemy slot: x (int16), y (int16), flags (uint8). Must match protocol.h.
 MAX_ENEMIES = _max_per_level("enemies")
@@ -28,7 +37,7 @@ ENEMY_FLAG_FACING_RIGHT = 0x02
 
 PACKET_STRUCT = struct.Struct(f"<BBBhhhhBBB{ITEM_BYTES}sHIBBBBBB{ENEMY_BYTES}s")
 PROTOCOL_MAGIC = 0xA5
-PROTOCOL_VERSION = 0x08
+PROTOCOL_VERSION = 0x09
 
 PLAYER_IDLE = 0
 PLAYER_WALKING = 1

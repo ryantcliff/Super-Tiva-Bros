@@ -124,6 +124,7 @@ static void game_player_died(
 	if(stats->lives <= 0){
 		init_player_stats(stats);
 		memset(collected, 0, LEVEL_MAX_ITEMS);
+		memset(led_block_used, 0, sizeof(led_block_used));
 		restart_id = LEVEL_ID_START;
 	}
 
@@ -341,6 +342,7 @@ void main(void){
 					else if(game_load_level(LEVEL_ID_START, &active_level, &player_entity, &game_camera, &snapshot)){
 						init_player_stats(&player_statistics);
 						memset(collected, 0, sizeof(collected));
+						memset(led_block_used, 0, sizeof(led_block_used));
 						finish_phase = FINISH_PLAYING;
 						flag_progress = 0.0f;
 						menu_selection = MENU_CLOSED;
@@ -668,6 +670,7 @@ void main(void){
 					    game_load_level(next_level->id, &active_level,
 					                    &player_entity, &game_camera, &snapshot)) {
 						memset(collected, 0, sizeof(collected));
+						memset(led_block_used, 0, sizeof(led_block_used));
 						flag_progress = 0.0f;
 						finish_phase = FINISH_PLAYING;
 					}
@@ -719,6 +722,13 @@ void main(void){
 			        snapshot.collected_items[i / 8u] |=
 			            (uint8_t)(1u << (i % 8u));
 			    }
+			}
+
+			for(size_t i = 0; i < active_level->led_block_count; i++){
+				if(led_block_used[i]){
+					size_t bit = LEVEL_MAX_ITEMS + i;
+					snapshot.collected_items[bit / 8u] |= (uint8_t)(1u << (bit % 8u));
+				}
 			}
 
 			memset(snapshot.enemies, 0, sizeof(snapshot.enemies));

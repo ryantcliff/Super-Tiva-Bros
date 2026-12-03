@@ -13,6 +13,7 @@ from .tiva_game_state import TivaGameStateReader
 from .player_view import select_player_sprite
 from .enemy_view import select_enemy_sprite, has_dead_frame, SQUASH_FRAMES
 from .level import load_level, add_level_tiles, add_custom_pipe_tiles
+from .game_protocol import MAX_ITEMS
 
 ASSET_DIR = Path(__file__).resolve().parent / "assets"
 CONFIG_DIR = ASSET_DIR.parent.parent / "config"
@@ -89,16 +90,19 @@ def build_level_scene(renderer, level_id, tivo):
 	renderer.add_object(background)
 	add_level_tiles(renderer, {"solids": level.get("decor", [])})
 	add_level_tiles(renderer, level)
-	add_level_tiles(renderer, {
-		"solids": [
-			{
-				"rect": block["rect"],
-				"sprite": "question_block" if block["kind"] == "question" else "brick",
-				}
-			for block in level.get("reward_blocks", [])
-			if block["kind"] in ("question", "brick")
-			]
-		})
+	
+	led_block_objects = []
+	for block in level.get("reward_block", []):
+		kind = block["kind"]
+		if kind not in ("question", "brick"):
+			continue
+
+		x, y, _, _ = block["rect"]
+		block_object = RenderObject("block_sprites", x, y, layer=2)
+		block_object.set_sprite(2 if kind == "question" else 1)
+		renderer.add_object(block_object)
+		if kind == "question" and block["reward"] == "led":
+			led_block_objects.append(block_object)
 	
 	for pipe in level.get("pipes", []):
 		if "tiles" in pipe:
@@ -193,7 +197,7 @@ def build_level_scene(renderer, level_id, tivo):
 		enemy_objects.append((enemy_object, enemy_def))
 
 	renderer.add_object(tivo)
-	return item_objects, enemy_objects, flag, flag_top, flag_travel
+	return item_objects, enemy_objects, flag, flag_top, flag_travel, led_block_objects
 
 
 def update_enemy_objects(enemy_objects, snapshot, squash_timers):
@@ -278,7 +282,7 @@ def main(argv=None) -> int:
 				level_changed = snapshot.level_id != active_level_id
 
 				if level_changed:
-					item_objects, enemy_objects, flag, flag_top, flag_travel = build_level_scene(
+					item_objects, enemy_objects, flag, flag_top, flag_travel, led_block_objects = build_level_scene(
 						renderer, snapshot.level_id, tivo,
 					)
 					squash_timers = {}
@@ -322,6 +326,12 @@ def main(argv=None) -> int:
 						flag_audio_done = True
 					
 				previous_snapshot = snapshot
+
+				# empty blocks
+				for i, block_object in enumerate(led_block_objects):
+					bit = MAX_ITEMS + i
+					used = snapshot.collected_items[bit // 8] & (1 << (bit % 8))
+					block_object.set_sprite(7 if used else 2)
 				
 				# animate visible items
 				if not paused:
