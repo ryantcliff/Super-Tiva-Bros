@@ -6,9 +6,15 @@
 #include "level_data.h"
 
 #define PROTOCOL_MAGIC          0xA5u
-#define PROTOCOL_VERSION        7u
+#define PROTOCOL_VERSION        8u
 #define PROTOCOL_ITEM_BYTES     ((LEVEL_MAX_ITEMS + 7u) / 8u)
-#define PROTOCOL_PACKET_SIZE    (14u + PROTOCOL_ITEM_BYTES + 11u)
+#define PROTOCOL_ENEMY_SIZE     5u  /* x (2), y (2), flags (1) */
+#define PROTOCOL_ENEMY_BYTES    (LEVEL_MAX_ENEMIES * PROTOCOL_ENEMY_SIZE)
+#define PROTOCOL_PACKET_SIZE    (14u + PROTOCOL_ITEM_BYTES + 12u + PROTOCOL_ENEMY_BYTES)
+
+/* bits in EnemySnapshot.flags */
+#define ENEMY_FLAG_ALIVE        0x01u
+#define ENEMY_FLAG_FACING_RIGHT 0x02u
 
 typedef enum{
     PLAYER_IDLE,
@@ -20,6 +26,12 @@ typedef enum{
     FACING_LEFT,
     FACING_RIGHT
 } FacingDirection;
+
+typedef struct{
+    int16_t x;
+    int16_t y;
+    uint8_t flags;
+} EnemySnapshot;
 
 typedef struct{
     uint8_t sequence;
@@ -37,7 +49,9 @@ typedef struct{
     uint8_t flag_drop;
     uint8_t menu_selection;
     uint8_t jump_count;
-    uint8_t fall_count;
+    uint8_t fall_count;     /* counts deaths (pit or enemy); Pi plays "die" on change */
+    uint8_t stomp_count;    /* counts stomps; Pi plays "stomp" on change */
+    EnemySnapshot enemies[LEVEL_MAX_ENEMIES];
 } GameSnapshot;
 
 size_t protocol_encode(const GameSnapshot *snapshot, uint8_t packet[PROTOCOL_PACKET_SIZE]);

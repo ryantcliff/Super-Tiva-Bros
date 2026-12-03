@@ -29,7 +29,14 @@
     }
   },
   "items": [],
-  "enemies": [],
+  "enemies": [
+    {"type": "arduino", "x": 352, "y": 191},
+    {"type": "arduino", "x": 816, "y": 191},
+    {"type": "arduino", "x": 840, "y": 191},
+    {"type": "arduino", "x": 1552, "y": 191},
+    {"type": "arduino", "x": 1576, "y": 191},
+    {"type": "stm", "x": 1712, "y": 191}
+  ],
   "reward_blocks": [
     {
       "kind": "question",

@@ -11,6 +11,7 @@ import pygame
 from .render import Render, RenderObject
 from .tiva_game_state import TivaGameStateReader
 from .player_view import select_player_sprite
+from .enemy_view import select_enemy_sprite, has_dead_frame, SQUASH_FRAMES
 from .level import load_level, add_level_tiles
 
 ASSET_DIR = Path(__file__).resolve().parent / "assets"
@@ -28,6 +29,10 @@ AUDIO_EVENTS = json.loads(
 
 ITEM_TYPES = json.loads(
 	(CONFIG_DIR / "item_types.json").read_text(encoding="utf-8")
+)["types"]
+
+ENEMY_TYPES = json.loads(
+	(CONFIG_DIR / "enemy_types.json").read_text(encoding="utf-8")
 )["types"]
 
 def play_music_event(event_name):
@@ -50,7 +55,9 @@ def play_music_event(event_name):
 	return True
 
 def play_sound_event(event_name):
-	event = AUDIO_EVENTS[event_name]
+	event = AUDIO_EVENTS.get(event_name)
+	if event is None:
+		return  # no sound configured for this event in audio_events.json
 	choices = event.get("files")
 	filename = random.choice(choices) if choices else event.get("file")
 	track = MUSIC_LIBRARY.get(filename)
@@ -159,8 +166,41 @@ def build_level_scene(renderer, level_id, tivo):
 		renderer.add_object(item_object)
 		item_objects.append(item_object)
 
+	# One sprite per enemy, in the same order as the level JSON, which is the
+	# same order as the enemy slots in the snapshot.
+	enemy_objects = []
+	for spawn in level.get("enemies", []):
+		enemy_def = ENEMY_TYPES[spawn["type"]]
+		enemy_object = RenderObject(
+			enemy_def["sprite"]["folder"], spawn["x"], spawn["y"], layer=2
+		)
+		enemy_object.set_sprite(enemy_def["animations"]["idle"][0])
+		renderer.add_object(enemy_object)
+		enemy_objects.append((enemy_object, enemy_def))
+
 	renderer.add_object(tivo)
-	return item_objects, flag, flag_top, flag_travel
+	return item_objects, enemy_objects, flag, flag_top, flag_travel
+
+
+def update_enemy_objects(enemy_objects, snapshot, squash_timers):
+	"""Moves and animates every enemy sprite from the latest snapshot. A
+	defeated enemy shows its "dead" frame for a moment, then disappears."""
+	for i, (enemy_object, enemy_def) in enumerate(enemy_objects):
+		if i >= len(snapshot.enemies):
+			enemy_object.visible = False
+			continue
+		state = snapshot.enemies[i]
+		enemy_object.set_position(state.x, state.y)
+		enemy_object.set_sprite(select_enemy_sprite(enemy_def, state, snapshot.sequence))
+
+		if state.alive:
+			squash_timers[i] = SQUASH_FRAMES if has_dead_frame(enemy_def) else 0
+			enemy_object.visible = True
+		elif squash_timers.get(i, 0) > 0:
+			squash_timers[i] -= 1
+			enemy_object.visible = True
+		else:
+			enemy_object.visible = False
 
 
 def main(argv=None) -> int:
@@ -195,6 +235,8 @@ def main(argv=None) -> int:
 		flag_clip_playing = False
 		flag_audio_done = False
 		item_objects = []
+		enemy_objects = []
+		squash_timers = {}
 		running = True
 
 		try:
@@ -220,9 +262,10 @@ def main(argv=None) -> int:
 				level_changed = snapshot.level_id != active_level_id
 
 				if level_changed:
-					item_objects, flag, flag_top, flag_travel = build_level_scene(
+					item_objects, enemy_objects, flag, flag_top, flag_travel = build_level_scene(
 						renderer, snapshot.level_id, tivo,
 					)
+					squash_timers = {}
 					active_level_id = snapshot.level_id
 					flag_clip_playing = False
 					flag_audo_done = False
@@ -244,6 +287,8 @@ def main(argv=None) -> int:
 							play_sound_event("jump")
 						if snapshot.fall_count != previous_snapshot.fall_count:
 							play_sound_event("die")
+						if snapshot.stomp_count != previous_snapshot.stomp_count:
+							play_sound_event("stomp")
 
 				if flag_clip_playing and not pygame.mixer.music.get_busy():
 						flag_clip_playing = False
@@ -255,6 +300,8 @@ def main(argv=None) -> int:
 					item.visible = not bool(
 						snapshot.collected_items[i // 8] & (1 << (i % 8))
 					)
+
+				update_enemy_objects(enemy_objects, snapshot, squash_timers)
 
 				tivo.set_position(
 					snapshot.player_x,
