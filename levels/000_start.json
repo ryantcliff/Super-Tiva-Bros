@@ -657,9 +657,9 @@
     {
       "rect": [
         2368,
-        463,
+        447,
         272,
-        16
+        32
       ],
       "sprite": "underground_block"
     },
@@ -668,7 +668,7 @@
         2368,
         271,
         16,
-        192
+        176
       ],
       "sprite": "underground_brick"
     },
@@ -684,22 +684,11 @@
     {
       "rect": [
         2432,
-        262,
+        271,
         112,
         16
       ],
       "sprite": "underground_brick"
-    },
-    {"rect": [2624, 271, 16, 192], "sprite": "underground_brick"},
-    {"rect": [2576, 431, 48, 32]},
-    {"rect": [2608, 175, 32, 32]},
-    {
-      "rect": [
-        912,
-        143,
-        32,
-        64
-      ]
     }
   ],
   "pipes": [
@@ -764,26 +753,43 @@
       "kind": "departure",
       "rect": [
         2576,
-        431,
+        415,
         48,
         32
       ],
       "mouth": "left",
-      "exit": "1_1_8"
+      "exit": "1_1_7",
+      "tiles": [
+        {"at": [0, 0], "sprite": "pipe_left_mouth_top"},
+        {"at": [0, 16], "sprite": "pipe_left_mouth_bottom"},
+        {"at": [16, 0], "sprite": "pipe_body_horizontal_top"},
+        {"at": [16, 16], "sprite": "pipe_body_horizontal_bottom"},
+        {"at": [32, 0], "sprite": "pipe_left_intersect_top"},
+        {"at": [32, 16], "sprite": "pipe_left_intersect_bottom"},
+        {"at": [48, 0], "sprite": "pipe_body_vertical_right"},
+        {"at": [48, 16], "sprite": "pipe_body_vertical_right"},
+        {"at": [32, -16], "sprite": "pipe_body_vertical_left"},
+        {"at": [48, -16], "sprite": "pipe_body_vertical_right"},
+        {"at": [32, -32], "sprite": "pipe_body_vertical_left"},
+        {"at": [48, -32], "sprite": "pipe_body_vertical_right"},
+        {"at": [32, -48], "sprite": "pipe_body_vertical_left"},
+        {"at": [48, -48], "sprite": "pipe_body_vertical_right"},
+        {"at": [32, -64], "sprite": "pipe_body_vertical_left"},
+        {"at": [48, -64], "sprite": "pipe_body_vertical_right"},
+        {"at": [32, -80], "sprite": "pipe_body_vertical_left"},
+        {"at": [48, -80], "sprite": "pipe_body_vertical_right"},
+        {"at": [32, -96], "sprite": "pipe_body_vertical_left"},
+        {"at": [48, -96], "sprite": "pipe_body_vertical_right"},
+        {"at": [32, -112], "sprite": "pipe_body_vertical_left"},
+        {"at": [48, -112], "sprite": "pipe_body_vertical_right"},
+        {"at": [32, -128], "sprite": "pipe_body_vertical_left"},
+        {"at": [48, -128], "sprite": "pipe_body_vertical_right"},
+        {"at": [32, -144], "sprite": "pipe_body_vertical_left"},
+        {"at": [48, -144], "sprite": "pipe_body_vertical_right"}
+      ]
     },
     {
       "id": "1_1_7",
-      "kind": "phony",
-      "rect": [
-        2610,
-        271,
-        28,
-        176
-      ],
-      "mouth": null
-    },
-    {
-      "id": "1_1_8",
       "kind": "arrival",
       "rect": [
         2608,
@@ -794,7 +800,7 @@
       "mouth": "top"
     },
     {
-      "id": "1_1_9",
+      "id": "1_1_8",
       "kind": "phony",
       "rect": [
         2864,

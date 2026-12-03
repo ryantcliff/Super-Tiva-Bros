@@ -283,6 +283,17 @@ def generate(levels, types):
             for block in level.get("reward_blocks", [])
             if block["kind"] in ("question", "brick")
         ]
+
+        for pipe in level.get("pipes", []):
+            if "tiles" not in pipe:
+                solids.append({"rect": pipe["rect"]})
+                continue
+
+            x, y, _, _ = pipe["rect"]
+            for tile in pipe["tiles"]:
+                offset_x, offset_y = tile["at"]
+                solids.append({"rect": [x + offset_x, y + offset_y, 16, 16] })
+        
         solids_by_level[level["id"]] = solids
 
         arr = f"level_{level['id']}_solids"

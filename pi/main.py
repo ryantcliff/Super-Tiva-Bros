@@ -12,7 +12,7 @@ from .render import Render, RenderObject
 from .tiva_game_state import TivaGameStateReader
 from .player_view import select_player_sprite
 from .enemy_view import select_enemy_sprite, has_dead_frame, SQUASH_FRAMES
-from .level import load_level, add_level_tiles
+from .level import load_level, add_level_tiles, add_custom_pipe_tiles
 
 ASSET_DIR = Path(__file__).resolve().parent / "assets"
 CONFIG_DIR = ASSET_DIR.parent.parent / "config"
@@ -101,6 +101,10 @@ def build_level_scene(renderer, level_id, tivo):
 		})
 	
 	for pipe in level.get("pipes", []):
+		if "tiles" in pipe:
+			add_custom_pipe_tiles(renderer, pipe)
+			continue
+
 		if pipe.get("mouth") == "left":
 			x, y, width, _ = pipe["rect"]
 			for offset in range(0, width, 16):
@@ -114,15 +118,15 @@ def build_level_scene(renderer, level_id, tivo):
 			continue
 		x, y, _, height = pipe["rect"]
 		tiles = [
-			{"rect": [x, y, 16, 16], "sprite": "pipe_top_left"},
-			{"rect": [x + 16, y, 16, 16], "sprite": "pipe_top_right"},
+			{"rect": [x, y, 16, 16], "sprite": "pipe_top_mouth_left"},
+			{"rect": [x + 16, y, 16, 16], "sprite": "pipe_top_mouth_right"},
 			]
 		
 		for tile_y in range(y + 16, y + height, 16):
 			tiles.extend(
 				[
-					{"rect": [x, tile_y, 16, 16], "sprite": "pipe_body_left"},
-					{"rect": [x + 16, tile_y, 16, 16], "sprite": "pipe_body_right"},
+					{"rect": [x, tile_y, 16, 16], "sprite": "pipe_body_vertical_left"},
+					{"rect": [x + 16, tile_y, 16, 16], "sprite": "pipe_body_vertical_right"},
 					]
 					)
 		
