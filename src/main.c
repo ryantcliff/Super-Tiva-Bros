@@ -42,7 +42,7 @@
 
 #define PLAYER_MOVE_SPEED			60.0f
 #define PLAYER_GRAVITY				900.0f
-#define PLAYER_JUMP_SPEED			300.0f
+#define PLAYER_JUMP_SPEED			370.0f
 #define PLAYER_GROUND_DECELERATION 	300.0f
 
 
@@ -126,6 +126,8 @@ typedef enum {
 
 #define FLAG_SLIDE_SPEED 90.0f
 #define FLAG_DROP_SECONDS 0.75f
+
+#define SPI_FLAG_AUDIO_DONE INPUT_BUTTON_SELECT
 
 typedef enum{
 	MENU_CLOSED,
@@ -270,6 +272,12 @@ void main(void){
 			buttons = input_controller_read();
 			#endif
 
+			bool flag_audio_done = (spi_slave_input_read() & SPI_FLAG_AUDIO_DONE) != 0u;
+
+			#if DEVELOPMENT_SPI_KEYBOARD_INPUT
+			buttons &= (uint8_t)~SPI_FLAG_AUDIO_DONE;
+			#endif
+
 			input_update(&controls, buttons);
 			bool menu_tick = menu_selection != MENU_CLOSED;
 			if(input_pressed(&controls, INPUT_BUTTON_START)){
@@ -322,8 +330,11 @@ void main(void){
 				    );
 				}
 
-				if(input_pressed(&controls, INPUT_BUTTON_A) != 0u){
-					(void)player_try_jump(&player_entity, PLAYER_JUMP_SPEED);
+				if(
+					input_pressed(&controls, INPUT_BUTTON_A) != 0u &&
+					player_try_jump(&player_entity, PLAYER_JUMP_SPEED)
+				){
+					++snapshot.jump_count;
 				}
 
 				contacts = collision_move_static(
@@ -354,8 +365,11 @@ void main(void){
 				    }
 				}
 
-				if(player_object.y >= (float)active_level->height){
-					game_load_level(active_level->id, &active_level, &player_entity, &game_camera, &snapshot);
+				if(
+					player_object.y >= (float)active_level->height &&
+					game_load_level(active_level->id, &active_level, &player_entity, &game_camera, &snapshot)
+				){
+					++snapshot.fall_count;
 				}
 
 				for(size_t i = 0; i < active_level->item_count; i++){
@@ -398,6 +412,7 @@ void main(void){
 			if(!menu_tick && active_level->has_goal != 0u){
 			    const LevelSolid *pole = &active_level->goal;
 				const LevelSolid *door = &active_level->goal_door;
+			
 
 				if(finish_phase == FINISH_PLAYING) {
 			object pole_object;
@@ -440,24 +455,40 @@ void main(void){
 		}
 		else if (finish_phase == FINISH_WALKING) {
 			float door_x = (float)door->x
-						+ ((float)door->width - player_object.width) / 2.0f;
+			             + ((float)door->width - player_object.width) / 2.0f;
 
-			player_object.x += PLAYER_MOVE_SPEED * FIXED_DELTA_TIME;
-			if(player_object.x >= door_x) {
+			if(player_object.x < door_x){
+				player_physics.velocity_x = PLAYER_MOVE_SPEED;
+				contacts = collision_move_static(
+					&player_object,
+					&player_physics,
+					active_level->solids,
+					active_level->solid_count,
+					FIXED_DELTA_TIME
+				);
+				player_entity.grounded = contacts.grounded;
+			}
+			
+			if (player_object.x >= door_x) {
 				player_object.x = door_x;
 				physics_set_velocity(&player_physics, 0.0f, 0.0f);
-				finish_phase = FINISH_DONE;
 
-				const LevelDefinition *next_level = level_get_next(active_level->id);
-				if(next_level != NULL &&
-					game_load_level(next_level->id, &active_level,
-						&player_entity, &game_camera, &snapshot)) {
-					memset(collected, 0, sizeof(collected));
-					finish_phase = FINISH_PLAYING;
-                }
-            }
-        }
-    }
+				if (flag_audio_done) {
+					const LevelDefinition *next_level =
+					    level_get_next(active_level->id);
+
+					finish_phase = FINISH_DONE;
+					if (next_level != NULL &&
+					    game_load_level(next_level->id, &active_level,
+					                    &player_entity, &game_camera, &snapshot)) {
+						memset(collected, 0, sizeof(collected));
+						flag_progress = 0.0f;
+						finish_phase = FINISH_PLAYING;
+					}
+				}
+			}
+		}
+	}
 
 			snapshot.player_x = (int16_t)player_object.x;
 			snapshot.player_y = (int16_t)player_object.y;

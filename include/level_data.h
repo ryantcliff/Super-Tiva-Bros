@@ -19,6 +19,11 @@ typedef struct {
 
 typedef enum {
     ITEM_TYPE_LED = 0,
+    ITEM_TYPE_BATTERY = 1,
+    ITEM_TYPE_ONE_FLOWER = 2,
+    ITEM_TYPE_ZERO_FLOWER = 3,
+    ITEM_TYPE_STATIC_SHIELD = 4,
+    ITEM_TYPE_RGB_LED = 5,
 } item_type;
 
 typedef enum {
