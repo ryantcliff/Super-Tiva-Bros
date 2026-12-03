@@ -85,11 +85,14 @@ typedef struct {
     size_t enemy_count;
     const LevelPipeLink *pipe_links;
     size_t pipe_link_count;
+   const LevelSolid *led_blocks;
+   size_t led_block_count;
 } LevelDefinition;
 
 const LevelDefinition *level_get(LevelID id);
 const LevelDefinition *level_get_next(LevelID id);
 
+#define LEVEL_MAX_LED_BLOCKS 10
 #define LEVEL_MAX_ITEMS 19
 #define LEVEL_MAX_ENEMIES 17
 #endif

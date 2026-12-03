@@ -165,9 +165,22 @@ static const LevelPipeLink level_0_pipe_links[] = {
   {{2576, 415, 48, 32}, {2608, 175, 32, 32}, PIPE_MOUTH_LEFT, PIPE_MOUTH_TOP},
 };
 
+static const LevelSolid level_0_led_blocks[] = {
+    {256, 143, 16, 16},
+    {368, 143, 16, 16},
+    {352, 79, 16, 16},
+    {1504, 79, 16, 16},
+    {1696, 143, 16, 16},
+    {1744, 143, 16, 16},
+    {1792, 143, 16, 16},
+    {2064, 79, 16, 16},
+    {2080, 79, 16, 16},
+    {2720, 143, 16, 16},
+};
+
 static const LevelDefinition levels[] = {
-    {LEVEL_ID_START, 3376, 479, 42.0f, 191.0f, level_0_solids, ARRAY_COUNT(level_0_solids), {3172, 39, 8, 152}, 1u, {3257, 176, 30, 31}, level_0_items, ARRAY_COUNT(level_0_items), level_0_enemies, ARRAY_COUNT(level_0_enemies), level_0_pipe_links, ARRAY_COUNT(level_0_pipe_links)},
-    {LEVEL_ID_SECOND, 512, 224, 32.0f, 192.0f, level_1_solids, ARRAY_COUNT(level_1_solids), {0, 0, 0, 0}, 0u, {0, 0, 0, 0}, NULL, 0u, level_1_enemies, ARRAY_COUNT(level_1_enemies), NULL, 0u},
+    {LEVEL_ID_START, 3376, 479, 42.0f, 191.0f, level_0_solids, ARRAY_COUNT(level_0_solids), {3172, 39, 8, 152}, 1u, {3257, 176, 30, 31}, level_0_items, ARRAY_COUNT(level_0_items), level_0_enemies, ARRAY_COUNT(level_0_enemies), level_0_pipe_links, ARRAY_COUNT(level_0_pipe_links), level_0_led_blocks, ARRAY_COUNT(level_0_led_blocks)},
+    {LEVEL_ID_SECOND, 512, 224, 32.0f, 192.0f, level_1_solids, ARRAY_COUNT(level_1_solids), {0, 0, 0, 0}, 0u, {0, 0, 0, 0}, NULL, 0u, level_1_enemies, ARRAY_COUNT(level_1_enemies), NULL, 0u, NULL, 0u},
 };
 
 const LevelDefinition *level_get(LevelID id) {

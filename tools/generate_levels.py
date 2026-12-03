@@ -262,6 +262,8 @@ def generate(levels, types):
         "    size_t enemy_count;",
         "    const LevelPipeLink *pipe_links;",
         "    size_t pipe_link_count;",
+        "   const LevelSolid *led_blocks;",
+        "   size_t led_block_count;",
         "} LevelDefinition;", "",
         "const LevelDefinition *level_get(LevelID id);",
         "const LevelDefinition *level_get_next(LevelID id);",
@@ -362,6 +364,28 @@ def generate(levels, types):
             pipe_arrays[level["id"]] = name
             source += [f"static const LevelPipeLink {name}[] = {{", *rows, "};", ""]
 
+    led_block_data = {}
+    max_led_blocks = 1
+    for level in levels:
+        blocks = [
+            block for block in level.get("reward_blocks", [])
+            if block["kind"] == "question" and block["reward"] == "led"
+        ]
+        if not blocks:
+            continue
+
+        name = f"level_{level['id']}_led_blocks"
+        source.append(f"static const LevelSolid {name}[] = {{")
+        for block in blocks:
+            x, y, w, h = block["rect"]
+            source.append(f"    {{{x}, {y}, {w}, {h}}},")
+        source += ["};", ""]
+
+        led_block_data[level["id"]] = f"{name}, ARRAY_COUNT({name})"
+        max_led_blocks = max(max_led_blocks, len(blocks))
+
+    header.insert(header.index("#endif"), f"#define LEVEL_MAX_LED_BLOCKS {max_led_blocks}")
+
     source.append("static const LevelDefinition levels[] = {")
 
     for level in levels:
@@ -404,6 +428,8 @@ def generate(levels, types):
         pipe_array = pipe_arrays.get(level["id"])
         pipe_data = f"{pipe_array}, ARRAY_COUNT({pipe_array})" if pipe_array else "NULL, 0u"
 
+        led_data = led_block_data.get(level["id"], "NULL, 0u")
+
         source.append(
             f"    {{LEVEL_ID_{level['symbol']}, "
             f"{level['width']}, {level['height']}, "
@@ -411,7 +437,7 @@ def generate(levels, types):
             f"{level['spawn'][1]}.0f, "
             f"{ptr}, {count}, "
             f"{goal_data}, {has_goal}, {door_data}, {item_ptr}, {item_count}, "
-            f"{enemy_ptr}, {enemy_count}, {pipe_data}}},"
+            f"{enemy_ptr}, {enemy_count}, {pipe_data}, {led_data}}},"
         )
 
     source += [

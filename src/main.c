@@ -49,6 +49,8 @@ uint32_t game_accumulator;
 // Every enemy in the active level, respawned by game_load_level
 static enemy_group level_enemies;
 
+static bool led_block_used[LEVEL_MAX_LED_BLOCKS];
+
 static bool is_underground = false;
 
 static bool game_load_level(
@@ -391,6 +393,26 @@ void main(void){
 					FIXED_DELTA_TIME
 				);
 				player_entity.grounded = contacts.grounded;
+
+				// check if player hit a reward block
+				// with an led in it
+				const LevelSolid *hit = contacts.ceiling_solid;
+				if(hit != NULL){
+					for(size_t i = 0; i < active_level->led_block_count; i++){
+						const LevelSolid *block = &active_level->led_blocks[i];
+						if(
+							!led_block_used[i] &&
+							hit->x == block->x &&
+							hit->y == block->y &&
+							hit->width == block->width &&
+							hit->height == block->height
+						){
+							led_block_used[i] = true;
+							player_award_leds(&player_statistics, 1, 200);
+							break;
+						}
+					}
+				}
 
 				// Pipe Traversal
 				if(player_entity.grounded && input_pressed(&controls, INPUT_BUTTON_DOWN) != 0u){
