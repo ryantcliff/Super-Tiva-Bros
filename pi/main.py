@@ -92,7 +92,7 @@ def build_level_scene(renderer, level_id, tivo):
 	add_level_tiles(renderer, level)
 	
 	led_block_objects = []
-	for block in level.get("reward_block", []):
+	for block in level.get("reward_blocks", []):
 		kind = block["kind"]
 		if kind not in ("question", "brick"):
 			continue
