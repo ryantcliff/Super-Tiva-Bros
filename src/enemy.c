@@ -71,6 +71,28 @@ void enemy_update(struct enemy *e, const LevelDefinition *level, float delta_tim
     } else if (contacts.hit_right){
         e->direction = -1;
     }
+    else if(contacts.grounded && 
+        (e->type == ENEMY_TYPE_ARDUINO || e->type == ENEMY_TYPE_STM) &&
+        e->speed > 0.0f
+    ){
+        float feet_y = e->object->y + e->object->height;
+        float ahead_x = e->direction < 0 ? e->object->x - 1.0f : e->object->x + e->object->width + 1.0f;
+        bool ground_ahead = false;
+
+        for(size_t i = 0; i < level->solid_count; i++){
+            const LevelSolid *solid = &level->solids[i];
+            if(feet_y == solid->y &&
+                ahead_x >= solid->x && 
+                ahead_x < solid->x + solid->width
+            ){
+                ground_ahead = true;
+                break;
+            }
+        }
+        if(!ground_ahead){
+            e->direction = -e->direction;
+        }
+    }
 
     if (e->object->x <= 0.0f){
         e->direction = 1;
