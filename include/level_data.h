@@ -90,6 +90,6 @@ typedef struct {
 const LevelDefinition *level_get(LevelID id);
 const LevelDefinition *level_get_next(LevelID id);
 
-#define LEVEL_MAX_ITEMS 1
-#define LEVEL_MAX_ENEMIES 6
+#define LEVEL_MAX_ITEMS 19
+#define LEVEL_MAX_ENEMIES 17
 #endif

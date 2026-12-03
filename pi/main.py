@@ -171,9 +171,10 @@ def build_level_scene(renderer, level_id, tivo):
 		x, y, _, _ = item["rect"]
 		sprite_info = ITEM_TYPES[item["type"]]["sprite"]
 		item_object = RenderObject(sprite_info["folder"], x, y, layer=2)
-		item_object.set_sprite(sprite_info["frame"])
+		frames = sprite_info["frame"]
+		item_object.set_sprite(frames[0])
 		renderer.add_object(item_object)
-		item_objects.append(item_object)
+		item_objects.append((item_object, frames))
 
 	# One sprite per enemy, in the same order as the level JSON, which is the
 	# same order as the enemy slots in the snapshot.
@@ -247,6 +248,7 @@ def main(argv=None) -> int:
 		enemy_objects = []
 		squash_timers = {}
 		was_paused = False
+		item_animation_tick = 0
 		running = True
 
 		try:
@@ -276,21 +278,22 @@ def main(argv=None) -> int:
 						renderer, snapshot.level_id, tivo,
 					)
 					squash_timers = {}
+					item_animation_tick = 0
 					active_level_id = snapshot.level_id
 					flag_clip_playing = False
 					flag_audo_done = False
 					play_music_event("background_music")
 					print(f"Loaded Level {active_level_id}")
 					
-					paused = snapshot.menu_selection != 0
-					if pygame.mixer.get_init() and (paused != was_paused or (paused and level_changed)):
-						if paused:
-							pygame.mixer.music.pause()
-							pygame.mixer.pause()
-						else:
-							pygame.mixer.music.unpause()
-							pygame.mixer.unpause()
-						was_paused = paused
+				paused = snapshot.menu_selection != 0
+				if pygame.mixer.get_init() and (paused != was_paused or (paused and level_changed)):
+					if paused:
+						pygame.mixer.music.pause()
+						pygame.mixer.pause()
+					else:
+						pygame.mixer.music.unpause()
+						pygame.mixer.unpause()
+					was_paused = paused
 
 				previous_drop = previous_snapshot.flag_drop if previous_snapshot else 0
 				if not level_changed and not paused:
@@ -316,10 +319,16 @@ def main(argv=None) -> int:
 					
 				previous_snapshot = snapshot
 				
+				# animate visible items
+				if not paused:
+					item_animation_tick +=1
 				for i, item in enumerate(item_objects):
 					item.visible = not bool(
 						snapshot.collected_items[i // 8] & (1 << (i % 8))
 					)
+					if item.visible:
+						frame_index = (item_animation_tick // 8) % len(frames)
+						item.set_sprite(frames[frame_index])
 
 				if not paused:
 					update_enemy_objects(enemy_objects, snapshot, squash_timers)
