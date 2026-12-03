@@ -336,7 +336,7 @@ def generate(levels, types):
             )
 
         if rows:
-            name = f"level_{level["id"]}_pipe_links"
+            name = f"level_{level['id']}_pipe_links"
             pipe_arrays[level["id"]] = name
             source += [f"static const LevelPipeLink {name}[] = {{", *rows, "};", ""]
 
