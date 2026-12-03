@@ -67,14 +67,27 @@ static const LevelSolid level_1_solids[] = {
     {416, 160, 48, 16},
 };
 
+static const LevelEnemy level_0_enemies[] = {
+    {0u, 352, 191, 16u, 16u, 40.0f, 400.0f, 100u},  /* arduino */
+    {0u, 816, 191, 16u, 16u, 40.0f, 400.0f, 100u},  /* arduino */
+    {0u, 840, 191, 16u, 16u, 40.0f, 400.0f, 100u},  /* arduino */
+    {0u, 1552, 191, 16u, 16u, 40.0f, 400.0f, 100u},  /* arduino */
+    {0u, 1576, 191, 16u, 16u, 40.0f, 400.0f, 100u},  /* arduino */
+    {2u, 1712, 191, 16u, 16u, 30.0f, 600.0f, 400u},  /* stm */
+};
+
+static const LevelEnemy level_1_enemies[] = {
+    {0u, 200, 192, 16u, 16u, 40.0f, 400.0f, 100u},  /* arduino */
+};
+
 static const LevelPipeLink level_0_pipe_links[] = {
   {{912, 143, 32, 64}, {2392, 240, 32, 32}, PIPE_MOUTH_TOP, PIPE_MOUTH_BOTTOM},
   {{2576, 415, 48, 32}, {2608, 175, 32, 32}, PIPE_MOUTH_LEFT, PIPE_MOUTH_TOP},
 };
 
 static const LevelDefinition levels[] = {
-    {LEVEL_ID_START, 3376, 479, 42.0f, 191.0f, level_0_solids, ARRAY_COUNT(level_0_solids), {3172, 39, 8, 152}, 1u, {3257, 176, 30, 31}, NULL, 0u, 0u, 0, 0, level_0_pipe_links, ARRAY_COUNT(level_0_pipe_links)},
-    {LEVEL_ID_SECOND, 512, 224, 32.0f, 192.0f, level_1_solids, ARRAY_COUNT(level_1_solids), {0, 0, 0, 0}, 0u, {0, 0, 0, 0}, NULL, 0u, 1u, 200, 192, NULL, 0u},
+    {LEVEL_ID_START, 3376, 479, 42.0f, 191.0f, level_0_solids, ARRAY_COUNT(level_0_solids), {3172, 39, 8, 152}, 1u, {3257, 176, 30, 31}, NULL, 0u, level_0_enemies, ARRAY_COUNT(level_0_enemies), level_0_pipe_links, ARRAY_COUNT(level_0_pipe_links)},
+    {LEVEL_ID_SECOND, 512, 224, 32.0f, 192.0f, level_1_solids, ARRAY_COUNT(level_1_solids), {0, 0, 0, 0}, 0u, {0, 0, 0, 0}, NULL, 0u, level_1_enemies, ARRAY_COUNT(level_1_enemies), NULL, 0u},
 };
 
 const LevelDefinition *level_get(LevelID id) {

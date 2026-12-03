@@ -6,14 +6,29 @@ from pathlib import Path
 from dataclasses import dataclass
 
 LEVELS_DIR = Path(__file__).resolve().parents[1] / "levels"
-MAX_ITEMS = max(1, *(
-    len(json.loads(path.read_text(encoding="utf-8")).get("items", []))
-    for path in LEVELS_DIR.glob("*.json")
-))
+
+
+def _max_per_level(key):
+    """Most entries of `key` in any level (at least 1), same rule as the generator."""
+    return max(1, *(
+        len(json.loads(path.read_text(encoding="utf-8")).get(key, []))
+        for path in LEVELS_DIR.glob("*.json")
+    ))
+
+
+MAX_ITEMS = _max_per_level("items")
 ITEM_BYTES = (MAX_ITEMS + 7) // 8
-PACKET_STRUCT = struct.Struct(f"<BBBhhhhBBB{ITEM_BYTES}sHIBBBBB")
+
+# Each enemy slot: x (int16), y (int16), flags (uint8). Must match protocol.h.
+MAX_ENEMIES = _max_per_level("enemies")
+ENEMY_STRUCT = struct.Struct("<hhB")
+ENEMY_BYTES = MAX_ENEMIES * ENEMY_STRUCT.size
+ENEMY_FLAG_ALIVE = 0x01
+ENEMY_FLAG_FACING_RIGHT = 0x02
+
+PACKET_STRUCT = struct.Struct(f"<BBBhhhhBBB{ITEM_BYTES}sHIBBBBBB{ENEMY_BYTES}s")
 PROTOCOL_MAGIC = 0xA5
-PROTOCOL_VERSION = 0x07
+PROTOCOL_VERSION = 0x08
 
 PLAYER_IDLE = 0
 PLAYER_WALKING = 1
@@ -21,6 +36,25 @@ PLAYER_JUMPING = 2
 
 FACING_LEFT = 0
 FACING_RIGHT = 1
+
+
+@dataclass(frozen=True)
+class EnemyState:
+    x: int = 0
+    y: int = 0
+    flags: int = 0
+
+    @property
+    def alive(self) -> bool:
+        return bool(self.flags & ENEMY_FLAG_ALIVE)
+
+    @property
+    def facing_right(self) -> bool:
+        return bool(self.flags & ENEMY_FLAG_FACING_RIGHT)
+
+
+NO_ENEMIES = tuple(EnemyState() for _ in range(MAX_ENEMIES))
+
 
 @dataclass(frozen=True)
 class GameSnapshot:
@@ -40,12 +74,27 @@ class GameSnapshot:
     menu_selection: int = 0
     jump_count: int = 0
     fall_count: int = 0
+    stomp_count: int = 0
+    enemies: tuple = NO_ENEMIES
+
+
+def _decode_enemies(raw: bytes) -> tuple:
+    return tuple(
+        EnemyState(*ENEMY_STRUCT.unpack_from(raw, i * ENEMY_STRUCT.size))
+        for i in range(MAX_ENEMIES)
+    )
+
+
+def _encode_enemies(enemies) -> bytes:
+    slots = list(enemies)[:MAX_ENEMIES]
+    slots += [EnemyState()] * (MAX_ENEMIES - len(slots))
+    return b"".join(ENEMY_STRUCT.pack(e.x, e.y, e.flags) for e in slots)
 
 
 def decode_packet(packet: bytes) -> GameSnapshot:
     if len(packet) != PACKET_STRUCT.size:
         raise ValueError(f"packet must be exactly {PACKET_STRUCT.size} bytes")
-    
+
     (
         magic,
         version,
@@ -56,7 +105,7 @@ def decode_packet(packet: bytes) -> GameSnapshot:
         camera_y,
         player_state,
         facing_direction,
-	    level_id,
+        level_id,
         collected_items,
         led_count,
         score,
@@ -65,6 +114,8 @@ def decode_packet(packet: bytes) -> GameSnapshot:
         menu_selection,
         jump_count,
         fall_count,
+        stomp_count,
+        enemy_bytes,
     ) = PACKET_STRUCT.unpack(packet)
 
     if magic != PROTOCOL_MAGIC:
@@ -81,7 +132,7 @@ def decode_packet(packet: bytes) -> GameSnapshot:
         camera_y=camera_y,
         player_state=player_state,
         facing_direction=facing_direction,
-	    level_id=level_id,
+        level_id=level_id,
         collected_items=collected_items,
         led_count=led_count,
         score=score,
@@ -90,4 +141,32 @@ def decode_packet(packet: bytes) -> GameSnapshot:
         menu_selection=menu_selection,
         jump_count=jump_count,
         fall_count=fall_count,
+        stomp_count=stomp_count,
+        enemies=_decode_enemies(enemy_bytes),
+    )
+
+
+def encode_packet(snapshot: GameSnapshot) -> bytes:
+    """Builds the packet the Tiva would send. Used by tests and fake SPI devices."""
+    return PACKET_STRUCT.pack(
+        PROTOCOL_MAGIC,
+        PROTOCOL_VERSION,
+        snapshot.sequence,
+        snapshot.player_x,
+        snapshot.player_y,
+        snapshot.camera_x,
+        snapshot.camera_y,
+        snapshot.player_state,
+        snapshot.facing_direction,
+        snapshot.level_id,
+        snapshot.collected_items,
+        snapshot.led_count,
+        snapshot.score,
+        snapshot.lives,
+        snapshot.flag_drop,
+        snapshot.menu_selection,
+        snapshot.jump_count,
+        snapshot.fall_count,
+        snapshot.stomp_count,
+        _encode_enemies(snapshot.enemies),
     )
