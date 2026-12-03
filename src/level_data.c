@@ -50,6 +50,7 @@ static const LevelSolid level_0_solids[] = {
     {2992, 95, 16, 112},
     {3008, 79, 16, 128},
     {3024, 79, 16, 128},
+    {3168, 191, 16, 16},
     {2368, 463, 272, 16},
     {2368, 271, 16, 176},
     {2432, 399, 112, 48},
@@ -66,9 +67,14 @@ static const LevelSolid level_1_solids[] = {
     {416, 160, 48, 16},
 };
 
+static const LevelPipeLink level_0_pipe_links[] = {
+  {{912, 143, 32, 64}, {2392, 240, 32, 32}, PIPE_MOUTH_TOP, PIPE_MOUTH_BOTTOM},
+  {{2576, 415, 48, 32}, {2608, 175, 32, 32}, PIPE_MOUTH_LEFT, PIPE_MOUTH_TOP},
+};
+
 static const LevelDefinition levels[] = {
-    {LEVEL_ID_START, 3376, 479, 42.0f, 191.0f, level_0_solids, ARRAY_COUNT(level_0_solids), {3172, 39, 8, 152}, 1u, {3257, 176, 30, 31}, NULL, 0u, 0u, 0, 0},
-    {LEVEL_ID_SECOND, 512, 224, 32.0f, 192.0f, level_1_solids, ARRAY_COUNT(level_1_solids), {0, 0, 0, 0}, 0u, {0, 0, 0, 0}, NULL, 0u, 1u, 200, 192},
+    {LEVEL_ID_START, 3376, 479, 42.0f, 191.0f, level_0_solids, ARRAY_COUNT(level_0_solids), {3172, 39, 8, 152}, 1u, {3257, 176, 30, 31}, NULL, 0u, 0u, 0, 0, level_0_pipe_links, ARRAY_COUNT(level_0_pipe_links)},
+    {LEVEL_ID_SECOND, 512, 224, 32.0f, 192.0f, level_1_solids, ARRAY_COUNT(level_1_solids), {0, 0, 0, 0}, 0u, {0, 0, 0, 0}, NULL, 0u, 1u, 200, 192, NULL, 0u},
 };
 
 const LevelDefinition *level_get(LevelID id) {

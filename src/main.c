@@ -135,6 +135,35 @@ typedef enum{
 	MENU_RESTART
 } MenuSelection;
 
+static void exit_pipe(
+	player *player_entity,
+	object *player_object,
+	physics *player_physics,
+	const LevelPipeLink *link
+){
+	float exit_x = link->exit.x + (link->exit.width - player_object->width) / 2.0f;
+	float exit_y = link->exit.y + (link->exit.height - player_object->height) / 2.0f;
+	switch(link->exit_mouth){
+		case PIPE_MOUTH_TOP:
+			exit_y = link->exit.y - player_object->height;
+			break;
+		case PIPE_MOUTH_BOTTOM:
+			exit_y = link->exit.y + link->exit.height;
+			break;
+		case PIPE_MOUTH_LEFT:
+			exit_x = link->exit.x - player_object->width;
+			break;
+		case PIPE_MOUTH_RIGHT:
+			exit_x = link->exit.x + link->exit.width;
+			break;
+	}
+	player_object->x = exit_x;
+	player_object->y = exit_y;
+	physics_set_velocity(player_physics, 0.0f, 0.0f);
+	player_entity->grounded = false;
+
+}
+
 void main(void){
 	GameSnapshot snapshot = {
 		.sequence = 0u,
@@ -346,6 +375,94 @@ void main(void){
 				);
 				player_entity.grounded = contacts.grounded;
 
+
+				// Pipe Traversal
+				if(player_entity.grounded && input_pressed(&controls, INPUT_BUTTON_DOWN) != 0u){
+					float bottom_of_player_y = player_object.y + player_object.height;
+					float center_of_player_x = player_object.x + (player_object.width / 2.0f);
+					for(size_t i = 0; i < active_level->pipe_link_count; i++){
+						const LevelPipeLink *link = &active_level->pipe_links[i];
+						
+						if(link->entrance_mouth == PIPE_MOUTH_TOP &&
+							bottom_of_player_y == link->entrance.y && 
+							center_of_player_x >= link->entrance.x && 
+							center_of_player_x < (link->entrance.x + link->entrance.width)
+						){
+							exit_pipe(
+								&player_entity, 
+								&player_object, 
+								&player_physics,
+								link
+							);
+							break;
+						}
+					}
+				}
+				else if(input_pressed(&controls, INPUT_BUTTON_UP) != 0u){
+					float center_of_player_x = player_object.x + (player_object.width / 2.0f);
+					float top_of_player_y = player_object.y;
+					for(size_t i = 0; i < active_level->pipe_link_count; i++){
+						const LevelPipeLink *link = &active_level->pipe_links[i];
+						
+						if(link->entrance_mouth == PIPE_MOUTH_BOTTOM &&
+							top_of_player_y == link->entrance.y + link->entrance.height &&
+							center_of_player_x >= link->entrance.x &&
+							center_of_player_x < (link->entrance.x + link->entrance.width)
+						){
+							exit_pipe(
+								&player_entity, 
+								&player_object, 
+								&player_physics,
+								link
+							);
+							break;
+						}
+					}
+				}
+				else if(input_pressed(&controls, INPUT_BUTTON_RIGHT) != 0u){
+					float right_of_player_x = player_object.x + player_object.width;
+					float center_of_player_y = player_object.y + (player_object.height / 2.0f);
+					for(size_t i = 0; i < active_level->pipe_link_count; i++){
+						const LevelPipeLink *link = &active_level->pipe_links[i];
+						
+						if(link->entrance_mouth == PIPE_MOUTH_LEFT &&
+							right_of_player_x == link->entrance.x &&
+							center_of_player_y >= link->entrance.y &&
+							center_of_player_y < (link->entrance.y + link->entrance.height)
+						){
+							exit_pipe(
+								&player_entity, 
+								&player_object, 
+								&player_physics,
+								link
+							);
+							break;
+						}
+					}
+				}
+				else if(input_pressed(&controls, INPUT_BUTTON_LEFT) != 0u){
+					float left_of_player_x = player_object.x;
+					float center_of_player_y = player_object.y + (player_object.height / 2.0f);
+					for(size_t i = 0; i < active_level->pipe_link_count; i++){
+						const LevelPipeLink *link = &active_level->pipe_links[i];
+						
+						if(link->entrance_mouth == PIPE_MOUTH_RIGHT &&
+							left_of_player_x == (link->entrance.x + link->entrance.width) &&
+							center_of_player_y >= link->entrance.y &&
+							center_of_player_y < (link->entrance.y + link->entrance.height)
+						){
+							exit_pipe(
+								&player_entity, 
+								&player_object, 
+								&player_physics,
+								link
+							);
+							break;
+						}
+					}
+				}
+
+				// Bounds Checks
 				float max_player_x = (float)active_level->width - player_object.width;
 
 				if(max_player_x < PLAYER_MIN_X){
@@ -468,7 +585,7 @@ void main(void){
 				);
 				player_entity.grounded = contacts.grounded;
 			}
-			
+
 			if (player_object.x >= door_x) {
 				player_object.x = door_x;
 				physics_set_velocity(&player_physics, 0.0f, 0.0f);
@@ -520,7 +637,11 @@ void main(void){
 			}
 			game_camera.y = 0.0f;
 			snapshot.camera_x = (int16_t)game_camera.x;
+
 			snapshot.camera_y = 0;
+			if(player_object.y >= SCREEN_HEIGHT){
+				snapshot.camera_y = (int16_t)(active_level->height - SCREEN_HEIGHT);
+			}
 
 			snapshot.level_id = (uint8_t)active_level->id;
 

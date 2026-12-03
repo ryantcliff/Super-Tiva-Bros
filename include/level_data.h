@@ -43,6 +43,17 @@ typedef struct {
     uint16_t points;
 } LevelItem;
 
+typedef enum{
+   PIPE_MOUTH_TOP, PIPE_MOUTH_BOTTOM, PIPE_MOUTH_LEFT, PIPE_MOUTH_RIGHT,
+} PipeMouth;
+
+typedef struct {
+   LevelSolid entrance;
+   LevelSolid exit;
+   PipeMouth entrance_mouth;
+   PipeMouth exit_mouth;
+} LevelPipeLink;
+
 typedef struct {
     LevelID id;
     uint16_t width;
@@ -59,6 +70,8 @@ typedef struct {
    uint8_t has_arduino;
    int16_t arduino_x;
    int16_t arduino_y;
+   const LevelPipeLink *pipe_links;
+   size_t pipe_link_count;
 } LevelDefinition;
 
 const LevelDefinition *level_get(LevelID id);
