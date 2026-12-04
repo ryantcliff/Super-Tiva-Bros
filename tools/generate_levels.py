@@ -384,7 +384,7 @@ def generate(levels, types):
         for block in blocks:
             x, y, w, h = block["rect"]
             reward = block["reward"].upper()
-            source.append(f"    {{{x}, {y}, {w}, {h}}}, ITEM_TYPE_{reward}}}")
+            source.append(f"    {{{{{x}, {y}, {w}, {h}}}, ITEM_TYPE_{reward}}},")
         source += ["};", ""]
 
         led_block_data[level["id"]] = f"{name}, ARRAY_COUNT({name})"
