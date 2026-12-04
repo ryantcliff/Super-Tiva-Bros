@@ -401,8 +401,10 @@ void main(void){
 				const LevelSolid *hit = contacts.ceiling_solid;
 				if(hit != NULL){
 					for(size_t i = 0; i < active_level->led_block_count; i++){
+						const LevelRewardBlock *entry = &active_level->led_blocks[i];
 						const LevelSolid *block = &active_level->led_blocks[i];
 						if(
+							entry->reward == ITEM_TYPE_LED &&
 							!led_block_used[i] &&
 							hit->x == block->x &&
 							hit->y == block->y &&

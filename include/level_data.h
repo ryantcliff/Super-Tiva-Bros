@@ -44,6 +44,11 @@ typedef struct {
     uint16_t points;
 } LevelItem;
 
+typedef struct{
+   LevelSolid rect;
+   item_type reward;
+} LevelRewardBlock;
+
 typedef enum{
    PIPE_MOUTH_TOP, PIPE_MOUTH_BOTTOM, PIPE_MOUTH_LEFT, PIPE_MOUTH_RIGHT,
 } PipeMouth;
@@ -86,14 +91,14 @@ typedef struct {
     size_t enemy_count;
     const LevelPipeLink *pipe_links;
     size_t pipe_link_count;
-   const LevelSolid *led_blocks;
+   const LevelRewardBlock *led_blocks;
    size_t led_block_count;
 } LevelDefinition;
 
 const LevelDefinition *level_get(LevelID id);
 const LevelDefinition *level_get_next(LevelID id);
 
-#define LEVEL_MAX_LED_BLOCKS 11
+#define LEVEL_MAX_LED_BLOCKS 14
 #define LEVEL_MAX_ITEMS 19
 #define LEVEL_MAX_ENEMIES 17
 #endif

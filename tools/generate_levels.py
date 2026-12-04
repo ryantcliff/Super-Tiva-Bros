@@ -227,6 +227,10 @@ def generate(levels, types):
         "    uint16_t effect_amount;",
         "    uint16_t points;",
         "} LevelItem;", "",
+        "typedef struct{",
+        "   LevelSolid rect;",
+        "   item_type reward;",
+        "} LevelRewardBlock;", "",
         "typedef enum{",
         "   PIPE_MOUTH_TOP, PIPE_MOUTH_BOTTOM, PIPE_MOUTH_LEFT, PIPE_MOUTH_RIGHT,",
         "} PipeMouth;", "",
@@ -262,7 +266,7 @@ def generate(levels, types):
         "    size_t enemy_count;",
         "    const LevelPipeLink *pipe_links;",
         "    size_t pipe_link_count;",
-        "   const LevelSolid *led_blocks;",
+        "   const LevelRewardBlock *led_blocks;",
         "   size_t led_block_count;",
         "} LevelDefinition;", "",
         "const LevelDefinition *level_get(LevelID id);",
@@ -369,16 +373,18 @@ def generate(levels, types):
     for level in levels:
         blocks = [
             block for block in level.get("reward_blocks", [])
-            if block["kind"] in ("question", "brick") and block["reward"] == "led"
+            if block["kind"] in ("question", "brick") 
+            and block["reward"] in ("led", "battery")
         ]
         if not blocks:
             continue
 
         name = f"level_{level['id']}_led_blocks"
-        source.append(f"static const LevelSolid {name}[] = {{")
+        source.append(f"static const LevelRewardBlock {name}[] = {{")
         for block in blocks:
             x, y, w, h = block["rect"]
-            source.append(f"    {{{x}, {y}, {w}, {h}}},")
+            reward = block["reward"].upper()
+            source.append(f"    {{{x}, {y}, {w}, {h}}}, ITEM_TYPE_{reward}}}")
         source += ["};", ""]
 
         led_block_data[level["id"]] = f"{name}, ARRAY_COUNT({name})"

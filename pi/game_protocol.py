@@ -20,7 +20,8 @@ MAX_ITEMS = _max_per_level("items")
 
 MAX_LED_BLOCKS = max(1, *(
     sum(
-        block["kind"] in ("question", "brick") and block["reward"] == "led"
+        block["kind"] in ("question", "brick") 
+        and block["reward"] 
         for block in json.loads(path.read_text(encoding="utf-8")).get("reward_blocks", [])
     )
     for path in LEVELS_DIR.glob("*.json")
