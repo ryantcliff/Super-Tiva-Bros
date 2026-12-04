@@ -103,7 +103,7 @@ def build_level_scene(renderer, level_id, tivo):
 		block_object.set_sprite(initial_frame)
 		renderer.add_object(block_object)
 		if kind in ("question", "brick") and block["reward"] == "led":
-			led_block_objects.append((block_object), initial_frame)
+			led_block_objects.append((block_object, initial_frame))
 	
 	for pipe in level.get("pipes", []):
 		if "tiles" in pipe:
