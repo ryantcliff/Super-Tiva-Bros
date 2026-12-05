@@ -36,9 +36,9 @@ ENEMY_BYTES = MAX_ENEMIES * ENEMY_STRUCT.size
 ENEMY_FLAG_ALIVE = 0x01
 ENEMY_FLAG_FACING_RIGHT = 0x02
 
-PACKET_STRUCT = struct.Struct(f"<BBBhhhhBBB{ITEM_BYTES}sHIBBBBBB{ENEMY_BYTES}s")
+PACKET_STRUCT = struct.Struct(f"<BBBhhhhBBB{ITEM_BYTES}sHIBBBBBB{ENEMY_BYTES}s{MAX_LED_BLOCKS}s")
 PROTOCOL_MAGIC = 0xA5
-PROTOCOL_VERSION = 0x09
+PROTOCOL_VERSION = 0x0A
 
 PLAYER_IDLE = 0
 PLAYER_WALKING = 1
@@ -86,6 +86,7 @@ class GameSnapshot:
     fall_count: int = 0
     stomp_count: int = 0
     enemies: tuple = NO_ENEMIES
+    led_pop_ticks: bytes = bytes(MAX_LED_BLOCKS)
 
 
 def _decode_enemies(raw: bytes) -> tuple:
@@ -126,6 +127,7 @@ def decode_packet(packet: bytes) -> GameSnapshot:
         fall_count,
         stomp_count,
         enemy_bytes,
+        led_pop_ticks,
     ) = PACKET_STRUCT.unpack(packet)
 
     if magic != PROTOCOL_MAGIC:
@@ -153,6 +155,7 @@ def decode_packet(packet: bytes) -> GameSnapshot:
         fall_count=fall_count,
         stomp_count=stomp_count,
         enemies=_decode_enemies(enemy_bytes),
+        led_pop_ticks=led_pop_ticks,
     )
 
 
@@ -179,4 +182,5 @@ def encode_packet(snapshot: GameSnapshot) -> bytes:
         snapshot.fall_count,
         snapshot.stomp_count,
         _encode_enemies(snapshot.enemies),
+        snapshot.led_pop_ticks,
     )

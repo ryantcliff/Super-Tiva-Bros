@@ -58,5 +58,9 @@ size_t protocol_encode(
         packet[offset + 4u] = snapshot->enemies[i].flags;
     }
 
+    for(size_t i = 0u; i < LEVEL_MAX_LED_BLOCKS; i++){
+        packet[26u + PROTOCOL_ITEM_BYTES + PROTOCOL_ENEMY_BYTES + i] = snapshot->led_pop_ticks[i];
+    }
+
     return PROTOCOL_PACKET_SIZE;
 }

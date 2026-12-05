@@ -49,7 +49,16 @@ uint32_t game_accumulator;
 // Every enemy in the active level, respawned by game_load_level
 static enemy_group level_enemies;
 
+#define LED_POP_TICKS 24u
+
 static bool led_block_used[LEVEL_MAX_LED_BLOCKS];
+static uint8_t led_pop_ticks[LEVEL_MAX_LED_BLOCKS];
+
+static size_t pending_battery = LEVEL_MAX_LED_BLOCKS;
+static object battery_body;
+static physics battery_motion;
+static uint8_t battery_rise_remaining;
+static float battery_slide_speed;
 
 static bool is_underground = false;
 
@@ -68,6 +77,10 @@ static bool game_load_level(
 	}
 
 	*active_level = next;
+
+	pending_battery = LEVEL_MAX_LED_BLOCKS;
+	player_entity->stats->size = NORMAL;
+	player_entity->object->height = PLAYER_HEIGHT;
 
 	is_underground = false;
 
@@ -125,6 +138,7 @@ static void game_player_died(
 		init_player_stats(stats);
 		memset(collected, 0, LEVEL_MAX_ITEMS);
 		memset(led_block_used, 0, sizeof(led_block_used));
+		memset(led_pop_ticks, 0, sizeof(led_pop_ticks));
 		restart_id = LEVEL_ID_START;
 	}
 
@@ -343,6 +357,7 @@ void main(void){
 						init_player_stats(&player_statistics);
 						memset(collected, 0, sizeof(collected));
 						memset(led_block_used, 0, sizeof(led_block_used));
+						memset(led_pop_ticks, 0, sizeof(led_pop_ticks));
 						finish_phase = FINISH_PLAYING;
 						flag_progress = 0.0f;
 						menu_selection = MENU_CLOSED;
@@ -398,21 +413,63 @@ void main(void){
 
 				// check if player hit a reward block
 				// with an led in it
+				for(size_t i = 0; i < active_level->led_block_count; i++){
+					if(led_pop_ticks[i] > 0u){
+						led_pop_ticks[i]--;
+						if(led_pop_ticks[i] == 0u){
+							player_award_leds(&player_statistics, 1, 200);
+						}
+					}
+				}
+				if(pending_battery < active_level->led_block_count){
+					if(battery_rise_remaining > 0u){
+						battery_body.y -= 1.0f;
+						battery_rise_remaining--;
+					}
+					else{
+						battery_motion.velocity_x = battery_slide_speed;
+						CollisionContacts battery_contacts = collision_move_static(
+							&battery_body, 
+							&battery_motion, 
+							active_level->solids,
+							active_level->solid_count,
+							FIXED_DELTA_TIME 
+						);
+						if(battery_contacts.hit_left || battery_contacts.hit_right){
+							battery_slide_speed = -battery_slide_speed;
+						}
+						if(battery_body.y >= active_level->height ||
+							battery_body.x + battery_body.width <= 0.0f ||
+							battery_body.x >= active_level->width){
+								pending_battery = LEVEL_MAX_LED_BLOCKS;
+							}
+					}
+				}
 				const LevelSolid *hit = contacts.ceiling_solid;
 				if(hit != NULL){
 					for(size_t i = 0; i < active_level->led_block_count; i++){
 						const LevelRewardBlock *entry = &active_level->led_blocks[i];
 						const LevelSolid *block = &entry->rect;
 						if(
-							entry->reward == ITEM_TYPE_LED &&
 							!led_block_used[i] &&
 							hit->x == block->x &&
 							hit->y == block->y &&
 							hit->width == block->width &&
 							hit->height == block->height
 						){
-							led_block_used[i] = true;
-							player_award_leds(&player_statistics, 1, 200);
+							if(entry->reward == ITEM_TYPE_LED){
+								led_block_used[i] = true;
+								led_pop_ticks[i] = LED_POP_TICKS;
+							}
+							else if(entry->reward == ITEM_TYPE_BATTERY &&
+								pending_battery == LEVEL_MAX_LED_BLOCKS){
+									pending_battery = i;
+									led_block_used[i] = true;
+									object_init(&battery_body, block->x, block->y, 16, 16, OBJECT_TYPE_ITEM);
+									physics_init(&battery_motion, 0.0f, 0.0f, 0.0f, PLAYER_GRAVITY, 0.0f);
+									battery_rise_remaining = 16u;
+									battery_slide_speed = 40.0f;
+								}
 							break;
 						}
 					}
@@ -673,6 +730,7 @@ void main(void){
 					                    &player_entity, &game_camera, &snapshot)) {
 						memset(collected, 0, sizeof(collected));
 						memset(led_block_used, 0, sizeof(led_block_used));
+						memset(led_pop_ticks, 0, sizeof(led_pop_ticks));
 						flag_progress = 0.0f;
 						finish_phase = FINISH_PLAYING;
 					}
@@ -743,6 +801,7 @@ void main(void){
 					          (foe->direction > 0 ? ENEMY_FLAG_FACING_RIGHT : 0u));
 			}
 
+			memcpy(snapshot.led_pop_ticks, led_pop_ticks, sizeof(led_pop_ticks));
 			snapshot.led_count = (uint16_t)player_statistics.LEDs;
 			snapshot.score = (uint32_t)player_statistics.score;
 			snapshot.lives = (uint8_t)player_statistics.lives;

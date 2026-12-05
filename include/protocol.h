@@ -6,11 +6,11 @@
 #include "level_data.h"
 
 #define PROTOCOL_MAGIC          0xA5u
-#define PROTOCOL_VERSION        9u
+#define PROTOCOL_VERSION        10u
 #define PROTOCOL_ITEM_BYTES     ((LEVEL_MAX_ITEMS + LEVEL_MAX_LED_BLOCKS + 7u) / 8u)
 #define PROTOCOL_ENEMY_SIZE     5u  /* x (2), y (2), flags (1) */
 #define PROTOCOL_ENEMY_BYTES    (LEVEL_MAX_ENEMIES * PROTOCOL_ENEMY_SIZE)
-#define PROTOCOL_PACKET_SIZE    (14u + PROTOCOL_ITEM_BYTES + 12u + PROTOCOL_ENEMY_BYTES)
+#define PROTOCOL_PACKET_SIZE    (14u + PROTOCOL_ITEM_BYTES + 12u + PROTOCOL_ENEMY_BYTES + LEVEL_MAX_LED_BLOCKS)
 
 /* bits in EnemySnapshot.flags */
 #define ENEMY_FLAG_ALIVE        0x01u
@@ -52,6 +52,7 @@ typedef struct{
     uint8_t fall_count;     /* counts deaths (pit or enemy); Pi plays "die" on change */
     uint8_t stomp_count;    /* counts stomps; Pi plays "stomp" on change */
     EnemySnapshot enemies[LEVEL_MAX_ENEMIES];
+    uint8_t led_pop_ticks[LEVEL_MAX_LED_BLOCKS];
 } GameSnapshot;
 
 size_t protocol_encode(const GameSnapshot *snapshot, uint8_t packet[PROTOCOL_PACKET_SIZE]);

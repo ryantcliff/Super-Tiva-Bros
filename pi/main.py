@@ -103,6 +103,9 @@ def build_level_scene(renderer, level_id, tivo):
 		block_object.set_sprite(initial_frame)
 		renderer.add_object(block_object)
 		if kind in ("question", "brick") and block["reward"] in ("led", "battery", "one_flower", "zero_flower", "static_protect"):
+			pop = RenderObject("item_sprites", x, y, layer=1)
+			pop.visible = False
+			renderer.add_object(pop)
 			led_block_objects.append((block_object, initial_frame))
 	
 	for pipe in level.get("pipes", []):
@@ -329,10 +332,16 @@ def main(argv=None) -> int:
 				previous_snapshot = snapshot
 
 				# empty blocks
-				for i, (block_object, initial_frame) in enumerate(led_block_objects):
+				for i, (block_object, initial_frame, pop) in enumerate(led_block_objects):
 					bit = MAX_ITEMS + i
 					used = snapshot.collected_items[bit // 8] & (1 << (bit % 8))
 					block_object.set_sprite(7 if used else initial_frame)
+					# animate reward
+					ticks = snapshot.led_pop_ticks[i]
+					pop.visible = ticks > 0
+					if pop.visible:
+						elapsed = 24 - ticks
+						pop.set_sprite(1 - (elapsed // 3) % 2)
 				
 				# animate visible items
 				if not paused:
