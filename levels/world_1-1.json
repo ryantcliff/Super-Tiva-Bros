@@ -107,7 +107,7 @@
         16,
         16
       ],
-      "reward": "one_flower"
+      "reward": "led"
     },
     {
       "kind": "question",
@@ -117,7 +117,7 @@
         16,
         16
       ],
-      "reward": "battery"
+      "reward": "one_flower"
     },
     {
       "kind": "question",

@@ -52,6 +52,8 @@ void enemy_init(struct enemy *e, enemy_type type, struct object *obj,
     e->speed = ENEMY_SPEED;
     e->stomp_bounce = ENEMY_DEFAULT_STOMP_BOUNCE;
     e->points = (uint16_t)stats->value;
+    e->health = 1u;
+    e->vulnerable_to_projectiles = true;
     e->active = true;
 }
 
@@ -116,6 +118,8 @@ void enemy_spawn(struct enemy *e, struct object *obj, struct physics *phys,
     e->speed = spawn->speed;
     e->stomp_bounce = spawn->stomp_bounce;
     e->points = spawn->points;
+    e->health = spawn->health;
+    e->vulnerable_to_projectiles = spawn->vulnerable_to_projectiles != 0u;
     e->active = false;
 }
 

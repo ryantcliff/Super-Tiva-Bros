@@ -252,6 +252,8 @@ def generate(levels, types):
         "    float speed;",
         "    float stomp_bounce;",
         "    uint16_t points;",
+        "   uint8_t health;",
+        "   uint8_t vulnerable_to_projectiles;",
         "} LevelEnemy;", "",
         "typedef struct {",
         "    LevelID id;", "    uint16_t width;", "    uint16_t height;",
@@ -333,6 +335,8 @@ def generate(levels, types):
             source.append(f"static const LevelEnemy level_{level['id']}_enemies[] = {{")
             for spawn in enemies:
                 definition = enemy_types[spawn["type"]]
+                health = integer(definition["health"], "enemy health", 1, 255)
+                vulnerable = int(definition["combat"]["vulnerable_to_projectiles"])
                 hit_w, hit_h = definition["hitbox"]
                 bounce = definition["combat"]["stomp_bounce"]
                 bounce_strength = bounce["strength"] if bounce.get("enabled") else 0
@@ -341,7 +345,7 @@ def generate(levels, types):
                     f"{hit_w}u, {hit_h}u, "
                     f"{float(definition['movement']['speed'])}f, "
                     f"{float(bounce_strength)}f, "
-                    f"{definition['defeat_points']}u}},  /* {spawn['type']} */"
+                    f"{definition['defeat_points']}u, {health}u, {vulnerable}u}},  /* {spawn['type']} */"
                 )
             source += ["};", ""]
 

@@ -72,6 +72,8 @@ typedef struct {
     float speed;
     float stomp_bounce;
     uint16_t points;
+   uint8_t health;
+   uint8_t vulnerable_to_projectiles;
 } LevelEnemy;
 
 typedef struct {

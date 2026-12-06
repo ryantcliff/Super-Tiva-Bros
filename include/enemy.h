@@ -18,6 +18,8 @@ typedef struct enemy{
     float speed;           /* walking speed in px/s (0 = stationary) */
     float stomp_bounce;    /* how hard Tivo bounces up after a stomp, px/s */
     uint16_t points;       /* score for defeating it */
+    uint8_t health;
+    bool vulnerable_to_projectiles;
     bool active;           /* dormant until it first comes on screen */
 } enemy;
 

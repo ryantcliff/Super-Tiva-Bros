@@ -201,23 +201,23 @@ static const LevelItem level_0_items[] = {
 };
 
 static const LevelEnemy level_0_enemies[] = {
-    {0u, 352, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
-    {0u, 640, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
-    {0u, 816, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
-    {0u, 840, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
-    {0u, 1280, 64, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
-    {0u, 1312, 64, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
-    {0u, 1552, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
-    {0u, 1576, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
-    {2u, 1712, 191, 16u, 16u, 30.0f, 400.0f, 400u},  /* stm */
-    {0u, 1824, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
-    {0u, 1848, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
-    {0u, 1984, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
-    {0u, 2008, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
-    {0u, 2048, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
-    {0u, 2072, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
-    {0u, 2784, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
-    {0u, 2808, 191, 16u, 16u, 30.0f, 400.0f, 100u},  /* arduino */
+    {0u, 352, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u},  /* arduino */
+    {0u, 640, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u},  /* arduino */
+    {0u, 816, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u},  /* arduino */
+    {0u, 840, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u},  /* arduino */
+    {0u, 1280, 64, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u},  /* arduino */
+    {0u, 1312, 64, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u},  /* arduino */
+    {0u, 1552, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u},  /* arduino */
+    {0u, 1576, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u},  /* arduino */
+    {2u, 1712, 191, 16u, 16u, 30.0f, 400.0f, 400u, 2u, 1u},  /* stm */
+    {0u, 1824, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u},  /* arduino */
+    {0u, 1848, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u},  /* arduino */
+    {0u, 1984, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u},  /* arduino */
+    {0u, 2008, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u},  /* arduino */
+    {0u, 2048, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u},  /* arduino */
+    {0u, 2072, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u},  /* arduino */
+    {0u, 2784, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u},  /* arduino */
+    {0u, 2808, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u},  /* arduino */
 };
 
 static const LevelPipeLink level_0_pipe_links[] = {
@@ -236,8 +236,8 @@ static const LevelRewardBlock level_0_led_blocks[] = {
     {{256, 143, 16, 16}, ITEM_TYPE_LED},
     {{336, 143, 16, 16}, ITEM_TYPE_BATTERY},
     {{368, 143, 16, 16}, ITEM_TYPE_LED},
-    {{352, 79, 16, 16}, ITEM_TYPE_ONE_FLOWER},
-    {{1248, 143, 16, 16}, ITEM_TYPE_BATTERY},
+    {{352, 79, 16, 16}, ITEM_TYPE_LED},
+    {{1248, 143, 16, 16}, ITEM_TYPE_ONE_FLOWER},
     {{1504, 79, 16, 16}, ITEM_TYPE_LED},
     {{1696, 143, 16, 16}, ITEM_TYPE_LED},
     {{1744, 143, 16, 16}, ITEM_TYPE_LED},
