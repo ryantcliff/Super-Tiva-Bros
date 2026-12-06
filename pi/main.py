@@ -265,6 +265,7 @@ def main(argv=None) -> int:
 		squash_timers = {}
 		was_paused = False
 		item_animation_tick = 0
+		size_flash_ticks = 0
 		running = True
 
 		try:
@@ -333,7 +334,16 @@ def main(argv=None) -> int:
 				if not paused and flag_clip_playing and not pygame.mixer.music.get_busy():
 						flag_clip_playing = False
 						flag_audio_done = True
-					
+
+				if level_changed or previous_snapshot is None:
+					size_flash_ticks = 0
+				elif snapshot.fall_count != previous_snapshot.fall_count:
+					size_flash_ticks = 0
+				elif snapshot.player_big != previous_snapshot.player_big:
+					size_flash_ticks = 30
+				elif not paused and size_flash_ticks > 0:
+					size_flash_ticks -= 1
+
 				previous_snapshot = snapshot
 
 				# empty blocks
@@ -363,11 +373,16 @@ def main(argv=None) -> int:
 				if not paused:
 					update_enemy_objects(enemy_objects, snapshot, squash_timers)
 
+				visual_big = snapshot.player_big
+				if size_flash_ticks > 0 and ((30 - size_flash_ticks) // 5) & 2 == 0:
+					visual_big = not visual_big
+				hitbox_height = 32 if snapshot.player_big else 16
+				sprite_height = 32 if visual_big else 16
 				tivo.set_position(
 					snapshot.player_x,
-					snapshot.player_y,
+					snapshot.player_y + hitbox_height - sprite_height,
 				)
-				tivo.set_sprite(select_player_sprite(snapshot))
+				tivo.set_sprite(select_player_sprite(snapshot, visual_big))
 				renderer.camera.set_position(
 					snapshot.camera_x,
 					snapshot.camera_y
@@ -382,7 +397,7 @@ def main(argv=None) -> int:
 				if battery.visible:
 					battery.set_position(snapshot.battery_x, snapshot.battery_y)
 					battery.layer = 1 if snapshot.battery_phase == 1 else 2
-					
+
 				renderer.draw(snapshot.led_count, snapshot.score, snapshot.lives, snapshot.menu_selection)
 				renderer.tick(60)
 

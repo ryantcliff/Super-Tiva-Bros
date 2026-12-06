@@ -9,9 +9,12 @@ from .game_protocol import (
 
 ANIMATION_FRAME_TICKS = 8
 
-def select_player_sprite(snapshot: GameSnapshot) -> int:
+def select_player_sprite(snapshot: GameSnapshot, visual_big=None) -> int:
+    if visual_big is None:
+        visual_big = snapshot.player_big
+    offset = 6 if visual_big else 0
     if snapshot.player_state == PLAYER_JUMPING:
-        return 1
+        return offset + 1
     if snapshot.player_state == PLAYER_WALKING:
         animation_frame = (snapshot.sequence // ANIMATION_FRAME_TICKS) % 2
         if snapshot.facing_direction == FACING_RIGHT:
@@ -19,4 +22,4 @@ def select_player_sprite(snapshot: GameSnapshot) -> int:
 
         return 4 + animation_frame
 
-    return 0
+    return offset
