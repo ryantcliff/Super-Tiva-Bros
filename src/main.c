@@ -66,6 +66,10 @@ static object one_shot_body;
 static physics one_shot_motion;
 static uint16_t one_shot_ticks;
 
+static object static_shot_body;
+static physics static_shot_motion;
+static uint16_t static_shot_ticks;
+
 static bool is_underground = false;
 
 static bool game_load_level(
@@ -85,6 +89,8 @@ static bool game_load_level(
 	*active_level = next;
 
 	one_shot_ticks = 0u;
+
+	static_shot_ticks = 0u;
 
 	pending_battery = LEVEL_MAX_LED_BLOCKS;
 	battery_growth_pending = false;
@@ -674,6 +680,20 @@ void main(void){
 				}
 				//
 
+				if(static_shot_ticks > 0u){
+					--static_shot_ticks;
+					CollisionContacts shot_contacts = collision_move_static(
+						&static_shot_body, &static_shot_motion, active_level->solids,
+						active_level->solid_count, FIXED_DELTA_TIME
+					);
+					if(shot_contacts.hit_left || shot_contacts.hit_right ||
+						static_shot_body.x + static_shot_body.width <= 0.0f ||
+						static_shot_body.x >= active_level->width
+					){
+						static_shot_ticks = 0u; 
+					}
+				}
+
 				enemy_group_update(
 					&level_enemies,
 					active_level,
@@ -684,6 +704,21 @@ void main(void){
 
 				for(size_t i = 0; i < level_enemies.count; i++){
 					enemy *foe = &level_enemies.enemies[i];
+
+					if(foe->type == ENEMY_TYPE_STM && foe->active &&
+						foe->stats->isAlive && foe->attack_interval > 0.0f){
+							foe->attack_remaining -= FIXED_DELTA_TIME;
+							if(foe->attack_remaining <= 0.0f && static_shot_ticks == 0u){
+								float x = foe->object->x + (foe->object->width - 8) * 0.5f;
+								float y = foe->object->y + (foe->object->height - 8) * 0.5f;
+								float speed = player_object.x < x ? -180.0f : 180.0f;
+								object_init(&static_shot_body, x, y, 8, 8, OBJECT_TYPE_PROJECTILE);
+								physics_init(&static_shot_motion, speed, 0.0f, 0.0f, 0.0f, 0.0f);
+								static_shot_ticks = 3u * GAME_UPDATE_HZ;
+								foe->attack_remaining = foe->attack_interval;
+							}
+						}
+
 					EnemyContact contact = enemy_check_player(
 						foe,
 						&player_object,
@@ -934,6 +969,12 @@ void main(void){
 			if(snapshot.one_shot_active){
 				snapshot.one_shot_x = (int16_t)one_shot_body.x;
 				snapshot.one_shot_y = (int16_t)one_shot_body.y;
+			}
+
+			snapshot.static_shot_active = static_shot_ticks > 0u;
+			if(snapshot.static_shot_active){
+				snapshot.static_shot_x = (int16_t)static_shot_body.x;
+				snapshot.static_shot_y = (int16_t)static_shot_body.y;
 			}
 
 			if(!menu_tick){

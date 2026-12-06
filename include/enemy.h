@@ -20,6 +20,8 @@ typedef struct enemy{
     uint16_t points;       /* score for defeating it */
     uint8_t health;
     bool vulnerable_to_projectiles;
+    float attack_interval;
+    float attack_remaining;
     bool active;           /* dormant until it first comes on screen */
 } enemy;
 

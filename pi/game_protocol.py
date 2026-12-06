@@ -36,9 +36,9 @@ ENEMY_BYTES = MAX_ENEMIES * ENEMY_STRUCT.size
 ENEMY_FLAG_ALIVE = 0x01
 ENEMY_FLAG_FACING_RIGHT = 0x02
 
-PACKET_STRUCT = struct.Struct(f"<BBBhhhhBBB{ITEM_BYTES}sHIBBBBBB{ENEMY_BYTES}s{MAX_LED_BLOCKS}shhBhhB")
+PACKET_STRUCT = struct.Struct(f"<BBBhhhhBBB{ITEM_BYTES}sHIBBBBBB{ENEMY_BYTES}s{MAX_LED_BLOCKS}shhBhhBhhB")
 PROTOCOL_MAGIC = 0xA5
-PROTOCOL_VERSION = 0x0E
+PROTOCOL_VERSION = 0x0F
 
 PLAYER_IDLE = 0
 PLAYER_WALKING = 1
@@ -96,6 +96,9 @@ class GameSnapshot:
     one_shot_x: int = 0
     one_shot_y: int = 0
     one_shot_active: int = 0
+    static_shot_x: int = 0
+    static_shot_y: int = 0
+    static_shot_active: int = 0
 
 
 def _decode_enemies(raw: bytes) -> tuple:
@@ -143,6 +146,9 @@ def decode_packet(packet: bytes) -> GameSnapshot:
         one_shot_x,
         one_shot_y,
         one_shot_active,
+        static_shot_x,
+        static_shot_y,
+        static_shot_active,
     ) = PACKET_STRUCT.unpack(packet)
 
     if magic != PROTOCOL_MAGIC:
@@ -178,6 +184,9 @@ def decode_packet(packet: bytes) -> GameSnapshot:
         one_shot_x=one_shot_x,
         one_shot_y=one_shot_y,
         one_shot_active=one_shot_active,
+        static_shot_x=static_shot_x,
+        static_shot_y=static_shot_y,
+        static_shot_active=static_shot_active,
     )
 
 
@@ -211,4 +220,7 @@ def encode_packet(snapshot: GameSnapshot) -> bytes:
         snapshot.one_shot_x,
         snapshot.one_shot_y,
         snapshot.one_shot_active,
+        snapshot.static_shot_x,
+        snapshot.static_shot_y,
+        snapshot.static_shot_active,
     )
