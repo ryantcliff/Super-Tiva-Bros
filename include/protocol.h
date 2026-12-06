@@ -6,7 +6,7 @@
 #include "level_data.h"
 
 #define PROTOCOL_MAGIC          0xA5u
-#define PROTOCOL_VERSION        19u
+#define PROTOCOL_VERSION        20u
 #define PROTOCOL_ITEM_BYTES     ((LEVEL_MAX_ITEMS + LEVEL_MAX_LED_BLOCKS + 7u) / 8u)
 #define PROTOCOL_ENEMY_SIZE     5u  /* x (2), y (2), flags (1) */
 #define PROTOCOL_ENEMY_BYTES    (LEVEL_MAX_ENEMIES * PROTOCOL_ENEMY_SIZE)
@@ -17,6 +17,7 @@
 #define ENEMY_FLAG_FACING_RIGHT 0x02u
 
 #define PLAYER_STATE_BIG_FLAG 0x80u
+#define PLAYER_STATE_SUPER_FLAG 0x40u
 
 typedef enum{
     PLAYER_IDLE,

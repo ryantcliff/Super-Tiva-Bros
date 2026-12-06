@@ -868,7 +868,7 @@ void main(void){
 					}
 				}
 
-				if(player_hit && hurt_immunity_ticks == 0u){
+				if(player_hit && hurt_immunity_ticks == 0u && super_ticks == 0u){
 					if(player_statistics.size == BIG){
 						player_object.y += player_object.height - PLAYER_HEIGHT;
 						player_object.height = PLAYER_HEIGHT;
@@ -1018,6 +1018,10 @@ void main(void){
 
 			if(player_statistics.size == BIG){
 				snapshot.player_state |= PLAYER_STATE_BIG_FLAG;
+			}
+
+			if(super_ticks > 0u){
+				snapshot.player_state |= PLAYER_STATE_SUPER_FLAG;
 			}
 
 			// update physics / game

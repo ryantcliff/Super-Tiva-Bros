@@ -272,6 +272,7 @@ def main(argv=None) -> int:
 
 		active_level_id = None
 		previous_snapshot = None
+		background_event = None
 		flag_clip_playing = False
 		flag_audio_done = False
 		item_objects = []
@@ -303,6 +304,7 @@ def main(argv=None) -> int:
 				spi_buttons = (buttons & ~0x04) | (0x04 if flag_audio_done else 0)
 				snapshot = reader.poll(spi_buttons)
 				level_changed = snapshot.level_id != active_level_id
+				desired_background = "super_music" if snapshot.player_super else "background_music"
 
 				if level_changed:
 					item_objects, enemy_objects, flag, flag_top, flag_travel, led_block_objects = build_level_scene(
@@ -316,7 +318,8 @@ def main(argv=None) -> int:
 					active_level_id = snapshot.level_id
 					flag_clip_playing = False
 					flag_audo_done = False
-					play_music_event("background_music")
+					play_music_event(desired_background)
+					background_event = desired_background
 					print(f"Loaded Level {active_level_id}")
 					
 				paused = snapshot.menu_selection != 0
@@ -334,10 +337,14 @@ def main(argv=None) -> int:
 					if snapshot.flag_drop > 0 and previous_drop == 0:
 						flag_clip_playing = play_music_event("flag_reached")
 						flag_audio_done = not flag_clip_playing
-					elif snapshot.flag_drop == 0 and previous_drop > 0:
-						flag_clip_playing = False
-						flag_audio_done = False
-						play_music_event("background_music")
+					elif snapshot.flag_drop == 0:
+						if previous_drop > 0:
+							flag_clip_playing = False
+							flag_audio_done = False
+							background_event = None
+						if desired_background != background_event:
+							play_music_event(desired_background)
+							background_event = desired_background
 
 					if previous_snapshot is not None:
 						if snapshot.jump_count != previous_snapshot.jump_count:

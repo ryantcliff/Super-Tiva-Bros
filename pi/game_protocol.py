@@ -38,13 +38,14 @@ ENEMY_FLAG_FACING_RIGHT = 0x02
 
 PACKET_STRUCT = struct.Struct(f"<BBBhhhhBBB{ITEM_BYTES}sHIBBBBBB{ENEMY_BYTES}s{MAX_LED_BLOCKS}shhBhhBhhB5B")
 PROTOCOL_MAGIC = 0xA5
-PROTOCOL_VERSION = 0x13
+PROTOCOL_VERSION = 0x14
 
 PLAYER_IDLE = 0
 PLAYER_WALKING = 1
 PLAYER_JUMPING = 2
 
 PLAYER_STATE_BIG_FLAG = 0x80
+PLAYER_STATE_SUPER_FLAG = 0x40
 
 FACING_LEFT = 0
 FACING_RIGHT = 1
@@ -93,6 +94,7 @@ class GameSnapshot:
     battery_y: int = 0
     battery_phase: int = 0
     player_big: bool = False
+    player_super: bool = False
     one_shot_x: int = 0
     one_shot_y: int = 0
     one_shot_active: int = 0
@@ -173,7 +175,7 @@ def decode_packet(packet: bytes) -> GameSnapshot:
         player_y=player_y,
         camera_x=camera_x,
         camera_y=camera_y,
-        player_state=player_state & 0x7F,
+        player_state=player_state & 0x3F,
         facing_direction=facing_direction,
         level_id=level_id,
         collected_items=collected_items,
@@ -191,6 +193,7 @@ def decode_packet(packet: bytes) -> GameSnapshot:
         battery_y=battery_y,
         battery_phase=battery_phase,
         player_big=bool(player_state & PLAYER_STATE_BIG_FLAG),
+        player_super=bool(player_state & PLAYER_STATE_SUPER_FLAG),
         one_shot_x=one_shot_x,
         one_shot_y=one_shot_y,
         one_shot_active=one_shot_active,
@@ -215,7 +218,7 @@ def encode_packet(snapshot: GameSnapshot) -> bytes:
         snapshot.player_y,
         snapshot.camera_x,
         snapshot.camera_y,
-        snapshot.player_state | (PLAYER_STATE_BIG_FLAG if snapshot.player_big else 0),
+        snapshot.player_state | (PLAYER_STATE_BIG_FLAG if snapshot.player_big else 0) | (PLAYER_STATE_SUPER_FLAG if snapshot.player_super else 0),
         snapshot.facing_direction,
         snapshot.level_id,
         snapshot.collected_items,

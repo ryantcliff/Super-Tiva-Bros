@@ -6,6 +6,11 @@
             "loop": true,
             "volume": 0.5
         },
+        "super_music":{
+            "file": "music/honorable.mp3",
+            "loop": true,
+            "volume": 1
+        },
         "die": {
             "files": [
                 "music/fahhh.mp3",
