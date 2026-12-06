@@ -581,7 +581,8 @@ void main(void){
 							else if((entry->reward == ITEM_TYPE_BATTERY ||
 								entry->reward == ITEM_TYPE_ONE_FLOWER ||
 								entry->reward == ITEM_TYPE_ZERO_FLOWER ||
-								entry->reward == ITEM_TYPE_STATIC_SHIELD) &&
+								entry->reward == ITEM_TYPE_STATIC_SHIELD ||
+								entry->reward == ITEM_TYPE_RGB_LED) &&
 								pending_battery == LEVEL_MAX_LED_BLOCKS){
 									pending_battery = i;
 									led_block_used[i] = true;

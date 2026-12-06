@@ -266,7 +266,7 @@ def main(argv=None) -> int:
 		battery = RenderObject("item_sprites", 0, 0, layer=1)
 		reward_frames = {
 			ITEM_TYPES[name]["id"]: ITEM_TYPES[name]["sprite"]["frame"][0]
-			for name in ("battery", "one_flower", "zero_flower", "static_shield")
+			for name in ("battery", "one_flower", "zero_flower", "static_shield", "rgb_led")
 		}
 		battery.visible = False
 
@@ -424,7 +424,9 @@ def main(argv=None) -> int:
 				battery.visible = phase != 0
 				if battery.visible:
 					reward_id = snapshot.battery_phase >> 2
-					battery.set_sprite(reward_frames[reward_id])
+					frames = reward_frames[reward_id]
+					frame_index = (item_animation_tick // 8) % len(frames)
+					battery.set_sprite(frames[frame_index])
 					battery.set_position(snapshot.battery_x, snapshot.battery_y)
 					battery.layer = 1 if phase == 1 else 2
 
