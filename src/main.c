@@ -60,6 +60,7 @@ static physics battery_motion;
 static uint8_t battery_rise_remaining;
 static float battery_slide_speed;
 static bool battery_growth_pending;
+static uint8_t hurt_immunity_ticks;
 
 static bool is_underground = false;
 
@@ -81,6 +82,7 @@ static bool game_load_level(
 
 	pending_battery = LEVEL_MAX_LED_BLOCKS;
 	battery_growth_pending = false;
+	hurt_immunity_ticks = 0u;
 	player_entity->stats->size = NORMAL;
 	player_entity->object->height = PLAYER_HEIGHT;
 
@@ -369,6 +371,9 @@ void main(void){
 
 			// update player movement
 			if(!menu_tick && finish_phase == FINISH_PLAYING){
+				if(hurt_immunity_ticks > 0u){
+					hurt_immunity_ticks--;
+				}
 
 				if(input_down(&controls, INPUT_BUTTON_LEFT) != 0){
 					physics_set_velocity_x(&player_physics, -PLAYER_MOVE_SPEED);
@@ -646,8 +651,16 @@ void main(void){
 						player_entity.grounded = false;
 						++snapshot.stomp_count;
 					}
-					else if(contact == ENEMY_CONTACT_HURT){
-						game_player_died(&active_level, &player_entity, &game_camera, &snapshot, collected);
+					else if(contact == ENEMY_CONTACT_HURT && hurt_immunity_ticks == 0u){
+						if(player_statistics.size == BIG){
+							player_object.y += player_object.height - PLAYER_HEIGHT;
+							player_object.height = PLAYER_HEIGHT;
+							player_statistics.size = NORMAL;
+							hurt_immunity_ticks = GAME_UPDATE_HZ;
+						}
+						else{
+							game_player_died(&active_level, &player_entity, &game_camera, &snapshot, collected);
+						}
 						break;
 					}
 				}
