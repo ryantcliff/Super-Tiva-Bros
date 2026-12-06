@@ -74,7 +74,7 @@ typedef struct {
     uint16_t points;
    uint8_t health;
    uint8_t vulnerable_to_projectiles;
-   uint16_t attack_interval_ms} LevelEnemy;
+   uint16_t attack_interval_ms;} LevelEnemy;
 
 typedef struct {
     LevelID id;
