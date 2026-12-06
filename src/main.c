@@ -694,6 +694,7 @@ void main(void){
 					}
 				}
 
+				bool player_hit = false;
 				enemy_group_update(
 					&level_enemies,
 					active_level,
@@ -750,16 +751,29 @@ void main(void){
 						++snapshot.stomp_count;
 					}
 					else if(contact == ENEMY_CONTACT_HURT && hurt_immunity_ticks == 0u){
-						if(player_statistics.size == BIG){
-							player_object.y += player_object.height - PLAYER_HEIGHT;
-							player_object.height = PLAYER_HEIGHT;
-							player_statistics.size = NORMAL;
-							hurt_immunity_ticks = GAME_UPDATE_HZ;
-						}
-						else{
-							game_player_died(&active_level, &player_entity, &game_camera, &snapshot, collected);
-						}
+						player_hit = true;
 						break;
+					}
+				}
+
+				if(static_shot_ticks > 0u){
+					collision static_contact;
+					collision_init(&static_contact, &player_object, &static_shot_body);
+					if(collision_check(&static_contact)){
+						static_shot_ticks = 0u;
+						player_hit = true;
+					}
+				}
+
+				if(player_hit && hurt_immunity_ticks == 0u){
+					if(player_statistics.size == BIG){
+						player_object.y += player_object.height - PLAYER_HEIGHT;
+						player_object.height = PLAYER_HEIGHT;
+						player_statistics.size = NORMAL;
+						hurt_immunity_ticks = GAME_UPDATE_HZ;
+					}
+					else{
+						game_player_died(&active_level, &player_entity, &game_camera, &snapshot, collected);
 					}
 				}
 
