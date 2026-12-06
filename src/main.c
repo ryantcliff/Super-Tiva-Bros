@@ -40,7 +40,7 @@
 #define PLAYER_MOVE_SPEED			60.0f
 #define PLAYER_GRAVITY				900.0f
 #define PLAYER_JUMP_SPEED			370.0f
-#define PLAYER_BIG_JUMP_SPEED		390.0f
+#define PLAYER_BIG_JUMP_SPEED		400.0f
 #define PLAYER_GROUND_DECELERATION 	300.0f
 
 
@@ -62,6 +62,8 @@ static uint8_t battery_rise_remaining;
 static float battery_slide_speed;
 static bool battery_growth_pending;
 static uint8_t hurt_immunity_ticks;
+
+static uint16_t super_ticks;
 
 static object one_shot_body;
 static physics one_shot_motion;
@@ -118,6 +120,7 @@ static bool game_load_level(
 	pending_battery = LEVEL_MAX_LED_BLOCKS;
 	battery_growth_pending = false;
 	hurt_immunity_ticks = 0u;
+	super_ticks = 0u;
 	player_entity->stats->size = NORMAL;
 	player_entity->object->height = PLAYER_HEIGHT;
 
@@ -411,6 +414,12 @@ void main(void){
 
 			// update player movement
 			if(!menu_tick && finish_phase == FINISH_PLAYING){
+
+				if(super_ticks > 0u){
+					--super_ticks;
+				}
+				float move_speed = super_ticks > 0u ? 80.0f : PLAYER_MOVE_SPEED;
+
 				if(hurt_immunity_ticks > 0u){
 					hurt_immunity_ticks--;
 				}
@@ -441,6 +450,11 @@ void main(void){
 				}
 
 				float jump_speed = player_statistics.size == BIG ? PLAYER_BIG_JUMP_SPEED : PLAYER_JUMP_SPEED;
+				
+				if(super_ticks > 0u){
+					jump_speed = 430.0f;
+				}
+
 				if(
 					input_pressed(&controls, INPUT_BUTTON_A) != 0u &&
 					player_try_jump(&player_entity, jump_speed)
@@ -517,6 +531,9 @@ void main(void){
 						}
 						else if(reward == ITEM_TYPE_STATIC_SHIELD){
 							++player_statistics.lives;
+						}
+						else if(reward == ITEM_TYPE_RGB_LED){
+							super_ticks = 12u * GAME_UPDATE_HZ;
 						}
 					}
 				}
@@ -817,6 +834,13 @@ void main(void){
 								}
 							}
 						}
+					}
+
+					if(super_ticks > 0u && contact != ENEMY_CONTACT_NONE){
+						foe->health = 0u;
+						foe->stats->isAlive = false;
+						player_statistics.score += foe->points;
+						continue;
 					}
 
 					if(contact == ENEMY_CONTACT_STOMP){
