@@ -233,7 +233,7 @@ static const LevelPipeLink level_1_pipe_links[] = {
 };
 
 static const LevelRewardBlock level_0_led_blocks[] = {
-    {{256, 143, 16, 16}, ITEM_TYPE_LED},
+    {{256, 143, 16, 16}, ITEM_TYPE_ZERO_FLOWER},
     {{336, 143, 16, 16}, ITEM_TYPE_BATTERY},
     {{368, 143, 16, 16}, ITEM_TYPE_LED},
     {{352, 79, 16, 16}, ITEM_TYPE_LED},

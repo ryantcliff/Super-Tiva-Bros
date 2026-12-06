@@ -417,6 +417,7 @@ def main(argv=None) -> int:
 				one_shot.visible = bool(snapshot.one_shot_active)
 				if one_shot.visible:
 					one_shot.set_position(snapshot.one_shot_x, snapshot.one_shot_y)
+					one_shot.set_sprite(snapshot.one_shot_active - 1)
 
 				static_shot.visible = bool(snapshot.static_shot_active)
 				if static_shot.visible:
