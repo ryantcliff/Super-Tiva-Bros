@@ -475,6 +475,7 @@ void main(void){
 					if(collision_check(&battery_contact)){
 						item_type reward = active_level->led_blocks[pending_battery].reward;
 						pending_battery = LEVEL_MAX_LED_BLOCKS;
+						++snapshot.item_pickup_count;
 						player_statistics.score += 1000;
 						if(reward == ITEM_TYPE_BATTERY){
 							battery_growth_pending = player_statistics.size != BIG;
@@ -525,6 +526,7 @@ void main(void){
 						){
 							if(entry->reward == ITEM_TYPE_LED){
 								led_block_used[i] = true;
+								++snapshot.reward_block_count;
 								led_pop_ticks[i] = LED_POP_TICKS;
 							}
 							else if((entry->reward == ITEM_TYPE_BATTERY ||
@@ -533,6 +535,7 @@ void main(void){
 								pending_battery == LEVEL_MAX_LED_BLOCKS){
 									pending_battery = i;
 									led_block_used[i] = true;
+									++snapshot.reward_block_count;
 									object_init(&battery_body, block->x, block->y, 16, 16, OBJECT_TYPE_ITEM);
 									physics_init(&battery_motion, 0.0f, 0.0f, 0.0f, PLAYER_GRAVITY, 0.0f);
 									battery_rise_remaining = 16u;
@@ -574,6 +577,7 @@ void main(void){
 					object_init(&one_shot_body, shot_x, shot_y, 8, 8, OBJECT_TYPE_PROJECTILE);
 					physics_init(&one_shot_motion, shot_speed, 0.0f, 0.0f, PLAYER_GRAVITY, 0.0f);
 					one_shot_ticks = 3u * GAME_UPDATE_HZ;
+					++snapshot.player_shoot_count;
 				}
 
 				// Pipe Traversal
@@ -727,6 +731,7 @@ void main(void){
 								physics_init(&static_shot_motion, speed, 0.0f, 0.0f, 0.0f, 0.0f);
 								static_shot_ticks = 3u * GAME_UPDATE_HZ;
 								foe->attack_remaining = foe->attack_interval;
+								++snapshot.enemy_shoot_count;
 							}
 						}
 
@@ -821,6 +826,7 @@ void main(void){
 
 				    if(collision_check(&item_collision)){
 				        collected[i] = 1;
+						++snapshot.item_pickup_count;
 				        if(item->effect_kind == ITEM_EFFECT_INCREMENT_COUNTER){
 				            switch(item->effect_counter){
 				            case ITEM_COUNTER_LEDS:

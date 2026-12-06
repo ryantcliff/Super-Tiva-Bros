@@ -11,32 +11,75 @@
                 "music/fahhh.mp3",
                 "music/lego-die.mp3",
                 "music/mi-bombo.mp3",
-                "music/huh-cat-meme.mp3",
+                "music/huh-cat.mp3",
                 "music/vine-boom.mp3",
-                "music/death-bong.mp3"
-
+                "music/taco-bell.mp3",
+                "music/say-wallahi-bro.mp3",
+                "music/hello.mp3"
             ],
             "loop": false,
-            "volume": 2
+            "volume": 1
         },
         "flag_reached": {
             "files": [
                 "music/du-bist-gut-genug.mp3",
-                "music/1-000-000-000-iq.mp3",
+                "music/didnt-have-to-cut-me-off.mp3",
                 "music/hold-up-bass-boosted.mp3",
                 "music/helicopter-helicopter-parakofer-parakofer.mp3",
-                "music/piccolo-aura.mp3"
+                "music/piccolo-aura.mp3",
+                "music/rizz-music.mp3",
+                "music/ill-kick-your-butt-in-smash-bros.mp3"
             ],
             "loop": false,
             "volume": 1
         },
         "jump": {
             "files": [
-                "music/maro-jump-sound-effect_1.mp3",
+                "music/jump-boing.mp3",
                 "music/smoke-detector-beep.mp3"
             ],
             "loop": false,
-            "volume": 0.4
+            "volume": 0.75
+        },
+        "stomp": {
+            "files": [
+                "music/big-anvil-hit.mp3",
+                "music/doge-bonk.mp3",
+                "music/cartoon-bonk.mp3",
+                "music/goofy-bonk.mp3"
+            ],
+            "loop": false,
+            "volume": 1
+        },
+        "player_shoot": {
+            "files": [
+                "music/huss-huss-huss.mp3",
+                "music/hadouken.mp3"
+            ]
+        },
+        "reward_block": {
+            "files": [
+                "music/rizz-sound-effect.mp3",
+                "music/mi-gente-latino.mp3"
+            ],
+            "loop": false,
+            "volume": 1
+        },
+        "item_pickup": {
+            "files": [
+                "music/minecraft-level-up.mp3",
+                "music/no-mames.mp3"
+            ],
+            "loop": false,
+            "volume": 1
+        },
+        "enemy_shoot": {
+            "files": [
+                "music/sprite-cranberry.mp3",
+                "music/se-fue-el-alfa.mp3"
+            ],
+            "loop": false,
+            "volume": 1
         }
     }
 }

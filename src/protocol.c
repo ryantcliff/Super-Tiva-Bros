@@ -77,5 +77,10 @@ size_t protocol_encode(
     insert_int16(packet, static_offset + 2u, snapshot->static_shot_y);
     packet[static_offset + 4u] = snapshot->static_shot_active;
 
+    packet[static_offset + 5u] = snapshot->player_shoot_count;
+    packet[static_offset + 6u] = snapshot->reward_block_count;
+    packet[static_offset + 7u] = snapshot->item_pickup_count;
+    packet[static_offset + 8u] = snapshot->enemy_shoot_count;
+
     return PROTOCOL_PACKET_SIZE;
 }

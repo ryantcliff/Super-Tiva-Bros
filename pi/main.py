@@ -343,6 +343,14 @@ def main(argv=None) -> int:
 							play_sound_event("die")
 						if snapshot.stomp_count != previous_snapshot.stomp_count:
 							play_sound_event("stomp")
+						if snapshot.player_shoot_count != previous_snapshot.player_shoot_count:
+							play_sound_event("player_shoot")
+						if snapshot.reward_block_count != previous_snapshot.reward_block_count:
+							play_sound_event("reward_block")
+						if snapshot.item_pickup_count != previous_snapshot.item_pickup_count:
+							play_sound_event("item_pickup")
+						if snapshot.enemy_shoot_count != previous_snapshot.enemy_shoot_count:
+							play_sound_event("enemy_shoot")
 
 				if not paused and flag_clip_playing and not pygame.mixer.music.get_busy():
 						flag_clip_playing = False
