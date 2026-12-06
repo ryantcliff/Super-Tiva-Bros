@@ -398,6 +398,8 @@ def generate(levels, types):
         led_block_data[level["id"]] = f"{name}, ARRAY_COUNT({name})"
         max_led_blocks = max(max_led_blocks, len(blocks))
 
+    max_solids = max(1, max(map(len, solids_by_level.values())))
+    header.insert(header.index("#endif"), f"#define LEVEL_MAX_SOLIDS {max_solids}")
     header.insert(header.index("#endif"), f"#define LEVEL_MAX_LED_BLOCKS {max_led_blocks}")
 
     source.append("static const LevelDefinition levels[] = {")

@@ -40,6 +40,7 @@
 #define PLAYER_MOVE_SPEED			60.0f
 #define PLAYER_GRAVITY				900.0f
 #define PLAYER_JUMP_SPEED			370.0f
+#define PLAYER_BIG_JUMP_SPEED		390.0f
 #define PLAYER_GROUND_DECELERATION 	300.0f
 
 
@@ -75,6 +76,24 @@ static uint16_t static_shot_ticks;
 
 static bool is_underground = false;
 
+static LevelDefinition runtime_level;
+static LevelSolid runtime_solids[LEVEL_MAX_SOLIDS + LEVEL_MAX_LED_BLOCKS];
+
+static const LevelDefinition *build_runtime_level(const LevelDefinition *base){
+	runtime_level = *base;
+	for(size_t i = 0; i < base->solid_count; i++){
+		runtime_solids[i] = base->solids[i];
+	}
+	for(size_t i = 0; i < base->led_block_count; i++){
+		const LevelRewardBlock *block = &base->led_blocks[i];
+		if(block->hidden && led_block_used[i]){
+			runtime_solids[runtime_level.solid_count++] = block->rect;
+		}
+	}
+	runtime_level.solids = runtime_solids;
+	return &runtime_level;
+}
+
 static bool game_load_level(
 	LevelID level_id,
 	const LevelDefinition **active_level,
@@ -89,6 +108,7 @@ static bool game_load_level(
 		return false;
 	}
 
+	next = build_runtime_level(next);
 	*active_level = next;
 
 	one_shot_ticks = 0u;
@@ -258,6 +278,8 @@ void main(void){
 		}
 	}
 
+	active_level = build_runtime_level(active_level);
+
 	snapshot.level_id = (uint8_t)active_level->id;
 	enemy_group_spawn(&level_enemies, active_level);
 
@@ -378,6 +400,7 @@ void main(void){
 						init_player_stats(&player_statistics);
 						memset(collected, 0, sizeof(collected));
 						memset(led_block_used, 0, sizeof(led_block_used));
+						active_level = build_runtime_level(level_get(active_level->id));
 						memset(led_pop_ticks, 0, sizeof(led_pop_ticks));
 						finish_phase = FINISH_PLAYING;
 						flag_progress = 0.0f;
@@ -417,9 +440,10 @@ void main(void){
 				    );
 				}
 
+				float jump_speed = player_statistics.size == BIG ? PLAYER_BIG_JUMP_SPEED : PLAYER_JUMP_SPEED;
 				if(
 					input_pressed(&controls, INPUT_BUTTON_A) != 0u &&
-					player_try_jump(&player_entity, PLAYER_JUMP_SPEED)
+					player_try_jump(&player_entity, jump_speed)
 				){
 					++snapshot.jump_count;
 				}
@@ -561,6 +585,11 @@ void main(void){
 								pending_battery == LEVEL_MAX_LED_BLOCKS){
 									pending_battery = i;
 									led_block_used[i] = true;
+
+									if(entry->hidden){
+										active_level = build_runtime_level(level_get(active_level->id));
+									}
+
 									++snapshot.reward_block_count;
 									object_init(&battery_body, block->x, block->y, 16, 16, OBJECT_TYPE_ITEM);
 									physics_init(&battery_motion, 0.0f, 0.0f, 0.0f, PLAYER_GRAVITY, 0.0f);
@@ -939,6 +968,7 @@ void main(void){
 					                    &player_entity, &game_camera, &snapshot)) {
 						memset(collected, 0, sizeof(collected));
 						memset(led_block_used, 0, sizeof(led_block_used));
+						active_level = build_runtime_level(level_get(active_level->id));
 						memset(led_pop_ticks, 0, sizeof(led_pop_ticks));
 						flag_progress = 0.0f;
 						finish_phase = FINISH_PLAYING;
