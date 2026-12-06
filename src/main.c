@@ -807,6 +807,13 @@ void main(void){
 			snapshot.lives = (uint8_t)player_statistics.lives;
 			snapshot.flag_drop = (uint8_t)(flag_progress * 255.0f);
 			snapshot.menu_selection = (uint8_t)menu_selection;
+			
+			snapshot.battery_phase = 0u;
+			if(pending_battery < active_level->led_block_count){
+				snapshot.battery_x = (int16_t)battery_body.x;
+				snapshot.battery_y = (int16_t)battery_body.y;
+				snapshot.battery_phase = battery_rise_remaining > 0 ? 1u : 2u;
+			}
 
 			if(!menu_tick){
 				++snapshot.sequence;

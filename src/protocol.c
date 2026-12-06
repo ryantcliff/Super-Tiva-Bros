@@ -62,5 +62,10 @@ size_t protocol_encode(
         packet[26u + PROTOCOL_ITEM_BYTES + PROTOCOL_ENEMY_BYTES + i] = snapshot->led_pop_ticks[i];
     }
 
+    size_t battery_offset = PROTOCOL_PACKET_SIZE - 5u;
+    insert_int16(packet, battery_offset, snapshot->battery_x);
+    insert_int16(packet, battery_offset + 2u, snapshot->battery_y);
+    packet[battery_offset + 4] = snapshot->battery_phase;
+
     return PROTOCOL_PACKET_SIZE;
 }

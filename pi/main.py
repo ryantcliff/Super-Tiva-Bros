@@ -252,6 +252,10 @@ def main(argv=None) -> int:
         	)
 		tivo.set_sprite(0)
 
+		battery = RenderObject("item_sprites", 0, 0, layer=1)
+		battery.set_sprite(ITEM_TYPES["battery"]["sprite"]["frame"][0])
+		battery.visible = False
+
 		active_level_id = None
 		previous_snapshot = None
 		flag_clip_playing = False
@@ -289,6 +293,7 @@ def main(argv=None) -> int:
 					item_objects, enemy_objects, flag, flag_top, flag_travel, led_block_objects = build_level_scene(
 						renderer, snapshot.level_id, tivo,
 					)
+					renderer.add_object(battery)
 					squash_timers = {}
 					item_animation_tick = 0
 					active_level_id = snapshot.level_id
@@ -373,6 +378,11 @@ def main(argv=None) -> int:
 						flag.x, flag_top + flag_travel * snapshot.flag_drop // 255
 					)
 
+				battery.visible = snapshot.battery_phase != 0
+				if battery.visible:
+					battery.set_position(snapshot.battery_x, snapshot.battery_y)
+					battery.layer = 1 if snapshot.battery_phase == 1 else 2
+					
 				renderer.draw(snapshot.led_count, snapshot.score, snapshot.lives, snapshot.menu_selection)
 				renderer.tick(60)
 
