@@ -54,6 +54,7 @@ void enemy_init(struct enemy *e, enemy_type type, struct object *obj,
     e->points = (uint16_t)stats->value;
     e->health = 1u;
     e->vulnerable_to_projectiles = true;
+    e->freeze_ticks = 0u;
     e->attack_interval = 0.0f;
     e->attack_remaining = 0.0f;
     e->active = true;
@@ -61,6 +62,10 @@ void enemy_init(struct enemy *e, enemy_type type, struct object *obj,
 
 void enemy_update(struct enemy *e, const LevelDefinition *level, float delta_time){
     if (!e->active || !e->stats->isAlive){
+        return;
+    }
+    if(e->freeze_ticks > 0u){
+        --e->freeze_ticks;
         return;
     }
     if(level==NULL){

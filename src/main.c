@@ -67,6 +67,7 @@ static physics one_shot_motion;
 static uint16_t one_shot_ticks;
 
 static bool one_shot_is_zero;
+static bool zero_shot_hit[LEVEL_MAX_ENEMIES];
 
 static object static_shot_body;
 static physics static_shot_motion;
@@ -548,7 +549,7 @@ void main(void){
 						&one_shot_body, &one_shot_motion,
 						active_level->solids, active_level->solid_count, FIXED_DELTA_TIME
 					);
-					if(shot_contacts.grounded){
+					if(shot_contacts.grounded && !one_shot_is_zero){
 						if(one_shot_is_zero){
 							one_shot_ticks = 0u;
 						}
@@ -566,6 +567,7 @@ void main(void){
 				}
 				if(one_shot_ticks == 0u && (player_statistics.onePower || player_statistics.zeroPower) && input_pressed(&controls, INPUT_BUTTON_B) != 0u){
 					one_shot_is_zero = player_statistics.zeroPower;
+					memset(zero_shot_hit, 0, sizeof(zero_shot_hit));
 					float shot_x = player_object.x + (player_object.width - 8) * 0.5f;
 					float shot_y = player_object.y + (player_object.height - 8) * 0.5f;
 					float shot_speed = snapshot.facing_direction == FACING_RIGHT ? 180.0f : -180.0f;
@@ -715,7 +717,7 @@ void main(void){
 					enemy *foe = &level_enemies.enemies[i];
 
 					if(foe->type == ENEMY_TYPE_STM && foe->active &&
-						foe->stats->isAlive && foe->attack_interval > 0.0f){
+						foe->stats->isAlive && foe->attack_interval > 0.0f && foe->freeze_ticks == 0u){
 							foe->attack_remaining -= FIXED_DELTA_TIME;
 							if(foe->attack_remaining <= 0.0f && static_shot_ticks == 0u){
 								float x = foe->object->x + (foe->object->width - 8) * 0.5f;
@@ -735,15 +737,23 @@ void main(void){
 						player_physics.velocity_y
 					);
 
-					if(!one_shot_is_zero && one_shot_ticks > 0u && foe->stats->isAlive && foe->vulnerable_to_projectiles){
+					if(one_shot_ticks > 0u && foe->stats->isAlive && foe->vulnerable_to_projectiles){
 						collision shot_contact;
 						collision_init(&shot_contact, &one_shot_body, foe->object);
 						if(collision_check(&shot_contact)){
-							one_shot_ticks = 0u;
-							if(--foe->health == 0u){
-								foe->stats->isAlive = false;
-								player_statistics.score += foe->points;
-								continue;
+							if(one_shot_is_zero){
+								if(foe->active && !zero_shot_hit[i]){
+									zero_shot_hit[i] = true;
+									foe->freeze_ticks = 2u * GAME_UPDATE_HZ;
+								}
+							}
+							else{
+								one_shot_ticks = 0u;
+								if(--foe->health == 0u){
+									foe->stats->isAlive = false;
+									player_statistics.score += foe->points;
+									continue;
+								}
 							}
 						}
 					}
