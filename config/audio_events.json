@@ -55,7 +55,9 @@
             "files": [
                 "music/huss-huss-huss.mp3",
                 "music/hadouken.mp3"
-            ]
+            ],
+            "loop": false,
+            "volume": 1
         },
         "reward_block": {
             "files": [
