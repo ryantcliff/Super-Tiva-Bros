@@ -253,7 +253,10 @@ def main(argv=None) -> int:
 		tivo.set_sprite(0)
 
 		battery = RenderObject("item_sprites", 0, 0, layer=1)
-		battery.set_sprite(ITEM_TYPES["battery"]["sprite"]["frame"][0])
+		reward_frames = {
+			ITEM_TYPES[name]["id"]: ITEM_TYPES[name]["sprite"]["frame"][0]
+			for name in ("battery", "one_flower", "zero_flower")
+		}
 		battery.visible = False
 
 		active_level_id = None
@@ -393,10 +396,13 @@ def main(argv=None) -> int:
 						flag.x, flag_top + flag_travel * snapshot.flag_drop // 255
 					)
 
-				battery.visible = snapshot.battery_phase != 0
+				phase = snapshot.battery_phase & 0x03
+				battery.visible = phase != 0
 				if battery.visible:
+					reward_id = snapshot.battery_phase >> 2
+					battery.set_sprite(reward_frames[reward_id])
 					battery.set_position(snapshot.battery_x, snapshot.battery_y)
-					battery.layer = 1 if snapshot.battery_phase == 1 else 2
+					battery.layer = 1 if phase == 1 else 2
 
 				renderer.draw(snapshot.led_count, snapshot.score, snapshot.lives, snapshot.menu_selection)
 				renderer.tick(60)
