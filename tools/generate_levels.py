@@ -254,7 +254,7 @@ def generate(levels, types):
         "    uint16_t points;",
         "   uint8_t health;",
         "   uint8_t vulnerable_to_projectiles;",
-        "   uint16_t attack_interval_ms"
+        "   uint16_t attack_interval_ms;"
         "} LevelEnemy;", "",
         "typedef struct {",
         "    LevelID id;", "    uint16_t width;", "    uint16_t height;",
@@ -346,7 +346,7 @@ def generate(levels, types):
                     f"{hit_w}u, {hit_h}u, "
                     f"{float(definition['movement']['speed'])}f, "
                     f"{float(bounce_strength)}f, "
-                    f"{definition['defeat_points']}u, {health}u, {vulnerable}u}}, "
+                    f"{definition['defeat_points']}u, {health}u, {vulnerable}u, "
                     f"{definition['attack']['interval_ms']}u}},  /* {spawn['type']} */"
                 )
             source += ["};", ""]

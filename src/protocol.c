@@ -74,7 +74,7 @@ size_t protocol_encode(
 
     size_t static_offset = shot_offset + 5u;
     insert_int16(packet, static_offset, snapshot->static_shot_x);
-    insert_int16(packet, static_offset, 2u, snapshot->static_shot_y);
+    insert_int16(packet, static_offset + 2u, snapshot->static_shot_y);
     packet[static_offset + 4u] = snapshot->static_shot_active;
 
     return PROTOCOL_PACKET_SIZE;
