@@ -82,8 +82,8 @@ void spi_slave_init(const uint8_t initial_packet[PROTOCOL_PACKET_SIZE]){
     GPIO_PORTD_DIR_R =
         (GPIO_PORTD_DIR_R & ~SSI2_PINS) | SSI2_TX_PIN;
 
-    // 8-bit freescale spi, mode 0, with the tm4c acting as slave
-    SSI2_CR0_R = 0x07u;
+    // 8-bit Freescale SPI mode 1 allows chip select to stay low across bytes.
+    SSI2_CR0_R = 0x87u;
     SSI2_CR1_R = SSI_CR1_MS;
     SSI2_CPSR_R = 2u;
 

@@ -24,7 +24,7 @@ class TivaGameStateReader:
         self._spi = self._spi_factory()
         self._spi.open(self.bus, self.device)
         self._spi.max_speed_hz = self.max_speed_hz
-        self._spi.mode = 0
+        self._spi.mode = 1
 
         return self
 
