@@ -252,6 +252,10 @@ def main(argv=None) -> int:
         	)
 		tivo.set_sprite(0)
 
+		one_shot = RenderObject("projectile_sprites", 0, 0, layer=2)
+		one_shot.set_sprite(0)
+		one_shot.visible = False
+
 		battery = RenderObject("item_sprites", 0, 0, layer=1)
 		reward_frames = {
 			ITEM_TYPES[name]["id"]: ITEM_TYPES[name]["sprite"]["frame"][0]
@@ -298,6 +302,7 @@ def main(argv=None) -> int:
 						renderer, snapshot.level_id, tivo,
 					)
 					renderer.add_object(battery)
+					renderer.add_object(one_shot)
 					squash_timers = {}
 					item_animation_tick = 0
 					active_level_id = snapshot.level_id
@@ -403,6 +408,10 @@ def main(argv=None) -> int:
 					battery.set_sprite(reward_frames[reward_id])
 					battery.set_position(snapshot.battery_x, snapshot.battery_y)
 					battery.layer = 1 if phase == 1 else 2
+
+				one_shot.visible = bool(snapshot.one_shot_active)
+				if one_shot.visible:
+					one_shot.set_position(snapshot.one_shot_x, snapshot.one_shot_y)
 
 				renderer.draw(snapshot.led_count, snapshot.score, snapshot.lives, snapshot.menu_selection)
 				renderer.tick(60)

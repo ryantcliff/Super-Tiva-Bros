@@ -62,6 +62,10 @@ static float battery_slide_speed;
 static bool battery_growth_pending;
 static uint8_t hurt_immunity_ticks;
 
+static object one_shot_body;
+static physics one_shot_motion;
+static uint16_t one_shot_ticks;
+
 static bool is_underground = false;
 
 static bool game_load_level(
@@ -79,6 +83,8 @@ static bool game_load_level(
 	}
 
 	*active_level = next;
+
+	one_shot_ticks = 0u;
 
 	pending_battery = LEVEL_MAX_LED_BLOCKS;
 	battery_growth_pending = false;
@@ -138,6 +144,8 @@ static void game_player_died(
 	LevelID restart_id = (*active_level)->id;
 
 	stats->lives -= 1;
+	stats->onePower = false;
+	stats->zeroPower = false;
 	if(stats->lives <= 0){
 		init_player_stats(stats);
 		memset(collected, 0, LEVEL_MAX_ITEMS);
@@ -462,6 +470,14 @@ void main(void){
 						if(reward == ITEM_TYPE_BATTERY){
 							battery_growth_pending = player_statistics.size != BIG;
 						}
+						else if(reward == ITEM_TYPE_ONE_FLOWER){
+							player_statistics.onePower = true;
+							player_statistics.zeroPower = false;
+						}
+						else if(reward == ITEM_TYPE_ZERO_FLOWER){
+							player_statistics.onePower = false;
+							player_statistics.zeroPower = true;
+						}
 					}
 				}
 				if(battery_growth_pending && player_entity.grounded){
@@ -516,6 +532,32 @@ void main(void){
 							break;
 						}
 					}
+				}
+
+				if(one_shot_ticks > 0u){
+					one_shot_ticks--;
+					CollisionContacts shot_contacts = collision_move_static(
+						&one_shot_body, &one_shot_motion,
+						active_level->solids, active_level->solid_count, FIXED_DELTA_TIME
+					);
+					if(shot_contacts.grounded){
+						one_shot_motion.velocity_y = -180.0f;
+					}
+					if(shot_contacts.hit_left || shot_contacts.hit_right ||
+						one_shot_body.x + one_shot_body.width <= 0.0f ||
+						one_shot_body.x >= active_level->width ||
+						one_shot_body.y >= active_level->height
+					){
+						one_shot_ticks = 0u;
+					}
+				}
+				if(one_shot_ticks == 0u && player_statistics.onePower && input_pressed(&controls, INPUT_BUTTON_B) != 0u){
+					float shot_x = player_object.x + (player_object.width - 8) * 0.5f;
+					float shot_y = player_object.y + (player_object.height - 8) * 0.5f;
+					float shot_speed = snapshot.facing_direction == FACING_RIGHT ? 180.0f : -180.0f;
+					object_init(&one_shot_body, shot_x, shot_y, 8, 8, OBJECT_TYPE_PROJECTILE);
+					physics_init(&one_shot_motion, shot_speed, 0.0f, 0.0f, PLAYER_GRAVITY, 0.0f);
+					one_shot_ticks = 3u * GAME_UPDATE_HZ;
 				}
 
 				// Pipe Traversal
@@ -870,6 +912,12 @@ void main(void){
 				uint8_t phase = battery_rise_remaining > 0u ? 1u : 2u;
 				item_type reward = active_level->led_blocks[pending_battery].reward;
 				snapshot.battery_phase =(uint8_t)((reward << 2u) | phase);
+			}
+
+			snapshot.one_shot_active = one_shot_ticks > 0u;
+			if(snapshot.one_shot_active){
+				snapshot.one_shot_x = (int16_t)one_shot_body.x;
+				snapshot.one_shot_y = (int16_t)one_shot_body.y;
 			}
 
 			if(!menu_tick){
