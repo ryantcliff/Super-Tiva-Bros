@@ -691,6 +691,17 @@ void main(void){
 						player_physics.velocity_y
 					);
 
+					if(one_shot_ticks > 0u && foe->type == ENEMY_TYPE_ARDUINO && foe->stats->isAlive){
+						collision shot_contact;
+						collision_init(&shot_contact, &one_shot_body, foe->object);
+						if(collision_check(&shot_contact)){
+							foe->stats->isAlive = false;
+							player_statistics.score += foe->points;
+							one_shot_ticks = 0u;
+							continue;
+						}
+					}
+
 					if(contact == ENEMY_CONTACT_STOMP){
 						foe->stats->isAlive = false;
 						player_statistics.score += foe->points;
