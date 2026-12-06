@@ -106,7 +106,7 @@ def build_level_scene(renderer, level_id, tivo):
 			pop = RenderObject("item_sprites", x, y, layer=1)
 			pop.visible = False
 			renderer.add_object(pop)
-			led_block_objects.append((block_object, initial_frame))
+			led_block_objects.append((block_object, initial_frame, pop))
 	
 	for pipe in level.get("pipes", []):
 		if "tiles" in pipe:
@@ -341,6 +341,7 @@ def main(argv=None) -> int:
 					pop.visible = ticks > 0
 					if pop.visible:
 						elapsed = 24 - ticks
+						pop.set_position(block_object.x, block_object.y - elapsed)
 						pop.set_sprite(1 - (elapsed // 3) % 2)
 				
 				# animate visible items
