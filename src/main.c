@@ -696,7 +696,7 @@ void main(void){
 						collision_init(&shot_contact, &one_shot_body, foe->object);
 						if(collision_check(&shot_contact)){
 							one_shot_ticks = 0u;
-							if(foe->health-- == 0u){
+							if(--foe->health == 0u){
 								foe->stats->isAlive = false;
 								player_statistics.score += foe->points;
 								continue;
@@ -705,8 +705,11 @@ void main(void){
 					}
 
 					if(contact == ENEMY_CONTACT_STOMP){
-						foe->stats->isAlive = false;
-						player_statistics.score += foe->points;
+						if(--foe->health == 0u){
+							foe->stats->isAlive = false;
+							player_statistics.score += foe->points;
+						}
+						player_object.y = foe->object->y - player_object.height;
 						player_physics.velocity_y = -foe->stomp_bounce;
 						player_entity.grounded = false;
 						++snapshot.stomp_count;
