@@ -59,6 +59,7 @@ static object battery_body;
 static physics battery_motion;
 static uint8_t battery_rise_remaining;
 static float battery_slide_speed;
+static bool battery_growth_pending;
 
 static bool is_underground = false;
 
@@ -79,6 +80,7 @@ static bool game_load_level(
 	*active_level = next;
 
 	pending_battery = LEVEL_MAX_LED_BLOCKS;
+	battery_growth_pending = false;
 	player_entity->stats->size = NORMAL;
 	player_entity->object->height = PLAYER_HEIGHT;
 
@@ -445,6 +447,37 @@ void main(void){
 							}
 					}
 				}
+				if(pending_battery < active_level->led_block_count && battery_rise_remaining == 0u){
+					collision battery_contact;
+					collision_init(&battery_contact, &player_object, &battery_body);
+					if(collision_check(&battery_contact)){
+						pending_battery = LEVEL_MAX_LED_BLOCKS;
+						player_statistics.score += 1000;
+						battery_growth_pending = player_statistics.size != BIG;
+					}
+				}
+				if(battery_growth_pending && player_entity.grounded){
+					float new_y = player_object.y + player_object.height - 32.0f;
+					bool room_to_grow = new_y >= 0.0f;
+
+					for(size_t i = 0; room_to_grow && i < active_level->solid_count; i++){
+						const LevelSolid *solid = &active_level->solids[i];
+						if(player_object.x < solid->x + solid->width &&
+							player_object.x + player_object.width > solid->x &&
+							new_y < solid->y + solid->height &&
+							player_object.y > solid->y
+						){
+							room_to_grow = false;
+						}
+					}
+					if(room_to_grow){
+						player_object.y = new_y;
+						player_object.height = 32;
+						player_statistics.size = BIG;
+						battery_growth_pending = false;
+					}
+				}
+
 				const LevelSolid *hit = contacts.ceiling_solid;
 				if(hit != NULL){
 					for(size_t i = 0; i < active_level->led_block_count; i++){
