@@ -44,7 +44,7 @@ PLAYER_IDLE = 0
 PLAYER_WALKING = 1
 PLAYER_JUMPING = 2
 
-PLAYER_STATE_BIG_FLAG 0x80
+PLAYER_STATE_BIG_FLAG = 0x80
 
 FACING_LEFT = 0
 FACING_RIGHT = 1
@@ -151,7 +151,7 @@ def decode_packet(packet: bytes) -> GameSnapshot:
         player_y=player_y,
         camera_x=camera_x,
         camera_y=camera_y,
-        player_state=player_state,
+        player_state=player_state & 0x7F,
         facing_direction=facing_direction,
         level_id=level_id,
         collected_items=collected_items,
@@ -168,7 +168,6 @@ def decode_packet(packet: bytes) -> GameSnapshot:
         battery_x=battery_x,
         battery_y=battery_y,
         battery_phase=battery_phase,
-        player_state=player_state & 0x7F
         player_big=bool(player_state & PLAYER_STATE_BIG_FLAG)
     )
 

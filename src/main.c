@@ -786,7 +786,7 @@ void main(void){
 			}
 
 			if(player_statistics.size == BIG){
-				snapshot.player_state |= PLAYER_STATE_BIG_FLAG
+				snapshot.player_state |= PLAYER_STATE_BIG_FLAG;
 			}
 
 			// update physics / game
