@@ -233,20 +233,22 @@ static const LevelPipeLink level_1_pipe_links[] = {
 };
 
 static const LevelRewardBlock level_0_led_blocks[] = {
-    {{256, 143, 16, 16}, ITEM_TYPE_ZERO_FLOWER},
-    {{336, 143, 16, 16}, ITEM_TYPE_BATTERY},
-    {{368, 143, 16, 16}, ITEM_TYPE_LED},
-    {{352, 79, 16, 16}, ITEM_TYPE_LED},
-    {{1248, 143, 16, 16}, ITEM_TYPE_ONE_FLOWER},
-    {{1504, 79, 16, 16}, ITEM_TYPE_LED},
-    {{1696, 143, 16, 16}, ITEM_TYPE_LED},
-    {{1744, 143, 16, 16}, ITEM_TYPE_LED},
-    {{1744, 79, 16, 16}, ITEM_TYPE_BATTERY},
-    {{1792, 143, 16, 16}, ITEM_TYPE_LED},
-    {{2064, 79, 16, 16}, ITEM_TYPE_LED},
-    {{2080, 79, 16, 16}, ITEM_TYPE_LED},
-    {{2720, 143, 16, 16}, ITEM_TYPE_LED},
-    {{1504, 143, 16, 16}, ITEM_TYPE_LED},
+    {{256, 143, 16, 16}, ITEM_TYPE_ZERO_FLOWER, 0},
+    {{336, 143, 16, 16}, ITEM_TYPE_BATTERY, 0},
+    {{368, 143, 16, 16}, ITEM_TYPE_LED, 0},
+    {{352, 79, 16, 16}, ITEM_TYPE_LED, 0},
+    {{1248, 143, 16, 16}, ITEM_TYPE_ONE_FLOWER, 0},
+    {{1504, 79, 16, 16}, ITEM_TYPE_LED, 0},
+    {{1696, 143, 16, 16}, ITEM_TYPE_LED, 0},
+    {{1744, 143, 16, 16}, ITEM_TYPE_LED, 0},
+    {{1744, 79, 16, 16}, ITEM_TYPE_BATTERY, 0},
+    {{1792, 143, 16, 16}, ITEM_TYPE_LED, 0},
+    {{2064, 79, 16, 16}, ITEM_TYPE_LED, 0},
+    {{2080, 79, 16, 16}, ITEM_TYPE_LED, 0},
+    {{2720, 143, 16, 16}, ITEM_TYPE_LED, 0},
+    {{1024, 127, 16, 16}, ITEM_TYPE_STATIC_SHIELD, 1},
+    {{1504, 143, 16, 16}, ITEM_TYPE_LED, 0},
+    {{1616, 143, 16, 16}, ITEM_TYPE_RGB_LED, 0},
 };
 
 static const LevelDefinition levels[] = {

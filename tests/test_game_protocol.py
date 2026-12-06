@@ -19,7 +19,7 @@ class GameProtocolTests(unittest.TestCase):
         """Byte-level check of the start of the packet, so the encoder and
         decoder can't both be wrong in the same way without a test noticing."""
         header = bytes([
-            0xA5, 0x12, 0x07,
+            0xA5, 0x13, 0x07,
             0x34, 0x12,
             0xFE, 0xFF,
             0x00, 0x00,

@@ -47,6 +47,7 @@ typedef struct {
 typedef struct{
    LevelSolid rect;
    item_type reward;
+   uint8_t hidden;
 } LevelRewardBlock;
 
 typedef enum{
@@ -100,7 +101,7 @@ typedef struct {
 const LevelDefinition *level_get(LevelID id);
 const LevelDefinition *level_get_next(LevelID id);
 
-#define LEVEL_MAX_LED_BLOCKS 14
+#define LEVEL_MAX_LED_BLOCKS 16
 #define LEVEL_MAX_ITEMS 19
 #define LEVEL_MAX_ENEMIES 17
 #endif

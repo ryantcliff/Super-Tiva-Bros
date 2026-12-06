@@ -20,8 +20,8 @@ MAX_ITEMS = _max_per_level("items")
 
 MAX_LED_BLOCKS = max(1, *(
     sum(
-        block["kind"] in ("question", "brick") 
-        and block["reward"] in ("led", "battery", "one_flower", "zero_flower", "static_protect")
+        block["kind"] in ("question", "brick", "hidden") 
+        and block["reward"] in ("led", "battery", "one_flower", "zero_flower", "static_shield", "rgb_led")
         for block in json.loads(path.read_text(encoding="utf-8")).get("reward_blocks", [])
     )
     for path in LEVELS_DIR.glob("*.json")
@@ -38,7 +38,7 @@ ENEMY_FLAG_FACING_RIGHT = 0x02
 
 PACKET_STRUCT = struct.Struct(f"<BBBhhhhBBB{ITEM_BYTES}sHIBBBBBB{ENEMY_BYTES}s{MAX_LED_BLOCKS}shhBhhBhhB5B")
 PROTOCOL_MAGIC = 0xA5
-PROTOCOL_VERSION = 0x12
+PROTOCOL_VERSION = 0x13
 
 PLAYER_IDLE = 0
 PLAYER_WALKING = 1

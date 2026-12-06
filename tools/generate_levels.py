@@ -230,6 +230,7 @@ def generate(levels, types):
         "typedef struct{",
         "   LevelSolid rect;",
         "   item_type reward;",
+        "   uint8_t hidden;",
         "} LevelRewardBlock;", "",
         "typedef enum{",
         "   PIPE_MOUTH_TOP, PIPE_MOUTH_BOTTOM, PIPE_MOUTH_LEFT, PIPE_MOUTH_RIGHT,",
@@ -379,8 +380,8 @@ def generate(levels, types):
     for level in levels:
         blocks = [
             block for block in level.get("reward_blocks", [])
-            if block["kind"] in ("question", "brick") 
-            and block["reward"] in ("led", "battery", "one_flower", "zero_flower", "static_protect")
+            if block["kind"] in ("question", "brick", "hidden") 
+            and block["reward"] in ("led", "battery", "one_flower", "zero_flower", "static_shield", "rgb_led")
         ]
         if not blocks:
             continue
@@ -390,7 +391,8 @@ def generate(levels, types):
         for block in blocks:
             x, y, w, h = block["rect"]
             reward = block["reward"].upper()
-            source.append(f"    {{{{{x}, {y}, {w}, {h}}}, ITEM_TYPE_{reward}}},")
+            hidden = int(block["kind"] == "hidden")
+            source.append(f"    {{{{{x}, {y}, {w}, {h}}}, ITEM_TYPE_{reward}, {hidden}}},")
         source += ["};", ""]
 
         led_block_data[level["id"]] = f"{name}, ARRAY_COUNT({name})"

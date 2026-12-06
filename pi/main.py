@@ -94,19 +94,22 @@ def build_level_scene(renderer, level_id, tivo):
 	led_block_objects = []
 	for block in level.get("reward_blocks", []):
 		kind = block["kind"]
-		if kind not in ("question", "brick"):
+		if kind not in ("question", "brick", "hidden") or block["reward"] not in (
+			"led", "battery", "one_flower", "zero_flower", "static_shield", "rgb_led"
+		):
 			continue
 
 		x, y, _, _ = block["rect"]
 		block_object = RenderObject("block_sprites", x, y, layer=2)
-		initial_frame = 2 if kind == "question" else 1
+		initial_frame = {"question": 2, "brick": 1, "hidden": 7}[kind]
 		block_object.set_sprite(initial_frame)
+		block_object.visible = kind != "hidden"
 		renderer.add_object(block_object)
-		if kind in ("question", "brick") and block["reward"] in ("led", "battery", "one_flower", "zero_flower", "static_protect"):
-			pop = RenderObject("item_sprites", x, y, layer=1)
-			pop.visible = False
-			renderer.add_object(pop)
-			led_block_objects.append((block_object, initial_frame, pop))
+		
+		pop = RenderObject("item_sprites", x, y, layer=1)
+		pop.visible = False
+		renderer.add_object(pop)
+		led_block_objects.append((block_object, initial_frame, pop))
 	
 	for pipe in level.get("pipes", []):
 		if "tiles" in pipe:
@@ -263,7 +266,7 @@ def main(argv=None) -> int:
 		battery = RenderObject("item_sprites", 0, 0, layer=1)
 		reward_frames = {
 			ITEM_TYPES[name]["id"]: ITEM_TYPES[name]["sprite"]["frame"][0]
-			for name in ("battery", "one_flower", "zero_flower")
+			for name in ("battery", "one_flower", "zero_flower", "static_shield")
 		}
 		battery.visible = False
 
@@ -374,6 +377,7 @@ def main(argv=None) -> int:
 					bit = MAX_ITEMS + i
 					used = snapshot.collected_items[bit // 8] & (1 << (bit % 8))
 					block_object.set_sprite(7 if used else initial_frame)
+					block_object.visible = initial_frame != 7 or bool(used)
 					# animate reward
 					ticks = snapshot.led_pop_ticks[i]
 					pop.visible = ticks > 0

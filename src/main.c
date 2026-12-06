@@ -424,6 +424,7 @@ void main(void){
 					++snapshot.jump_count;
 				}
 
+				float player_prev_top = player_object.y;
 				float player_prev_bottom = player_object.y + (float)player_object.height;
 
 				contacts = collision_move_static(
@@ -476,7 +477,9 @@ void main(void){
 						item_type reward = active_level->led_blocks[pending_battery].reward;
 						pending_battery = LEVEL_MAX_LED_BLOCKS;
 						++snapshot.item_pickup_count;
-						player_statistics.score += 1000;
+						if(reward != ITEM_TYPE_STATIC_SHIELD){
+							player_statistics.score += 1000;
+						}
 						if(reward == ITEM_TYPE_BATTERY){
 							battery_growth_pending = player_statistics.size != BIG;
 						}
@@ -487,6 +490,9 @@ void main(void){
 						else if(reward == ITEM_TYPE_ZERO_FLOWER){
 							player_statistics.onePower = false;
 							player_statistics.zeroPower = true;
+						}
+						else if(reward == ITEM_TYPE_STATIC_SHIELD){
+							++player_statistics.lives;
 						}
 					}
 				}
@@ -513,6 +519,25 @@ void main(void){
 				}
 
 				const LevelSolid *hit = contacts.ceiling_solid;
+
+				if(player_object.y < player_prev_top){
+					for(size_t i = 0; i < active_level->led_block_count; i++){
+						const LevelRewardBlock *entry = &active_level->led_blocks[i];
+						const LevelSolid *block = &entry->rect;
+						float underside = (float)block->y + block->height;
+
+						if(entry->hidden && !led_block_used[i] &&
+							player_prev_top >= underside && player_object.y <= underside &&
+							player_object.x + player_object.width > block->x &&
+							player_object.x < block->x + block->width
+						){
+							player_object.y = underside;
+							player_physics.velocity_y = 0.0f;
+							hit = block;
+						}
+					}
+				}
+
 				if(hit != NULL){
 					for(size_t i = 0; i < active_level->led_block_count; i++){
 						const LevelRewardBlock *entry = &active_level->led_blocks[i];
@@ -531,7 +556,8 @@ void main(void){
 							}
 							else if((entry->reward == ITEM_TYPE_BATTERY ||
 								entry->reward == ITEM_TYPE_ONE_FLOWER ||
-								entry->reward == ITEM_TYPE_ZERO_FLOWER) &&
+								entry->reward == ITEM_TYPE_ZERO_FLOWER ||
+								entry->reward == ITEM_TYPE_STATIC_SHIELD) &&
 								pending_battery == LEVEL_MAX_LED_BLOCKS){
 									pending_battery = i;
 									led_block_used[i] = true;
