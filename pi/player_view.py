@@ -18,8 +18,8 @@ def select_player_sprite(snapshot: GameSnapshot, visual_big=None) -> int:
     if snapshot.player_state == PLAYER_WALKING:
         animation_frame = (snapshot.sequence // ANIMATION_FRAME_TICKS) % 2
         if snapshot.facing_direction == FACING_RIGHT:
-            return 2 + animation_frame
+            return offset + 2 + animation_frame
 
-        return 4 + animation_frame
+        return offset + 4 + animation_frame
 
     return offset

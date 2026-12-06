@@ -374,7 +374,7 @@ def main(argv=None) -> int:
 					update_enemy_objects(enemy_objects, snapshot, squash_timers)
 
 				visual_big = snapshot.player_big
-				if size_flash_ticks > 0 and ((30 - size_flash_ticks) // 5) & 2 == 0:
+				if size_flash_ticks > 0 and ((30 - size_flash_ticks) // 5) % 2 == 0:
 					visual_big = not visual_big
 				hitbox_height = 32 if snapshot.player_big else 16
 				sprite_height = 32 if visual_big else 16
