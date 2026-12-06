@@ -265,7 +265,7 @@ def main(argv=None) -> int:
 
 		battery = RenderObject("item_sprites", 0, 0, layer=1)
 		reward_frames = {
-			ITEM_TYPES[name]["id"]: ITEM_TYPES[name]["sprite"]["frame"][0]
+			ITEM_TYPES[name]["id"]: ITEM_TYPES[name]["sprite"]["frame"]
 			for name in ("battery", "one_flower", "zero_flower", "static_shield", "rgb_led")
 		}
 		battery.visible = False
