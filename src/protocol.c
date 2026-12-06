@@ -81,6 +81,7 @@ size_t protocol_encode(
     packet[static_offset + 6u] = snapshot->reward_block_count;
     packet[static_offset + 7u] = snapshot->item_pickup_count;
     packet[static_offset + 8u] = snapshot->enemy_shoot_count;
+    packet[static_offset + 9u] = snapshot->hurt_count;
 
     return PROTOCOL_PACKET_SIZE;
 }

@@ -341,6 +341,8 @@ def main(argv=None) -> int:
 							play_sound_event("jump")
 						if snapshot.fall_count != previous_snapshot.fall_count:
 							play_sound_event("die")
+						if snapshot.hurt_count != previous_snapshot.hurt_count:
+							play_sound_event("hurt")
 						if snapshot.stomp_count != previous_snapshot.stomp_count:
 							play_sound_event("stomp")
 						if snapshot.player_shoot_count != previous_snapshot.player_shoot_count:

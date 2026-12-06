@@ -51,6 +51,17 @@
             "loop": false,
             "volume": 1
         },
+        "hurt": {
+            "files": [
+                "music/flashbang-cs.mp3",
+                "music/minecraft-hurt.mp3",
+                "music/my-leg.mp3",
+                "music/oof.mp3",
+                "music/bone-crack.mp3"
+            ],
+            "loop": false,
+            "volume": 1
+        },
         "player_shoot": {
             "files": [
                 "music/huss-huss-huss.mp3",

@@ -794,6 +794,7 @@ void main(void){
 						player_object.height = PLAYER_HEIGHT;
 						player_statistics.size = NORMAL;
 						hurt_immunity_ticks = GAME_UPDATE_HZ;
+						++snapshot.hurt_count;
 					}
 					else{
 						game_player_died(&active_level, &player_entity, &game_camera, &snapshot, collected);
