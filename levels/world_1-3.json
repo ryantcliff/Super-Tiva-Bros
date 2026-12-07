@@ -1,0 +1,49 @@
+{
+  "id": 2,
+  "symbol": "THIRD",
+  "name": "World 1-2",
+  "width": 2816,
+  "height": 240,
+  "spawn": [32, 191],
+  "background": "backgrounds",
+  "background_frame": 2,
+
+  "goal": {
+    "type": "flagpole",
+    "rect": [
+      2436,
+      40,
+      8,
+      152
+    ],
+    "door": {
+      "type": "castle_door",
+      "rect": [
+        2537,
+        176,
+        30,
+        31
+      ]
+    }
+  },
+
+  "items": [
+
+  ],
+
+  "reward_blocks": [
+
+  ],
+
+  "enemies": [
+
+  ],
+
+  "solids": [
+
+  ],
+
+  "pipes": [
+
+  ]
+}

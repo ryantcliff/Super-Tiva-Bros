@@ -6,15 +6,18 @@
 #include "level_data.h"
 
 #define PROTOCOL_MAGIC          0xA5u
-#define PROTOCOL_VERSION        8u
-#define PROTOCOL_ITEM_BYTES     ((LEVEL_MAX_ITEMS + 7u) / 8u)
+#define PROTOCOL_VERSION        20u
+#define PROTOCOL_ITEM_BYTES     ((LEVEL_MAX_ITEMS + LEVEL_MAX_LED_BLOCKS + 7u) / 8u)
 #define PROTOCOL_ENEMY_SIZE     5u  /* x (2), y (2), flags (1) */
 #define PROTOCOL_ENEMY_BYTES    (LEVEL_MAX_ENEMIES * PROTOCOL_ENEMY_SIZE)
-#define PROTOCOL_PACKET_SIZE    (14u + PROTOCOL_ITEM_BYTES + 12u + PROTOCOL_ENEMY_BYTES)
+#define PROTOCOL_PACKET_SIZE    (14u + PROTOCOL_ITEM_BYTES + 12u + PROTOCOL_ENEMY_BYTES + LEVEL_MAX_LED_BLOCKS + 5u + 5u + 5u + 5u)
 
 /* bits in EnemySnapshot.flags */
 #define ENEMY_FLAG_ALIVE        0x01u
 #define ENEMY_FLAG_FACING_RIGHT 0x02u
+
+#define PLAYER_STATE_BIG_FLAG 0x80u
+#define PLAYER_STATE_SUPER_FLAG 0x40u
 
 typedef enum{
     PLAYER_IDLE,
@@ -52,6 +55,21 @@ typedef struct{
     uint8_t fall_count;     /* counts deaths (pit or enemy); Pi plays "die" on change */
     uint8_t stomp_count;    /* counts stomps; Pi plays "stomp" on change */
     EnemySnapshot enemies[LEVEL_MAX_ENEMIES];
+    uint8_t led_pop_ticks[LEVEL_MAX_LED_BLOCKS];
+    int16_t battery_x;
+    int16_t battery_y;
+    uint8_t battery_phase;
+    int16_t one_shot_x;
+    int16_t one_shot_y;
+    uint8_t one_shot_active;
+    int16_t static_shot_x;
+    int16_t static_shot_y;
+    uint8_t static_shot_active;
+    uint8_t player_shoot_count;
+    uint8_t reward_block_count;
+    uint8_t item_pickup_count;
+    uint8_t enemy_shoot_count;
+    uint8_t hurt_count;
 } GameSnapshot;
 
 size_t protocol_encode(const GameSnapshot *snapshot, uint8_t packet[PROTOCOL_PACKET_SIZE]);

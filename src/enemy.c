@@ -52,11 +52,20 @@ void enemy_init(struct enemy *e, enemy_type type, struct object *obj,
     e->speed = ENEMY_SPEED;
     e->stomp_bounce = ENEMY_DEFAULT_STOMP_BOUNCE;
     e->points = (uint16_t)stats->value;
+    e->health = 1u;
+    e->vulnerable_to_projectiles = true;
+    e->freeze_ticks = 0u;
+    e->attack_interval = 0.0f;
+    e->attack_remaining = 0.0f;
     e->active = true;
 }
 
 void enemy_update(struct enemy *e, const LevelDefinition *level, float delta_time){
     if (!e->active || !e->stats->isAlive){
+        return;
+    }
+    if(e->freeze_ticks > 0u){
+        --e->freeze_ticks;
         return;
     }
     if(level==NULL){
@@ -116,6 +125,10 @@ void enemy_spawn(struct enemy *e, struct object *obj, struct physics *phys,
     e->speed = spawn->speed;
     e->stomp_bounce = spawn->stomp_bounce;
     e->points = spawn->points;
+    e->health = spawn->health;
+    e->vulnerable_to_projectiles = spawn->vulnerable_to_projectiles != 0u;
+    e->attack_interval = spawn->attack_interval_ms / 1000.0f;
+    e->attack_remaining = e->attack_interval;
     e->active = false;
 }
 

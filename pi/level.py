@@ -33,10 +33,22 @@ SPRITE_TYPES = {
 	"chiseled_block": ("block_sprites", 3),
 	"underground_block": ("block_sprites", 6),
 	"underground_brick": ("block_sprites", 5),
-	"pipe_body_left": ("pipe_sprites", 0),
-	"pipe_body_right": ("pipe_sprites", 1),
-	"pipe_top_left": ("pipe_sprites", 2),
-	"pipe_top_right": ("pipe_sprites", 3),
+	"pipe_body_vertical_left": ("pipe_sprites", 0),
+	"pipe_body_vertical_right": ("pipe_sprites", 1),
+	"pipe_top_mouth_left": ("pipe_sprites", 2),
+	"pipe_top_mouth_right": ("pipe_sprites", 3),
+	"pipe_left_intersect_bottom": ("pipe_sprites", 4),
+	"pipe_left_intersect_top": ("pipe_sprites", 5),
+	"pipe_body_horizontal_bottom": ("pipe_sprites", 6),
+	"pipe_body_horizontal_top": ("pipe_sprites", 7),
+	"pipe_left_mouth_bottom": ("pipe_sprites", 8),
+	"pipe_left_mouth_top": ("pipe_sprites", 9),
+	"pipe_bottom_mouth_left": ("pipe_sprites", 10),
+	"pipe_bottom_mouth_right": ("pipe_sprites", 11),
+	"pipe_right_intersect_bottom": ("pipe_sprites", 12),
+	"pipe_right_intersect_top": ("pipe_sprites", 13),
+	"pipe_right_mouth_bottom": ("pipe_sprites", 14),
+	"pipe_right_mouth_top": ("pipe_sprites", 15)
 }
 
 def load_level(level_id):
@@ -73,3 +85,17 @@ def add_level_tiles(renderer, level):
 				)
 				block.set_sprite(sprite_frame)
 				renderer.add_object(block)
+
+
+def add_custom_pipe_tiles(renderer, pipe):
+	x, y, _, _ = pipe["rect"]
+	tiles = []
+	for tile in pipe["tiles"]:
+		offset_x, offset_y = tile["at"]
+		tiles.append(
+			{
+				"rect": [x + offset_x, y + offset_y, TILE_SIZE, TILE_SIZE],
+				"sprite": tile["sprite"]
+			}
+		)
+	add_level_tiles(renderer, {"solids": tiles})
