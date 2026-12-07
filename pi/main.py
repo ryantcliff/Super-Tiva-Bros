@@ -12,7 +12,8 @@ from .render import Render, RenderObject
 from .tiva_game_state import TivaGameStateReader
 from .player_view import select_player_sprite
 from .enemy_view import select_enemy_sprite, has_dead_frame, SQUASH_FRAMES
-from .level import load_level, add_level_tiles
+from .level import load_level, add_level_tiles, add_custom_pipe_tiles
+from .game_protocol import MAX_ITEMS
 
 ASSET_DIR = Path(__file__).resolve().parent / "assets"
 CONFIG_DIR = ASSET_DIR.parent.parent / "config"
@@ -89,18 +90,32 @@ def build_level_scene(renderer, level_id, tivo):
 	renderer.add_object(background)
 	add_level_tiles(renderer, {"solids": level.get("decor", [])})
 	add_level_tiles(renderer, level)
-	add_level_tiles(renderer, {
-		"solids": [
-			{
-				"rect": block["rect"],
-				"sprite": "question_block" if block["kind"] == "question" else "brick",
-				}
-			for block in level.get("reward_blocks", [])
-			if block["kind"] in ("question", "brick")
-			]
-		})
+	
+	led_block_objects = []
+	for block in level.get("reward_blocks", []):
+		kind = block["kind"]
+		if kind not in ("question", "brick", "hidden") or block["reward"] not in (
+			"led", "battery", "one_flower", "zero_flower", "static_shield", "rgb_led"
+		):
+			continue
+
+		x, y, _, _ = block["rect"]
+		block_object = RenderObject("block_sprites", x, y, layer=2)
+		initial_frame = {"question": 2, "brick": 1, "hidden": 7}[kind]
+		block_object.set_sprite(initial_frame)
+		block_object.visible = kind != "hidden"
+		renderer.add_object(block_object)
+		
+		pop = RenderObject("item_sprites", x, y, layer=1)
+		pop.visible = False
+		renderer.add_object(pop)
+		led_block_objects.append((block_object, initial_frame, pop))
 	
 	for pipe in level.get("pipes", []):
+		if "tiles" in pipe:
+			add_custom_pipe_tiles(renderer, pipe)
+			continue
+
 		if pipe.get("mouth") == "left":
 			x, y, width, _ = pipe["rect"]
 			for offset in range(0, width, 16):
@@ -114,15 +129,15 @@ def build_level_scene(renderer, level_id, tivo):
 			continue
 		x, y, _, height = pipe["rect"]
 		tiles = [
-			{"rect": [x, y, 16, 16], "sprite": "pipe_top_left"},
-			{"rect": [x + 16, y, 16, 16], "sprite": "pipe_top_right"},
+			{"rect": [x, y, 16, 16], "sprite": "pipe_top_mouth_left"},
+			{"rect": [x + 16, y, 16, 16], "sprite": "pipe_top_mouth_right"},
 			]
 		
 		for tile_y in range(y + 16, y + height, 16):
 			tiles.extend(
 				[
-					{"rect": [x, tile_y, 16, 16], "sprite": "pipe_body_left"},
-					{"rect": [x + 16, tile_y, 16, 16], "sprite": "pipe_body_right"},
+					{"rect": [x, tile_y, 16, 16], "sprite": "pipe_body_vertical_left"},
+					{"rect": [x + 16, tile_y, 16, 16], "sprite": "pipe_body_vertical_right"},
 					]
 					)
 		
@@ -189,7 +204,7 @@ def build_level_scene(renderer, level_id, tivo):
 		enemy_objects.append((enemy_object, enemy_def))
 
 	renderer.add_object(tivo)
-	return item_objects, enemy_objects, flag, flag_top, flag_travel
+	return item_objects, enemy_objects, flag, flag_top, flag_travel, led_block_objects
 
 
 def update_enemy_objects(enemy_objects, snapshot, squash_timers):
@@ -240,8 +255,24 @@ def main(argv=None) -> int:
         	)
 		tivo.set_sprite(0)
 
+		one_shot = RenderObject("projectile_sprites", 0, 0, layer=2)
+		one_shot.set_sprite(0)
+		one_shot.visible = False
+
+		static_shot = RenderObject("projectile_sprites", 0, 0, layer=2)
+		static_shot.set_sprite(2)
+		static_shot.visible = False
+
+		battery = RenderObject("item_sprites", 0, 0, layer=1)
+		reward_frames = {
+			ITEM_TYPES[name]["id"]: ITEM_TYPES[name]["sprite"]["frame"]
+			for name in ("battery", "one_flower", "zero_flower", "static_shield", "rgb_led")
+		}
+		battery.visible = False
+
 		active_level_id = None
 		previous_snapshot = None
+		background_event = None
 		flag_clip_playing = False
 		flag_audio_done = False
 		item_objects = []
@@ -249,6 +280,7 @@ def main(argv=None) -> int:
 		squash_timers = {}
 		was_paused = False
 		item_animation_tick = 0
+		size_flash_ticks = 0
 		running = True
 
 		try:
@@ -272,17 +304,22 @@ def main(argv=None) -> int:
 				spi_buttons = (buttons & ~0x04) | (0x04 if flag_audio_done else 0)
 				snapshot = reader.poll(spi_buttons)
 				level_changed = snapshot.level_id != active_level_id
+				desired_background = "super_music" if snapshot.player_super else "background_music"
 
 				if level_changed:
-					item_objects, enemy_objects, flag, flag_top, flag_travel = build_level_scene(
+					item_objects, enemy_objects, flag, flag_top, flag_travel, led_block_objects = build_level_scene(
 						renderer, snapshot.level_id, tivo,
 					)
+					renderer.add_object(battery)
+					renderer.add_object(one_shot)
+					renderer.add_object(static_shot)
 					squash_timers = {}
 					item_animation_tick = 0
 					active_level_id = snapshot.level_id
 					flag_clip_playing = False
 					flag_audo_done = False
-					play_music_event("background_music")
+					play_music_event(desired_background)
+					background_event = desired_background
 					print(f"Loaded Level {active_level_id}")
 					
 				paused = snapshot.menu_selection != 0
@@ -300,24 +337,61 @@ def main(argv=None) -> int:
 					if snapshot.flag_drop > 0 and previous_drop == 0:
 						flag_clip_playing = play_music_event("flag_reached")
 						flag_audio_done = not flag_clip_playing
-					elif snapshot.flag_drop == 0 and previous_drop > 0:
-						flag_clip_playing = False
-						flag_audio_done = False
-						play_music_event("background_music")
+					elif snapshot.flag_drop == 0:
+						if previous_drop > 0:
+							flag_clip_playing = False
+							flag_audio_done = False
+							background_event = None
+						if desired_background != background_event:
+							play_music_event(desired_background)
+							background_event = desired_background
 
 					if previous_snapshot is not None:
 						if snapshot.jump_count != previous_snapshot.jump_count:
 							play_sound_event("jump")
 						if snapshot.fall_count != previous_snapshot.fall_count:
 							play_sound_event("die")
+						if snapshot.hurt_count != previous_snapshot.hurt_count:
+							play_sound_event("hurt")
 						if snapshot.stomp_count != previous_snapshot.stomp_count:
 							play_sound_event("stomp")
+						if snapshot.player_shoot_count != previous_snapshot.player_shoot_count:
+							play_sound_event("player_shoot")
+						if snapshot.reward_block_count != previous_snapshot.reward_block_count:
+							play_sound_event("reward_block")
+						if snapshot.item_pickup_count != previous_snapshot.item_pickup_count:
+							play_sound_event("item_pickup")
+						if snapshot.enemy_shoot_count != previous_snapshot.enemy_shoot_count:
+							play_sound_event("enemy_shoot")
 
 				if not paused and flag_clip_playing and not pygame.mixer.music.get_busy():
 						flag_clip_playing = False
 						flag_audio_done = True
-					
+
+				if level_changed or previous_snapshot is None:
+					size_flash_ticks = 0
+				elif snapshot.fall_count != previous_snapshot.fall_count:
+					size_flash_ticks = 0
+				elif snapshot.player_big != previous_snapshot.player_big:
+					size_flash_ticks = 30
+				elif not paused and size_flash_ticks > 0:
+					size_flash_ticks -= 1
+
 				previous_snapshot = snapshot
+
+				# empty blocks
+				for i, (block_object, initial_frame, pop) in enumerate(led_block_objects):
+					bit = MAX_ITEMS + i
+					used = snapshot.collected_items[bit // 8] & (1 << (bit % 8))
+					block_object.set_sprite(7 if used else initial_frame)
+					block_object.visible = initial_frame != 7 or bool(used)
+					# animate reward
+					ticks = snapshot.led_pop_ticks[i]
+					pop.visible = ticks > 0
+					if pop.visible:
+						elapsed = 24 - ticks
+						pop.set_position(block_object.x, block_object.y - elapsed)
+						pop.set_sprite(1 - (elapsed // 3) % 2)
 				
 				# animate visible items
 				if not paused:
@@ -333,11 +407,16 @@ def main(argv=None) -> int:
 				if not paused:
 					update_enemy_objects(enemy_objects, snapshot, squash_timers)
 
+				visual_big = snapshot.player_big
+				if size_flash_ticks > 0 and ((30 - size_flash_ticks) // 5) % 2 == 0:
+					visual_big = not visual_big
+				hitbox_height = 32 if snapshot.player_big else 16
+				sprite_height = 32 if visual_big else 16
 				tivo.set_position(
 					snapshot.player_x,
-					snapshot.player_y,
+					snapshot.player_y + hitbox_height - sprite_height,
 				)
-				tivo.set_sprite(select_player_sprite(snapshot))
+				tivo.set_sprite(select_player_sprite(snapshot, visual_big))
 				renderer.camera.set_position(
 					snapshot.camera_x,
 					snapshot.camera_y
@@ -347,6 +426,25 @@ def main(argv=None) -> int:
 					flag.set_position(
 						flag.x, flag_top + flag_travel * snapshot.flag_drop // 255
 					)
+
+				phase = snapshot.battery_phase & 0x03
+				battery.visible = phase != 0
+				if battery.visible:
+					reward_id = snapshot.battery_phase >> 2
+					frames = reward_frames[reward_id]
+					frame_index = (item_animation_tick // 8) % len(frames)
+					battery.set_sprite(frames[frame_index])
+					battery.set_position(snapshot.battery_x, snapshot.battery_y)
+					battery.layer = 1 if phase == 1 else 2
+
+				one_shot.visible = bool(snapshot.one_shot_active)
+				if one_shot.visible:
+					one_shot.set_position(snapshot.one_shot_x, snapshot.one_shot_y)
+					one_shot.set_sprite(snapshot.one_shot_active - 1)
+
+				static_shot.visible = bool(snapshot.static_shot_active)
+				if static_shot.visible:
+					static_shot.set_position(snapshot.static_shot_x, snapshot.static_shot_y)
 
 				renderer.draw(snapshot.led_count, snapshot.score, snapshot.lives, snapshot.menu_selection)
 				renderer.tick(60)

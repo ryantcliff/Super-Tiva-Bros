@@ -17,8 +17,8 @@ import sys
 
 import pygame
 
-from pi.render import Render, RenderObject, SCREEN_WIDTH
-from pi.level import add_level_tiles, load_level
+from pi.render import Render, RenderObject, SCREEN_WIDTH, SCREEN_HEIGHT
+from pi.level import add_level_tiles, load_level, add_custom_pipe_tiles
 
 SCROLL_SPEED = 4
 
@@ -26,12 +26,15 @@ SCROLL_SPEED = 4
 def main() -> int:
     level_id = int(sys.argv[1]) if len(sys.argv) > 1 else 0
     level = load_level(level_id)
-    level_width = level["width"]
-    max_camera_x = max(0, level_width - SCREEN_WIDTH)
+    max_camera_x = max(0, level["width"] - SCREEN_WIDTH)
+    max_camera_y = max(0, level["height"] - SCREEN_HEIGHT)
 
     with Render() as renderer:
         pygame.display.set_caption(f"Level {level_id} preview")
-        renderer.add_object(RenderObject("backgrounds", 0, 0, layer=1))
+        level_object = RenderObject("backgrounds", 0, 0, layer=1)
+        level_object.set_sprite(level_id)
+        renderer.add_object(level_object)
+
         add_level_tiles(renderer, level)
         add_level_tiles(renderer, {
             "solids": [
@@ -45,24 +48,29 @@ def main() -> int:
         })
 
         for pipe in level.get("pipes", []):
+            if "tiles" in pipe:
+                add_custom_pipe_tiles(renderer, pipe)
+                continue
+
             if pipe.get("mouth") != "top":
                 continue
 
             x, y, _, height = pipe["rect"]
             tiles = [
-                {"rect": [x, y, 16, 16], "sprite": "pipe_top_left"},
-                {"rect": [x + 16, y, 16, 16], "sprite": "pipe_top_right"},
+                {"rect": [x, y, 16, 16], "sprite": "pipe_top_mouth_left"},
+                {"rect": [x + 16, y, 16, 16], "sprite": "pipe_top_mouth_right"},
             ]
             for tile_y in range(y + 16, y + height, 16):
                 tiles.extend(
                     [
-                        {"rect": [x, tile_y, 16, 16], "sprite": "pipe_body_left"},
-                        {"rect": [x + 16, tile_y, 16, 16], "sprite": "pipe_body_right"},
+                        {"rect": [x, tile_y, 16, 16], "sprite": "pipe_body_vertical_left"},
+                        {"rect": [x + 16, tile_y, 16, 16], "sprite": "pipe_body_vertical_right"},
                     ]
                 )
                 add_level_tiles(renderer, {"solids": tiles})
 
         camera_x = 0
+        camera_y = 0
         running = True
         while running:
             for event in pygame.event.get():
@@ -76,9 +84,15 @@ def main() -> int:
                 camera_x -= SCROLL_SPEED
             if keys[pygame.K_RIGHT]:
                 camera_x += SCROLL_SPEED
-            camera_x = max(0, min(camera_x, max_camera_x))
+            if keys[pygame.K_UP]:
+                camera_y -= SCROLL_SPEED
+            if keys[pygame.K_DOWN]:
+                camera_y += SCROLL_SPEED
 
-            renderer.camera.set_position(camera_x, 0)
+            camera_x = max(0, min(camera_x, max_camera_x))
+            camera_y = max(0, min(camera_y, max_camera_y))
+
+            renderer.camera.set_position(camera_x, camera_y)
             renderer.draw()
             renderer.tick(60)
 

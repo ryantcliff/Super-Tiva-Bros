@@ -43,9 +43,7 @@ CollisionContacts collision_move_static(
     size_t solid_count,
     float dt
 ){
-    CollisionContacts contacts = {
-        false, false, false, false
-    };
+    CollisionContacts contacts = {0};
 
     size_t i;
     float old_x, next_x, old_y, next_y;
@@ -126,6 +124,7 @@ CollisionContacts collision_move_static(
         ){
             next_y = bottom;
             contacts.hit_ceiling = true;
+            contacts.ceiling_solid = s;
         }
     }
 

@@ -8,6 +8,7 @@
 typedef enum {
     LEVEL_ID_START = 0,
     LEVEL_ID_SECOND = 1,
+    LEVEL_ID_THIRD = 2,
 } LevelID;
 
 typedef struct {
@@ -43,6 +44,12 @@ typedef struct {
     uint16_t points;
 } LevelItem;
 
+typedef struct{
+   LevelSolid rect;
+   item_type reward;
+   uint8_t hidden;
+} LevelRewardBlock;
+
 typedef enum{
    PIPE_MOUTH_TOP, PIPE_MOUTH_BOTTOM, PIPE_MOUTH_LEFT, PIPE_MOUTH_RIGHT,
 } PipeMouth;
@@ -66,7 +73,9 @@ typedef struct {
     float speed;
     float stomp_bounce;
     uint16_t points;
-} LevelEnemy;
+   uint8_t health;
+   uint8_t vulnerable_to_projectiles;
+   uint16_t attack_interval_ms;} LevelEnemy;
 
 typedef struct {
     LevelID id;
@@ -85,11 +94,15 @@ typedef struct {
     size_t enemy_count;
     const LevelPipeLink *pipe_links;
     size_t pipe_link_count;
+   const LevelRewardBlock *led_blocks;
+   size_t led_block_count;
 } LevelDefinition;
 
 const LevelDefinition *level_get(LevelID id);
 const LevelDefinition *level_get_next(LevelID id);
 
+#define LEVEL_MAX_SOLIDS 99
+#define LEVEL_MAX_LED_BLOCKS 16
 #define LEVEL_MAX_ITEMS 19
 #define LEVEL_MAX_ENEMIES 17
 #endif

@@ -40,6 +40,7 @@
 #define PLAYER_MOVE_SPEED			60.0f
 #define PLAYER_GRAVITY				900.0f
 #define PLAYER_JUMP_SPEED			370.0f
+#define PLAYER_BIG_JUMP_SPEED		400.0f
 #define PLAYER_GROUND_DECELERATION 	300.0f
 
 
@@ -49,7 +50,51 @@ uint32_t game_accumulator;
 // Every enemy in the active level, respawned by game_load_level
 static enemy_group level_enemies;
 
+#define LED_POP_TICKS 24u
+
+static bool led_block_used[LEVEL_MAX_LED_BLOCKS];
+static uint8_t led_pop_ticks[LEVEL_MAX_LED_BLOCKS];
+
+static size_t pending_battery = LEVEL_MAX_LED_BLOCKS;
+static object battery_body;
+static physics battery_motion;
+static uint8_t battery_rise_remaining;
+static float battery_slide_speed;
+static bool battery_growth_pending;
+static uint8_t hurt_immunity_ticks;
+
+static uint16_t super_ticks;
+
+static object one_shot_body;
+static physics one_shot_motion;
+static uint16_t one_shot_ticks;
+
+static bool one_shot_is_zero;
+static bool zero_shot_hit[LEVEL_MAX_ENEMIES];
+
+static object static_shot_body;
+static physics static_shot_motion;
+static uint16_t static_shot_ticks;
+
 static bool is_underground = false;
+
+static LevelDefinition runtime_level;
+static LevelSolid runtime_solids[LEVEL_MAX_SOLIDS + LEVEL_MAX_LED_BLOCKS];
+
+static const LevelDefinition *build_runtime_level(const LevelDefinition *base){
+	runtime_level = *base;
+	for(size_t i = 0; i < base->solid_count; i++){
+		runtime_solids[i] = base->solids[i];
+	}
+	for(size_t i = 0; i < base->led_block_count; i++){
+		const LevelRewardBlock *block = &base->led_blocks[i];
+		if(block->hidden && led_block_used[i]){
+			runtime_solids[runtime_level.solid_count++] = block->rect;
+		}
+	}
+	runtime_level.solids = runtime_solids;
+	return &runtime_level;
+}
 
 static bool game_load_level(
 	LevelID level_id,
@@ -65,7 +110,19 @@ static bool game_load_level(
 		return false;
 	}
 
+	next = build_runtime_level(next);
 	*active_level = next;
+
+	one_shot_ticks = 0u;
+
+	static_shot_ticks = 0u;
+
+	pending_battery = LEVEL_MAX_LED_BLOCKS;
+	battery_growth_pending = false;
+	hurt_immunity_ticks = 0u;
+	super_ticks = 0u;
+	player_entity->stats->size = NORMAL;
+	player_entity->object->height = PLAYER_HEIGHT;
 
 	is_underground = false;
 
@@ -119,9 +176,13 @@ static void game_player_died(
 	LevelID restart_id = (*active_level)->id;
 
 	stats->lives -= 1;
+	stats->onePower = false;
+	stats->zeroPower = false;
 	if(stats->lives <= 0){
 		init_player_stats(stats);
 		memset(collected, 0, LEVEL_MAX_ITEMS);
+		memset(led_block_used, 0, sizeof(led_block_used));
+		memset(led_pop_ticks, 0, sizeof(led_pop_ticks));
 		restart_id = LEVEL_ID_START;
 	}
 
@@ -219,6 +280,8 @@ void main(void){
 			// enter infinite loop for safety
 		}
 	}
+
+	active_level = build_runtime_level(active_level);
 
 	snapshot.level_id = (uint8_t)active_level->id;
 	enemy_group_spawn(&level_enemies, active_level);
@@ -339,6 +402,9 @@ void main(void){
 					else if(game_load_level(LEVEL_ID_START, &active_level, &player_entity, &game_camera, &snapshot)){
 						init_player_stats(&player_statistics);
 						memset(collected, 0, sizeof(collected));
+						memset(led_block_used, 0, sizeof(led_block_used));
+						active_level = build_runtime_level(level_get(active_level->id));
+						memset(led_pop_ticks, 0, sizeof(led_pop_ticks));
 						finish_phase = FINISH_PLAYING;
 						flag_progress = 0.0f;
 						menu_selection = MENU_CLOSED;
@@ -348,6 +414,15 @@ void main(void){
 
 			// update player movement
 			if(!menu_tick && finish_phase == FINISH_PLAYING){
+
+				if(super_ticks > 0u){
+					--super_ticks;
+				}
+				float move_speed = super_ticks > 0u ? 80.0f : PLAYER_MOVE_SPEED;
+
+				if(hurt_immunity_ticks > 0u){
+					hurt_immunity_ticks--;
+				}
 
 				if(input_down(&controls, INPUT_BUTTON_LEFT) != 0){
 					physics_set_velocity_x(&player_physics, -PLAYER_MOVE_SPEED);
@@ -374,13 +449,20 @@ void main(void){
 				    );
 				}
 
+				float jump_speed = player_statistics.size == BIG ? PLAYER_BIG_JUMP_SPEED : PLAYER_JUMP_SPEED;
+				
+				if(super_ticks > 0u){
+					jump_speed = 430.0f;
+				}
+
 				if(
 					input_pressed(&controls, INPUT_BUTTON_A) != 0u &&
-					player_try_jump(&player_entity, PLAYER_JUMP_SPEED)
+					player_try_jump(&player_entity, jump_speed)
 				){
 					++snapshot.jump_count;
 				}
 
+				float player_prev_top = player_object.y;
 				float player_prev_bottom = player_object.y + (float)player_object.height;
 
 				contacts = collision_move_static(
@@ -391,6 +473,185 @@ void main(void){
 					FIXED_DELTA_TIME
 				);
 				player_entity.grounded = contacts.grounded;
+
+				// check if player hit a reward block
+				// with an led in it
+				for(size_t i = 0; i < active_level->led_block_count; i++){
+					if(led_pop_ticks[i] > 0u){
+						led_pop_ticks[i]--;
+						if(led_pop_ticks[i] == 0u){
+							player_award_leds(&player_statistics, 1, 200);
+						}
+					}
+				}
+				if(pending_battery < active_level->led_block_count){
+					if(battery_rise_remaining > 0u){
+						battery_body.y -= 1.0f;
+						battery_rise_remaining--;
+					}
+					else if(active_level->led_blocks[pending_battery].reward == ITEM_TYPE_BATTERY){
+						battery_motion.velocity_x = battery_slide_speed;
+						CollisionContacts battery_contacts = collision_move_static(
+							&battery_body, 
+							&battery_motion, 
+							active_level->solids,
+							active_level->solid_count,
+							FIXED_DELTA_TIME 
+						);
+						if(battery_contacts.hit_left || battery_contacts.hit_right){
+							battery_slide_speed = -battery_slide_speed;
+						}
+						if(battery_body.y >= active_level->height ||
+							battery_body.x + battery_body.width <= 0.0f ||
+							battery_body.x >= active_level->width){
+								pending_battery = LEVEL_MAX_LED_BLOCKS;
+							}
+					}
+				}
+				if(pending_battery < active_level->led_block_count && battery_rise_remaining == 0u){
+					collision battery_contact;
+					collision_init(&battery_contact, &player_object, &battery_body);
+					if(collision_check(&battery_contact)){
+						item_type reward = active_level->led_blocks[pending_battery].reward;
+						pending_battery = LEVEL_MAX_LED_BLOCKS;
+						++snapshot.item_pickup_count;
+						if(reward != ITEM_TYPE_STATIC_SHIELD){
+							player_statistics.score += 1000;
+						}
+						if(reward == ITEM_TYPE_BATTERY){
+							battery_growth_pending = player_statistics.size != BIG;
+						}
+						else if(reward == ITEM_TYPE_ONE_FLOWER){
+							player_statistics.onePower = true;
+							player_statistics.zeroPower = false;
+						}
+						else if(reward == ITEM_TYPE_ZERO_FLOWER){
+							player_statistics.onePower = false;
+							player_statistics.zeroPower = true;
+						}
+						else if(reward == ITEM_TYPE_STATIC_SHIELD){
+							++player_statistics.lives;
+						}
+						else if(reward == ITEM_TYPE_RGB_LED){
+							super_ticks = 12u * GAME_UPDATE_HZ;
+						}
+					}
+				}
+				if(battery_growth_pending && player_entity.grounded){
+					float new_y = player_object.y + player_object.height - 32.0f;
+					bool room_to_grow = new_y >= 0.0f;
+
+					for(size_t i = 0; room_to_grow && i < active_level->solid_count; i++){
+						const LevelSolid *solid = &active_level->solids[i];
+						if(player_object.x < solid->x + solid->width &&
+							player_object.x + player_object.width > solid->x &&
+							new_y < solid->y + solid->height &&
+							player_object.y > solid->y
+						){
+							room_to_grow = false;
+						}
+					}
+					if(room_to_grow){
+						player_object.y = new_y;
+						player_object.height = 32;
+						player_statistics.size = BIG;
+						battery_growth_pending = false;
+					}
+				}
+
+				const LevelSolid *hit = contacts.ceiling_solid;
+
+				if(player_object.y < player_prev_top){
+					for(size_t i = 0; i < active_level->led_block_count; i++){
+						const LevelRewardBlock *entry = &active_level->led_blocks[i];
+						const LevelSolid *block = &entry->rect;
+						float underside = (float)block->y + block->height;
+
+						if(entry->hidden && !led_block_used[i] &&
+							player_prev_top >= underside && player_object.y <= underside &&
+							player_object.x + player_object.width > block->x &&
+							player_object.x < block->x + block->width
+						){
+							player_object.y = underside;
+							player_physics.velocity_y = 0.0f;
+							hit = block;
+						}
+					}
+				}
+
+				if(hit != NULL){
+					for(size_t i = 0; i < active_level->led_block_count; i++){
+						const LevelRewardBlock *entry = &active_level->led_blocks[i];
+						const LevelSolid *block = &entry->rect;
+						if(
+							!led_block_used[i] &&
+							hit->x == block->x &&
+							hit->y == block->y &&
+							hit->width == block->width &&
+							hit->height == block->height
+						){
+							if(entry->reward == ITEM_TYPE_LED){
+								led_block_used[i] = true;
+								++snapshot.reward_block_count;
+								led_pop_ticks[i] = LED_POP_TICKS;
+							}
+							else if((entry->reward == ITEM_TYPE_BATTERY ||
+								entry->reward == ITEM_TYPE_ONE_FLOWER ||
+								entry->reward == ITEM_TYPE_ZERO_FLOWER ||
+								entry->reward == ITEM_TYPE_STATIC_SHIELD ||
+								entry->reward == ITEM_TYPE_RGB_LED) &&
+								pending_battery == LEVEL_MAX_LED_BLOCKS){
+									pending_battery = i;
+									led_block_used[i] = true;
+
+									if(entry->hidden){
+										active_level = build_runtime_level(level_get(active_level->id));
+									}
+
+									++snapshot.reward_block_count;
+									object_init(&battery_body, block->x, block->y, 16, 16, OBJECT_TYPE_ITEM);
+									physics_init(&battery_motion, 0.0f, 0.0f, 0.0f, PLAYER_GRAVITY, 0.0f);
+									battery_rise_remaining = 16u;
+									battery_slide_speed = 40.0f;
+								}
+							break;
+						}
+					}
+				}
+
+				if(one_shot_ticks > 0u){
+					one_shot_ticks--;
+					CollisionContacts shot_contacts = collision_move_static(
+						&one_shot_body, &one_shot_motion,
+						active_level->solids, active_level->solid_count, FIXED_DELTA_TIME
+					);
+					if(shot_contacts.grounded && !one_shot_is_zero){
+						if(one_shot_is_zero){
+							one_shot_ticks = 0u;
+						}
+						else{
+							one_shot_motion.velocity_y = -180.0f;
+						}
+					}
+					if(shot_contacts.hit_left || shot_contacts.hit_right ||
+						one_shot_body.x + one_shot_body.width <= 0.0f ||
+						one_shot_body.x >= active_level->width ||
+						one_shot_body.y >= active_level->height
+					){
+						one_shot_ticks = 0u;
+					}
+				}
+				if(one_shot_ticks == 0u && (player_statistics.onePower || player_statistics.zeroPower) && input_pressed(&controls, INPUT_BUTTON_B) != 0u){
+					one_shot_is_zero = player_statistics.zeroPower;
+					memset(zero_shot_hit, 0, sizeof(zero_shot_hit));
+					float shot_x = player_object.x + (player_object.width - 8) * 0.5f;
+					float shot_y = player_object.y + (player_object.height - 8) * 0.5f;
+					float shot_speed = snapshot.facing_direction == FACING_RIGHT ? 180.0f : -180.0f;
+					object_init(&one_shot_body, shot_x, shot_y, 8, 8, OBJECT_TYPE_PROJECTILE);
+					physics_init(&one_shot_motion, shot_speed, 0.0f, 0.0f, PLAYER_GRAVITY, 0.0f);
+					one_shot_ticks = 3u * GAME_UPDATE_HZ;
+					++snapshot.player_shoot_count;
+				}
 
 				// Pipe Traversal
 				if(player_entity.grounded && input_pressed(&controls, INPUT_BUTTON_DOWN) != 0u){
@@ -506,6 +767,21 @@ void main(void){
 				}
 				//
 
+				if(static_shot_ticks > 0u){
+					--static_shot_ticks;
+					CollisionContacts shot_contacts = collision_move_static(
+						&static_shot_body, &static_shot_motion, active_level->solids,
+						active_level->solid_count, FIXED_DELTA_TIME
+					);
+					if(shot_contacts.hit_left || shot_contacts.hit_right ||
+						static_shot_body.x + static_shot_body.width <= 0.0f ||
+						static_shot_body.x >= active_level->width
+					){
+						static_shot_ticks = 0u; 
+					}
+				}
+
+				bool player_hit = false;
 				enemy_group_update(
 					&level_enemies,
 					active_level,
@@ -516,6 +792,22 @@ void main(void){
 
 				for(size_t i = 0; i < level_enemies.count; i++){
 					enemy *foe = &level_enemies.enemies[i];
+
+					if(foe->type == ENEMY_TYPE_STM && foe->active &&
+						foe->stats->isAlive && foe->attack_interval > 0.0f && foe->freeze_ticks == 0u){
+							foe->attack_remaining -= FIXED_DELTA_TIME;
+							if(foe->attack_remaining <= 0.0f && static_shot_ticks == 0u){
+								float x = foe->object->x + (foe->object->width - 8) * 0.5f;
+								float y = foe->object->y + (foe->object->height - 8) * 0.5f;
+								float speed = player_object.x < x ? -180.0f : 180.0f;
+								object_init(&static_shot_body, x, y, 8, 8, OBJECT_TYPE_PROJECTILE);
+								physics_init(&static_shot_motion, speed, 0.0f, 0.0f, 0.0f, 0.0f);
+								static_shot_ticks = 3u * GAME_UPDATE_HZ;
+								foe->attack_remaining = foe->attack_interval;
+								++snapshot.enemy_shoot_count;
+							}
+						}
+
 					EnemyContact contact = enemy_check_player(
 						foe,
 						&player_object,
@@ -523,16 +815,69 @@ void main(void){
 						player_physics.velocity_y
 					);
 
-					if(contact == ENEMY_CONTACT_STOMP){
+					if(one_shot_ticks > 0u && foe->stats->isAlive && foe->vulnerable_to_projectiles){
+						collision shot_contact;
+						collision_init(&shot_contact, &one_shot_body, foe->object);
+						if(collision_check(&shot_contact)){
+							if(one_shot_is_zero){
+								if(foe->active && !zero_shot_hit[i]){
+									zero_shot_hit[i] = true;
+									foe->freeze_ticks = 2u * GAME_UPDATE_HZ;
+								}
+							}
+							else{
+								one_shot_ticks = 0u;
+								if(--foe->health == 0u){
+									foe->stats->isAlive = false;
+									player_statistics.score += foe->points;
+									continue;
+								}
+							}
+						}
+					}
+
+					if(super_ticks > 0u && contact != ENEMY_CONTACT_NONE){
+						foe->health = 0u;
 						foe->stats->isAlive = false;
 						player_statistics.score += foe->points;
+						continue;
+					}
+
+					if(contact == ENEMY_CONTACT_STOMP){
+						if(--foe->health == 0u){
+							foe->stats->isAlive = false;
+							player_statistics.score += foe->points;
+						}
+						player_object.y = foe->object->y - player_object.height;
 						player_physics.velocity_y = -foe->stomp_bounce;
 						player_entity.grounded = false;
 						++snapshot.stomp_count;
 					}
-					else if(contact == ENEMY_CONTACT_HURT){
-						game_player_died(&active_level, &player_entity, &game_camera, &snapshot, collected);
+					else if(contact == ENEMY_CONTACT_HURT && hurt_immunity_ticks == 0u){
+						player_hit = true;
 						break;
+					}
+				}
+
+				if(static_shot_ticks > 0u){
+					collision static_contact;
+					collision_init(&static_contact, &player_object, &static_shot_body);
+					if(collision_check(&static_contact)){
+						static_shot_ticks = 0u;
+						player_hit = true;
+					}
+				}
+
+				if(player_hit && hurt_immunity_ticks == 0u && super_ticks == 0u){
+					if(player_statistics.size == BIG){
+						player_object.y += player_object.height - PLAYER_HEIGHT;
+						player_object.height = PLAYER_HEIGHT;
+						player_statistics.size = NORMAL;
+						hurt_immunity_ticks = GAME_UPDATE_HZ;
+						++snapshot.hurt_count;
+					}
+					else{
+						game_player_died(&active_level, &player_entity, &game_camera, &snapshot, collected);
 					}
 				}
 
@@ -562,6 +907,7 @@ void main(void){
 
 				    if(collision_check(&item_collision)){
 				        collected[i] = 1;
+						++snapshot.item_pickup_count;
 				        if(item->effect_kind == ITEM_EFFECT_INCREMENT_COUNTER){
 				            switch(item->effect_counter){
 				            case ITEM_COUNTER_LEDS:
@@ -646,6 +992,9 @@ void main(void){
 					    game_load_level(next_level->id, &active_level,
 					                    &player_entity, &game_camera, &snapshot)) {
 						memset(collected, 0, sizeof(collected));
+						memset(led_block_used, 0, sizeof(led_block_used));
+						active_level = build_runtime_level(level_get(active_level->id));
+						memset(led_pop_ticks, 0, sizeof(led_pop_ticks));
 						flag_progress = 0.0f;
 						finish_phase = FINISH_PLAYING;
 					}
@@ -665,6 +1014,14 @@ void main(void){
 			}
 			else{
 				snapshot.player_state = PLAYER_IDLE;
+			}
+
+			if(player_statistics.size == BIG){
+				snapshot.player_state |= PLAYER_STATE_BIG_FLAG;
+			}
+
+			if(super_ticks > 0u){
+				snapshot.player_state |= PLAYER_STATE_SUPER_FLAG;
 			}
 
 			// update physics / game
@@ -699,6 +1056,13 @@ void main(void){
 			    }
 			}
 
+			for(size_t i = 0; i < active_level->led_block_count; i++){
+				if(led_block_used[i]){
+					size_t bit = LEVEL_MAX_ITEMS + i;
+					snapshot.collected_items[bit / 8u] |= (uint8_t)(1u << (bit % 8u));
+				}
+			}
+
 			memset(snapshot.enemies, 0, sizeof(snapshot.enemies));
 			for(size_t i = 0; i < level_enemies.count; i++){
 				const enemy *foe = &level_enemies.enemies[i];
@@ -709,11 +1073,36 @@ void main(void){
 					          (foe->direction > 0 ? ENEMY_FLAG_FACING_RIGHT : 0u));
 			}
 
+			memcpy(snapshot.led_pop_ticks, led_pop_ticks, sizeof(led_pop_ticks));
 			snapshot.led_count = (uint16_t)player_statistics.LEDs;
 			snapshot.score = (uint32_t)player_statistics.score;
 			snapshot.lives = (uint8_t)player_statistics.lives;
 			snapshot.flag_drop = (uint8_t)(flag_progress * 255.0f);
 			snapshot.menu_selection = (uint8_t)menu_selection;
+			
+			snapshot.battery_phase = 0u;
+			if(pending_battery < active_level->led_block_count){
+				snapshot.battery_x = (int16_t)battery_body.x;
+				snapshot.battery_y = (int16_t)battery_body.y;
+				uint8_t phase = battery_rise_remaining > 0u ? 1u : 2u;
+				item_type reward = active_level->led_blocks[pending_battery].reward;
+				snapshot.battery_phase =(uint8_t)((reward << 2u) | phase);
+			}
+
+			snapshot.one_shot_active = 0u;
+			if(one_shot_ticks > 0u){
+				snapshot.one_shot_active = one_shot_is_zero ? 2u : 1u;
+			}
+			if(snapshot.one_shot_active){
+				snapshot.one_shot_x = (int16_t)one_shot_body.x;
+				snapshot.one_shot_y = (int16_t)one_shot_body.y;
+			}
+
+			snapshot.static_shot_active = static_shot_ticks > 0u;
+			if(snapshot.static_shot_active){
+				snapshot.static_shot_x = (int16_t)static_shot_body.x;
+				snapshot.static_shot_y = (int16_t)static_shot_body.y;
+			}
 
 			if(!menu_tick){
 				++snapshot.sequence;

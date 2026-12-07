@@ -28,6 +28,7 @@ typedef struct{
     bool hit_ceiling;
     bool hit_left;
     bool hit_right;
+    const LevelSolid *ceiling_solid;
 } CollisionContacts;
 
 CollisionContacts collision_move_static(

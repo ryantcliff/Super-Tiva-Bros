@@ -17,7 +17,17 @@ def _max_per_level(key):
 
 
 MAX_ITEMS = _max_per_level("items")
-ITEM_BYTES = (MAX_ITEMS + 7) // 8
+
+MAX_LED_BLOCKS = max(1, *(
+    sum(
+        block["kind"] in ("question", "brick", "hidden") 
+        and block["reward"] in ("led", "battery", "one_flower", "zero_flower", "static_shield", "rgb_led")
+        for block in json.loads(path.read_text(encoding="utf-8")).get("reward_blocks", [])
+    )
+    for path in LEVELS_DIR.glob("*.json")
+))
+
+ITEM_BYTES = (MAX_ITEMS + MAX_LED_BLOCKS + 7) // 8
 
 # Each enemy slot: x (int16), y (int16), flags (uint8). Must match protocol.h.
 MAX_ENEMIES = _max_per_level("enemies")
@@ -26,13 +36,16 @@ ENEMY_BYTES = MAX_ENEMIES * ENEMY_STRUCT.size
 ENEMY_FLAG_ALIVE = 0x01
 ENEMY_FLAG_FACING_RIGHT = 0x02
 
-PACKET_STRUCT = struct.Struct(f"<BBBhhhhBBB{ITEM_BYTES}sHIBBBBBB{ENEMY_BYTES}s")
+PACKET_STRUCT = struct.Struct(f"<BBBhhhhBBB{ITEM_BYTES}sHIBBBBBB{ENEMY_BYTES}s{MAX_LED_BLOCKS}shhBhhBhhB5B")
 PROTOCOL_MAGIC = 0xA5
-PROTOCOL_VERSION = 0x08
+PROTOCOL_VERSION = 0x14
 
 PLAYER_IDLE = 0
 PLAYER_WALKING = 1
 PLAYER_JUMPING = 2
+
+PLAYER_STATE_BIG_FLAG = 0x80
+PLAYER_STATE_SUPER_FLAG = 0x40
 
 FACING_LEFT = 0
 FACING_RIGHT = 1
@@ -76,6 +89,23 @@ class GameSnapshot:
     fall_count: int = 0
     stomp_count: int = 0
     enemies: tuple = NO_ENEMIES
+    led_pop_ticks: bytes = bytes(MAX_LED_BLOCKS)
+    battery_x: int = 0
+    battery_y: int = 0
+    battery_phase: int = 0
+    player_big: bool = False
+    player_super: bool = False
+    one_shot_x: int = 0
+    one_shot_y: int = 0
+    one_shot_active: int = 0
+    static_shot_x: int = 0
+    static_shot_y: int = 0
+    static_shot_active: int = 0
+    player_shoot_count: int = 0
+    reward_block_count: int = 0
+    item_pickup_count: int = 0
+    enemy_shoot_count: int = 0
+    hurt_count: int = 0
 
 
 def _decode_enemies(raw: bytes) -> tuple:
@@ -116,6 +146,21 @@ def decode_packet(packet: bytes) -> GameSnapshot:
         fall_count,
         stomp_count,
         enemy_bytes,
+        led_pop_ticks,
+        battery_x,
+        battery_y,
+        battery_phase,
+        one_shot_x,
+        one_shot_y,
+        one_shot_active,
+        static_shot_x,
+        static_shot_y,
+        static_shot_active,
+        player_shoot_count,
+        reward_block_count,
+        item_pickup_count,
+        enemy_shoot_count,
+        hurt_count,
     ) = PACKET_STRUCT.unpack(packet)
 
     if magic != PROTOCOL_MAGIC:
@@ -130,7 +175,7 @@ def decode_packet(packet: bytes) -> GameSnapshot:
         player_y=player_y,
         camera_x=camera_x,
         camera_y=camera_y,
-        player_state=player_state,
+        player_state=player_state & 0x3F,
         facing_direction=facing_direction,
         level_id=level_id,
         collected_items=collected_items,
@@ -143,6 +188,23 @@ def decode_packet(packet: bytes) -> GameSnapshot:
         fall_count=fall_count,
         stomp_count=stomp_count,
         enemies=_decode_enemies(enemy_bytes),
+        led_pop_ticks=led_pop_ticks,
+        battery_x=battery_x,
+        battery_y=battery_y,
+        battery_phase=battery_phase,
+        player_big=bool(player_state & PLAYER_STATE_BIG_FLAG),
+        player_super=bool(player_state & PLAYER_STATE_SUPER_FLAG),
+        one_shot_x=one_shot_x,
+        one_shot_y=one_shot_y,
+        one_shot_active=one_shot_active,
+        static_shot_x=static_shot_x,
+        static_shot_y=static_shot_y,
+        static_shot_active=static_shot_active,
+        player_shoot_count=player_shoot_count,
+        reward_block_count=reward_block_count,
+        item_pickup_count=item_pickup_count,
+        enemy_shoot_count=enemy_shoot_count,
+        hurt_count=hurt_count,
     )
 
 
@@ -156,7 +218,7 @@ def encode_packet(snapshot: GameSnapshot) -> bytes:
         snapshot.player_y,
         snapshot.camera_x,
         snapshot.camera_y,
-        snapshot.player_state,
+        snapshot.player_state | (PLAYER_STATE_BIG_FLAG if snapshot.player_big else 0) | (PLAYER_STATE_SUPER_FLAG if snapshot.player_super else 0),
         snapshot.facing_direction,
         snapshot.level_id,
         snapshot.collected_items,
@@ -169,4 +231,19 @@ def encode_packet(snapshot: GameSnapshot) -> bytes:
         snapshot.fall_count,
         snapshot.stomp_count,
         _encode_enemies(snapshot.enemies),
+        snapshot.led_pop_ticks,
+        snapshot.battery_x,
+        snapshot.battery_y,
+        snapshot.battery_phase,
+        snapshot.one_shot_x,
+        snapshot.one_shot_y,
+        snapshot.one_shot_active,
+        snapshot.static_shot_x,
+        snapshot.static_shot_y,
+        snapshot.static_shot_active,
+        snapshot.player_shoot_count,
+        snapshot.reward_block_count,
+        snapshot.item_pickup_count,
+        snapshot.enemy_shoot_count,
+        snapshot.hurt_count,
     )
