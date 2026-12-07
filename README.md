@@ -1,99 +1,50 @@
 # Super Tiva Bros
 
-Super Tiva Bros is an embedded systems project that brings a classic
-side-scrolling platform game to custom hardware. An EK-TM4C1294XL LaunchPad
-runs the game simulation and interfaces with a custom NES-style controller,
-while a Raspberry Pi 2 renders the scene for an RCA CRT television.
+Super Tiva Bros is a side-scrolling platformer built for the **Tiva Entertainment System (TES)**, a custom console with a wired controller and 3D-printed enclosures. A Texas Instruments Tiva C LaunchPad runs the game, and a Raspberry Pi 2 renders the picture and plays audio on an RCA CRT television.
 
-The project is being developed by **Ryan Antcliff** and **Jesse Maldonado Ramos** as
-part of CSE 479. It combines embedded C, digital hardware, serial communication,
-real-time game logic, PCB design, and retro video output in one system.
+Built by **Ryan Antcliff** and **Jesse Maldonado Ramos** for **CSE 479**.
 
-> **Project status:** Active development. The TM4C1294XL now runs a 60 Hz game
-> loop and publishes versioned 13-byte game snapshots through an
-> interrupt-driven SSI2 slave. A Raspberry Pi 2 polls those snapshots over SPI
-> and renders Tiva-owned player position, facing direction, and idle, walking,
-> and jumping animation in Pygame. The live game loop now includes horizontal
-> movement, gravity, grounded jumping, airborne momentum, and smooth ground
-> deceleration over a temporary flat floor. For development, SSH keyboard input
-> travels back to the Tiva during the same full-duplex SPI transfer. The
-> physical controller, level collision, enemies, composite-video output, and
-> CRT integration remain in progress.
+<img src="docs/images/tes-console-and-controller.jpg" alt="Assembled Tiva Entertainment System console and wired controller in gray and black 3D-printed enclosures" width="680">
 
-## System architecture
+## Play World 1-1
 
-```text
-Custom NES-style controller                SSH keyboard (temporary)
-         │                                           │
-         │ AiP74HC165 serial data                    │ controller mask
-         ▼                                           ▼
-EK-TM4C1294XL LaunchPad ◄──────── SPI MOSI ─── Raspberry Pi 2
-  • authoritative game state                         • SPI master
-  • 60 Hz movement and rules                         • snapshot decoder
-  • physics and collision                            • Pygame renderer
-         │                                           │
-         └───────── SPI MISO: 13-byte snapshot ──────┘
-                                                     │
-                                                     ▼
-                                       Composite video → RCA CRT
-```
+Guide Tivo through the surface course and an underground bonus area. Collect LEDs, use pipes, stomp enemies, and hit reward blocks from below. At the goal, the Guatemalan flag descends as Tivo slides down the pole, then he walks to the castle door. Higher grabs earn more points.
 
-The Tiva sends compact state rather than a framebuffer. The current snapshot
-contains sequence, player and camera coordinates, player state, and facing
-direction. Future revisions will add visible entities and game events. The Pi
-constructs each video frame, keeping deterministic gameplay on the Tiva while
-assigning graphics and video output to the Pi.
-
-## Hardware
-
-| Component | Role |
+| Control | Action |
 | --- | --- |
-| EK-TM4C1294XL | Main game controller using the TM4C1294NCPDT Cortex-M4F MCU |
-| Raspberry Pi 2 Model B V1.1 | Graphics processor and composite-video source |
-| AiP74HC165N | Parallel-in/serial-out register for the eight controller buttons |
-| TES-CTRL-MK1 | Player input using A, B, Start, Select, and a D-pad |
-| RCA XL-100 GER685LR | Final CRT display |
-| External RF modulator | Required if the television is used through its coaxial RF input |
+| D-pad left / right | Move |
+| A | Jump or confirm a menu choice |
+| B | Fire when a flower power-up is active |
+| D-pad at a linked pipe | Press toward its opening to enter |
+| Start | Pause, resume, or open the option to restart |
 
-Both processors use 3.3 V GPIO logic. The current SPI connection uses a shared
-ground and the verified pin assignments documented below; the Pi and Tiva power
-rails are not tied together. Only the television's external inputs will be
-used.
+The HUD tracks LEDs, score, and lives. World 1-1 is the project showcase. The repository also includes in-progress layouts for Worlds 1-2 and 1-3.
 
-## Controller interface
-
-The controller design uses an AiP74HC165N to capture eight active-low button
-signals and shift them to the Tiva over three GPIO lines:
-
-| TM4C1294XL pin | Controller signal |
+| Pickup | Effect |
 | --- | --- |
-| PE0 (X9-5) | Clock (`CP`) |
-| PE1 (X9-7) | Parallel load (`/PL`) |
-| PE2 (X9-9) | Serial data (`Q7`) |
+| LED | Adds to the LED counter and score |
+| Battery | Makes Tivo bigger and lets him jump slightly higher |
+| One Flower | Fires a bouncing shot that damages vulnerable enemies |
+| Zero Flower | Fires a shot that slides along the ground and temporarily freezes vulnerable enemies |
+| Static Shield | Grants an extra life. Its hidden block becomes solid when revealed. |
+| RGB LED | Gives Tivo 12 seconds of super mode. He runs faster, jumps higher, defeats enemies on contact, and is immune to enemy attacks while a separate music track plays. |
 
-The intended controller byte uses the following ordering:
+## How the console works
 
-| Bit | Button |
-| ---: | --- |
-| 0 | A |
-| 1 | B |
-| 2 | Select |
-| 3 | Start |
-| 4 | Up |
-| 5 | Down |
-| 6 | Left |
-| 7 | Right |
+| Component | Job |
+| --- | --- |
+| **TES-CTRL-MK2 controller** | A wired eight-button controller with a custom PCB and 3D-printed enclosure. The Tiva reads active-low button inputs through a 74HC165 parallel-in, serial-out shift register. |
+| **TI EK-TM4C1294XL LaunchPad** | The TM4C1294NCPDT Cortex-M4F runs gameplay at a fixed 60 Hz. It owns physics, collisions, enemy behavior, projectiles, level progression, and scoring. |
+| **Raspberry Pi 2 Model B** | Polls the Tiva, renders the 256 × 224 scene in Pygame, and plays music and sound effects. |
+| **RCA XL-100 CRT** | Displays the Pi’s composite output via an external RF modulator when using the television’s coaxial input. |
 
-The hardware reader in `src/input.c` targets the TM4C1294XL directly. Hardware
-debounce has not yet been implemented.
+<img src="docs/images/tes-console-internals.jpg" alt="Open TES enclosure showing the Raspberry Pi, red Tiva C LaunchPad, and inter-board wiring" width="680">
 
-### Bidirectional Tiva-to-Pi SPI link
+The Pi is the SPI controller and the Tiva’s interrupt-driven SSI2 peripheral returns a compact binary snapshot. The Pi draws the frame locally using the reported camera, player, enemies, pickups, projectiles, HUD, and event counters. It signals back when the level-finish audio has completed so the Tiva can advance. The same link carries input in the optional SSH keyboard development mode.
 
-The Raspberry Pi is the SPI master and polls the TM4C1294XL SSI2 slave at
-100 kHz using SPI mode 0 and 8-bit transfers. Each transaction is 13 bytes and
-uses `/dev/spidev0.0`.
+The current build uses **SPI mode 1 at 100 kHz**, **protocol version 20**, and **152-byte snapshots** on `/dev/spidev0.0`. The packet starts with `a5 14`. Build the firmware and run the Pi code from the same revision.
 
-| Raspberry Pi 2 | EK-TM4C1294XL |
+| Raspberry Pi GPIO header | Tiva |
 | --- | --- |
 | Pin 23 / GPIO11 / SCLK | PD3 / SSI2CLK |
 | Pin 24 / GPIO8 / CE0 | PD2 / SSI2FSS |
@@ -101,211 +52,48 @@ uses `/dev/spidev0.0`.
 | Pin 19 / GPIO10 / MOSI | PD0 / SSI2RX |
 | Pin 6 or 25 / GND | GND |
 
-Do not connect the Pi's 5 V pin to the Tiva. Power down both boards before
-changing the wiring.
+The SPI bus uses 3.3 V logic and a shared ground. Power down before changing the wiring and keep the boards’ 5 V rails separate.
 
-Enable SPI on Raspberry Pi OS through `raspi-config`, then verify that
-`/dev/spidev0.0` exists and Python can import `spidev`:
+The console tray, lid, rear I/O panel, controller shells, and button caps are available as 3MF files.
 
-```bash
-ls -l /dev/spidev0.0
-python3 -c 'import spidev; print("spidev ready")'
+## Build and run
+
+1. **Build the firmware.** Import the repository as an existing project in Code Composer Studio with **Copy projects into workspace** unchecked. The checked-in setup uses CCS 12.8.1, TI ARM Compiler 20.2.7.LTS, and TivaWare 2.2.0.295. If TivaWare is installed elsewhere, update the include and library paths in Debug and Release. Build and flash the LaunchPad through its onboard ICDI interface. The default firmware reads the physical controller.
+2. **Prepare the Pi.** Use a checkout of the same revision with Python 3, Pygame, and `spidev`. Enable SPI in Raspberry Pi OS and confirm that `/dev/spidev0.0` exists. For the CRT setup, use a compatible 3.5 mm composite A/V cable from the Pi to the RF modulator and set the TV and modulator to the same channel.
+3. **Start the game.** From the repository root, run the following in the Pi’s display session.
+
+   ```sh
+   python3 -m pi.main --controller
+   ```
+
+For bench testing over SSH, build the firmware with `DEVELOPMENT_SPI_KEYBOARD_INPUT=1` and run the Pi program without `--controller` from an interactive terminal with access to the Pi display. Use arrows to move, Z for A, X for B, and Enter for Start. Press Q, Escape, or Ctrl+C to exit.
+
+If startup reports an SPI packet error, check that the Tiva is running and that both devices use the same protocol version and packet length. To check what the Pi expects:
+
+```sh
+python3 -B -c 'from pi.game_protocol import PROTOCOL_VERSION, PACKET_STRUCT; print(PROTOCOL_VERSION, PACKET_STRUCT.size)'
 ```
 
-The Tiva-to-Pi response has this little-endian layout:
+## Develop levels and audio
 
-| Byte(s) | Field |
-| --- | --- |
-| 0 | Magic (`0xA5`) |
-| 1 | Protocol version (`0x01`) |
-| 2 | Sequence number |
-| 3–4 | Player X (`int16`) |
-| 5–6 | Player Y (`int16`) |
-| 7–8 | Camera X (`int16`) |
-| 9–10 | Camera Y (`int16`) |
-| 11 | Player state |
-| 12 | Facing direction |
+Maps are authored in JSON. The Pi reads them at runtime, while the generator produces the collision and gameplay tables compiled into the Tiva firmware. After changing maps or generator inputs, regenerate the tables and deploy matching copies to both boards.
 
-The SSI2 interrupt handler drains incoming bytes, fills the transmit FIFO, and
-publishes complete snapshots only at packet boundaries. Two packet buffers keep
-the Pi from observing a partially updated snapshot.
-
-During temporary keyboard development, the Pi repeats one active-high
-controller mask across all 13 MOSI bytes. Repetition avoids a second framing
-scheme. The Tiva treats the input as neutral if no new SPI data arrives for six
-game ticks (approximately 100 ms), preventing a disconnected Pi from leaving a
-direction held.
-
-Set `DEVELOPMENT_SPI_KEYBOARD_INPUT` in `src/main.c` to `1` for keyboard-over-SPI
-or `0` for the physical TES-CTRL-MK1 path. Both configurations build in CCS.
-
-### Temporary SSH keyboard input
-
-The physical controller remains under hardware debugging. Development continues
-with the Windows laptop keyboard through an interactive SSH session on the Pi.
-`pi/ssh_keyboard_input.py` produces the same active-high controller byte planned
-for the final hardware, and `pi/main.py` forwards it to the Tiva while receiving
-the current game snapshot.
-
-From PowerShell in the repository root, copy the Pi package to an existing clone:
-
-```powershell
-scp -r .\pi antonado@stb:~/Super-Tiva-Bros/
+```sh
+python3 tools/generate_levels.py
+python3 tools/generate_levels.py --check
+python3 -m tools.preview_level 0
 ```
 
-Connect over SSH and launch it:
+The Pygame preview runs without the Tiva. On Windows, use `python` if that is the installed launcher. Run the Python test suite from a Linux environment:
 
-```powershell
-ssh antonado@stb
+```sh
+python3 -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-```bash
-cd ~/Super-Tiva-Bros
-DISPLAY=:0 SDL_VIDEODRIVER=x11 python3 -m pi.main
-```
-
-| Laptop key | Button | Mask |
-| --- | --- | ---: |
-| Z | A | `0x01` |
-| X | B | `0x02` |
-| Space | Select | `0x04` |
-| Enter | Start | `0x08` |
-| Up arrow | Up | `0x10` |
-| Down arrow | Down | `0x20` |
-| Left arrow | Left | `0x40` |
-| Right arrow | Right | `0x80` |
-
-Press Q, Escape in the Pygame window, or Ctrl+C to exit. A clean shutdown sends
-a final neutral SPI transfer and restores the SSH terminal. SSH terminals do
-not provide true key-release events, so each key remains active for 200 ms and
-keyboard-repeat extends that interval. This is suitable for development but is
-not intended to replace the physical controller.
-
-### Pygame renderer
-
-`pi/main.py` is the current integrated renderer. It displays a 256x224 logical
-scene, places the player at the Tiva-provided world coordinates, applies the
-Tiva camera offset, and selects idle, walking, or jumping artwork from the
-reported state. Walking frames alternate from the snapshot sequence number.
-The live Raspberry Pi/Tiva test has verified horizontal movement, direction
-changes, running jumps, jump and walking animation, floor landing, and clean
-keyboard exit.
-
-## Current implementation
-
-The repository currently includes:
-
-- Reusable object and entity models for players, enemies, blocks, items,
-  projectiles, interactables, and levels
-- Semi-implicit Euler integration for velocity, acceleration, and position
-- Tiva-owned player physics with gravity, grounded jumping, airborne momentum,
-  and smooth deceleration after landing
-- Axis-aligned bounding-box collision checks
-- Camera following, visibility checks, and world/screen coordinate conversion
-- Frame timing state with rollover-safe millisecond updates
-- Central game-state ownership and per-frame entity updates
-- Initial AiP74HC165N controller-reading code for the EK-TM4C1294XL
-- Direct-register, interrupt-driven SSI2 slave code with TX/RX FIFO handling
-- Double-buffered 13-byte snapshot streaming with packet-boundary publication
-- A tested Pi decoder for versioned, signed, little-endian game snapshots
-- Full-duplex temporary keyboard input from the Pi to the Tiva with a
-  fail-neutral timeout
-- A 256x224 Pygame renderer driven by Tiva-owned position and animation state
-- Host-side Python and C tests for protocol encoding/decoding, packet streaming,
-  SPI input handling, input edges, player physics, keyboard mapping, and sprite
-  selection
-- CCS Debug and Release configurations for the TM4C1294NCPDT
-- Startup code, interrupt vector table, linker script, and ICDI target
-  configuration
-
-The current application entry point consumes the selected controller source,
-updates horizontal and vertical player physics at 60 Hz, resolves a temporary
-flat floor, encodes a game snapshot, and publishes it to the Pi. Complete
-block/platform collision response, enemies, level content, audio, and CRT
-output remain to be integrated into the live loop.
-
-## Development environment
-
-- Code Composer Studio 12.8.1
-- TI ARM Compiler 20.2.7.LTS
-- TivaWare for C Series 2.2.0.295
-- C99
-- Raspberry Pi OS (32-bit) with Desktop
-- Python 3, Pygame, and `spidev`
-- KiCad 10 for controller PCB development
-
-The checked-in CCS configuration currently references TivaWare at
-`C:/ti/TivaWare_C_Series-2.2.0.295`. Developers using another installation
-location must update the compiler include path and driver library path in both
-the Debug and Release configurations.
-
-## Build and debug
-
-1. Clone the repository.
-2. Open Code Composer Studio.
-3. Select **Project > Import CCS Projects**.
-4. Choose the repository root and import **Super-Tiva-Bros**.
-5. Leave **Copy projects into workspace** unchecked so CCS and Git use the same
-   files.
-6. Connect the EK-TM4C1294XL through its onboard ICDI debug interface.
-7. Select the **Debug** configuration, build the project, and start a debug
-   session.
-
-Generated Debug and Release output is excluded from version control. The CCS
-project metadata, linker script, startup code, and target configuration are
-tracked so both project partners can import the same project settings.
-
-Run the host-side Python tests from the repository root with:
-
-```bash
-python3 -m unittest discover -s tests -p "test_*.py" -v
-```
-
-Current host verification also includes strict C99 tests for protocol encoding,
-packet streaming, the SPI input mailbox, input state transitions, and player
-physics. At the present milestone, all 28 Python tests and all five C test
-programs pass.
-
-## Repository layout
-
-```text
-Super-Tiva-Bros/
-├── include/                         Public C interfaces and data types
-├── src/                             Game and hardware implementation
-├── pi/                              Pi SPI transport, renderer, and sprite assets
-├── targetConfigs/                   CCS target/debug configuration
-├── tests/                           Host-side Python and C tests
-├── tm4c1294ncpdt_startup_ccs.c      Startup code and interrupt vectors
-├── tm4c1294ncpdt.cmd                TM4C1294 linker memory map
-├── .ccsproject / .cproject          Shared CCS project configuration
-└── README.md
-```
-
-## Roadmap
-
-- Finish TES-CTRL-MK1 hardware debugging and replace the temporary SSH keyboard
-  path
-- Integrate collision response and build the first playable level
-- Extend snapshots with visible enemies, items, projectiles, score, and game
-  events
-- Expand the Pi renderer from the current player/background prototype into a
-  tile and scene renderer
-- Move the renderer to composite output and validate it on a safe external input
-- Connect the finished system to the CRT through the appropriate video path
-- Integrate audio, polish gameplay, and document the completed hardware
-
-## Project team
-
-- **Ryan Antcliff**
-- **Jesse Maldonado**
-
-This is a shared project. Design, implementation, documentation, and repository
-decisions should be reviewed with both project partners as development
-continues.
+- `src/` and `include/` contain the firmware and hardware interfaces.
+- `pi/` contains the SPI reader, renderer, audio playback, and assets.
+- `tests/` contains host-side Python and C tests.
 
 ## License
 
-This repository is available under the terms in [LICENSE](LICENSE).
-
-Super Tiva Bros is an educational project inspired by classic platform games.
-It is not affiliated with or endorsed by Nintendo.
+Project code is available under the MIT License. Third-party artwork, audio, and trademarks belong to their respective owners.
