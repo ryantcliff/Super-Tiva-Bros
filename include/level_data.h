@@ -8,6 +8,7 @@
 typedef enum {
     LEVEL_ID_START = 0,
     LEVEL_ID_SECOND = 1,
+    LEVEL_ID_THIRD = 2,
 } LevelID;
 
 typedef struct {
@@ -19,12 +20,62 @@ typedef struct {
 
 typedef enum {
     ITEM_TYPE_LED = 0,
+    ITEM_TYPE_BATTERY = 1,
+    ITEM_TYPE_ONE_FLOWER = 2,
+    ITEM_TYPE_ZERO_FLOWER = 3,
+    ITEM_TYPE_STATIC_SHIELD = 4,
+    ITEM_TYPE_RGB_LED = 5,
 } item_type;
+
+typedef enum {
+    ITEM_EFFECT_INCREMENT_COUNTER,
+} ItemEffectKind;
+
+typedef enum {
+    ITEM_COUNTER_LEDS,
+} ItemCounter;
 
 typedef struct {
     item_type type;
     LevelSolid rect;
+    ItemEffectKind effect_kind;
+    ItemCounter effect_counter;
+    uint16_t effect_amount;
+    uint16_t points;
 } LevelItem;
+
+typedef struct{
+   LevelSolid rect;
+   item_type reward;
+   uint8_t hidden;
+} LevelRewardBlock;
+
+typedef enum{
+   PIPE_MOUTH_TOP, PIPE_MOUTH_BOTTOM, PIPE_MOUTH_LEFT, PIPE_MOUTH_RIGHT,
+} PipeMouth;
+
+typedef struct {
+   LevelSolid entrance;
+   LevelSolid exit;
+   PipeMouth entrance_mouth;
+   PipeMouth exit_mouth;
+} LevelPipeLink;
+
+/* One enemy spawn. type is the id from config/enemy_types.json, which
+ * matches the enemy_type enum in statistics.h. Per-type numbers are
+ * copied in so the Tiva never has to read the config. */
+typedef struct {
+    uint8_t type;
+    int16_t x;
+    int16_t y;
+    uint8_t width;
+    uint8_t height;
+    float speed;
+    float stomp_bounce;
+    uint16_t points;
+   uint8_t health;
+   uint8_t vulnerable_to_projectiles;
+   uint16_t attack_interval_ms;} LevelEnemy;
 
 typedef struct {
     LevelID id;
@@ -36,12 +87,22 @@ typedef struct {
     size_t solid_count;
    LevelSolid goal;
    uint8_t has_goal;
+   LevelSolid goal_door;
     const LevelItem *items;
     size_t item_count;
+    const LevelEnemy *enemies;
+    size_t enemy_count;
+    const LevelPipeLink *pipe_links;
+    size_t pipe_link_count;
+   const LevelRewardBlock *led_blocks;
+   size_t led_block_count;
 } LevelDefinition;
 
 const LevelDefinition *level_get(LevelID id);
 const LevelDefinition *level_get_next(LevelID id);
 
-#define LEVEL_MAX_ITEMS 3
+#define LEVEL_MAX_SOLIDS 99
+#define LEVEL_MAX_LED_BLOCKS 16
+#define LEVEL_MAX_ITEMS 19
+#define LEVEL_MAX_ENEMIES 17
 #endif

@@ -1,0 +1,115 @@
+{
+    "schema_version": 1,
+    "types": {
+        "arduino": {
+            "id": 0,
+            "sprite": {
+                "folder": "arduino_sprites",
+                "frame": 1
+            },
+            "animations": {
+                "dead": [0],
+                "idle": [1],
+                "walk_left": [2, 3],
+                "walk_right": [4, 5]
+            },
+            "hitbox": [16, 16],
+            "health": 1,
+            "contact_damage": 1,
+            "defeat_points": 100,
+            "movement": {
+                "behavior": "patrol",
+                "speed": 30,
+                "gravity": 900,
+                "turn_at_edges": true
+            },
+            "combat": {
+                "stompable": true,
+                "stomp_bounce": {
+                    "enabled": true,
+                    "strength": 400
+                },
+                "vulnerable_to_projectiles": true
+            },
+            "attack": {
+                "projectile": null,
+                "interval_ms": 0
+            },
+            "drops": [],
+            "respawns": false
+        },
+        "esp": {
+            "id": 1,
+            "sprite": {
+                "folder": "esp_sprites",
+                "frame": 0
+            },
+            "animations": {
+                "idle": [0],
+                "walk_left": [1, 2],
+                "walk_right": [3, 4]
+            },
+            "hitbox": [16, 16],
+            "health": 1,
+            "contact_damage": 1,
+            "defeat_points": 200,
+            "movement": {
+                "behavior": "stationary",
+                "speed": 0,
+                "gravity": 900,
+                "turn_at_edges": false
+            },
+            "combat": {
+                "stompable": true,
+                "stomp_bounce": {
+                    "enabled": true,
+                    "strength": 400
+                },
+                "vulnerable_to_projectiles": false
+            },
+            "attack": {
+                "projectile": "static",
+                "interval_ms": 2000
+            },
+            "drops": [],
+            "respawns": false
+        },
+        "stm": {
+            "id": 2,
+            "sprite": {
+                "folder": "stm_sprites",
+                "frame": 0
+            },
+            "animations": {
+                "idle": [0],
+                "walk_left": [1, 2],
+                "walk_right": [3, 4],
+                "dead": [5]
+            },
+            "hitbox": [16, 16],
+            "health": 2,
+            "contact_damage": 1,
+            "defeat_points": 400,
+            "movement": {
+                "behavior": "patrol",
+                "speed": 30,
+                "gravity": 900,
+                "turn_at_edges": true
+            },
+            "combat": {
+                "stompable": true,
+                "stomp_bounce": {
+                    "enabled": true,
+                    "strength": 400
+                },
+                "vulnerable_to_projectiles": true
+            },
+            "attack": {
+                "projectile": "static",
+                "interval_ms": 3000
+            },
+            "drops": [],
+            "respawns": false
+        }
+    }
+}

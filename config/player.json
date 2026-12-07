@@ -1,0 +1,12 @@
+{
+    "schema_version": 1,
+    "types": {
+        "tivo": {
+            "hitbox": [16, 16],
+            "move_speed": 60,
+            "gravity": 900,
+            "jump_speed": 300,
+            "ground_deceleration": 300
+        }
+    }
+}

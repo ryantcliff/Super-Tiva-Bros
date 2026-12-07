@@ -1,0 +1,22 @@
+{
+    "schema_version": 1,
+    "types": {
+        "flagpole": {
+            "id": 0,
+            "action": "start_finish_sequence",
+            "sprite": {
+                "folder": "interactable_sprites",
+                "frame": 3
+            }
+        },
+        "castle_door": {
+            "id": 1,
+            "action": "finish_level",
+            "sprite": {
+                "folder": "interactable_sprites",
+                "frame": 0,
+                "open_frame": 1
+            }
+        }
+    }
+}

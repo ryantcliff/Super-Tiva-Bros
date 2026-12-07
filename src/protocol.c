@@ -37,8 +37,51 @@ size_t protocol_encode(
     for(size_t i = 0u; i < PROTOCOL_ITEM_BYTES; ++i){
         packet[14u + i] = snapshot->collected_items[i];
     }
+    packet[14u + PROTOCOL_ITEM_BYTES] = (uint8_t)(snapshot->led_count & 0xFFu);
+    packet[15u + PROTOCOL_ITEM_BYTES] = (uint8_t)(snapshot->led_count >> 8u);
+    packet[16u + PROTOCOL_ITEM_BYTES] = (uint8_t)(snapshot->score & 0xFFu);
+    packet[17u + PROTOCOL_ITEM_BYTES] = (uint8_t)(snapshot->score >> 8u);
+    packet[18u + PROTOCOL_ITEM_BYTES] = (uint8_t)(snapshot->score >> 16u);
+    packet[19u + PROTOCOL_ITEM_BYTES] = (uint8_t)(snapshot->score >> 24u);
+    packet[20u + PROTOCOL_ITEM_BYTES] = snapshot->lives;
+    packet[21u + PROTOCOL_ITEM_BYTES] = snapshot->flag_drop;
+    packet[22u + PROTOCOL_ITEM_BYTES] = snapshot->menu_selection;
+    packet[23u + PROTOCOL_ITEM_BYTES] = snapshot->jump_count;
+    packet[24u + PROTOCOL_ITEM_BYTES] = snapshot->fall_count;
+    packet[25u + PROTOCOL_ITEM_BYTES] = snapshot->stomp_count;
 
-    // todo: enemies and other stuff
-    
+    // enemies: LEVEL_MAX_ENEMIES slots of x, y, flags (unused slots are all 0)
+    for(size_t i = 0u; i < LEVEL_MAX_ENEMIES; ++i){
+        size_t offset = 26u + PROTOCOL_ITEM_BYTES + i * PROTOCOL_ENEMY_SIZE;
+        insert_int16(packet, offset, snapshot->enemies[i].x);
+        insert_int16(packet, offset + 2u, snapshot->enemies[i].y);
+        packet[offset + 4u] = snapshot->enemies[i].flags;
+    }
+
+    for(size_t i = 0u; i < LEVEL_MAX_LED_BLOCKS; i++){
+        packet[26u + PROTOCOL_ITEM_BYTES + PROTOCOL_ENEMY_BYTES + i] = snapshot->led_pop_ticks[i];
+    }
+
+    size_t battery_offset = 26u + PROTOCOL_ITEM_BYTES + PROTOCOL_ENEMY_BYTES + LEVEL_MAX_LED_BLOCKS;
+    insert_int16(packet, battery_offset, snapshot->battery_x);
+    insert_int16(packet, battery_offset + 2u, snapshot->battery_y);
+    packet[battery_offset + 4] = snapshot->battery_phase;
+
+    size_t shot_offset = battery_offset + 5u;
+    insert_int16(packet, shot_offset, snapshot->one_shot_x);
+    insert_int16(packet, shot_offset + 2u, snapshot->one_shot_y);
+    packet[shot_offset + 4u] = snapshot->one_shot_active;
+
+    size_t static_offset = shot_offset + 5u;
+    insert_int16(packet, static_offset, snapshot->static_shot_x);
+    insert_int16(packet, static_offset + 2u, snapshot->static_shot_y);
+    packet[static_offset + 4u] = snapshot->static_shot_active;
+
+    packet[static_offset + 5u] = snapshot->player_shoot_count;
+    packet[static_offset + 6u] = snapshot->reward_block_count;
+    packet[static_offset + 7u] = snapshot->item_pickup_count;
+    packet[static_offset + 8u] = snapshot->enemy_shoot_count;
+    packet[static_offset + 9u] = snapshot->hurt_count;
+
     return PROTOCOL_PACKET_SIZE;
 }

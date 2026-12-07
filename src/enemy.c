@@ -1,4 +1,11 @@
 #include "enemy.h"
+#include "collision.h"
+
+#define ENEMY_SPEED                 32.0f   /* default when not spawned from level data */
+#define ENEMY_GRAVITY               900.0f  /* same as Tivo */
+#define ENEMY_DEFAULT_STOMP_BOUNCE  400.0f
+#define ENEMY_WAKE_MARGIN           16.0f   /* wake up just before scrolling into view */
+#define ENEMY_STOMP_TOLERANCE       4.0f    /* px of slack on "feet above its top" */
 
 void enemy_set_type(struct enemy *e, enemy_type type){
     e->type = type;
@@ -40,10 +47,153 @@ void enemy_init(struct enemy *e, enemy_type type, struct object *obj,
     enemy_set_physics(e, phys);
     enemy_set_stats(e, stats);
     init_enemy_stats(stats, type);
+    e->direction = -1; /* start moving left */
+    e->physics->acceleration_y = ENEMY_GRAVITY;
+    e->speed = ENEMY_SPEED;
+    e->stomp_bounce = ENEMY_DEFAULT_STOMP_BOUNCE;
+    e->points = (uint16_t)stats->value;
+    e->health = 1u;
+    e->vulnerable_to_projectiles = true;
+    e->freeze_ticks = 0u;
+    e->attack_interval = 0.0f;
+    e->attack_remaining = 0.0f;
+    e->active = true;
 }
 
-void enemy_update(struct enemy *e, float delta_time){
-    if (e->stats->isAlive){
-        physics_update(e->physics, e->object, delta_time);
+void enemy_update(struct enemy *e, const LevelDefinition *level, float delta_time){
+    if (!e->active || !e->stats->isAlive){
+        return;
+    }
+    if(e->freeze_ticks > 0u){
+        --e->freeze_ticks;
+        return;
+    }
+    if(level==NULL){
+        return;
+    }
+    /* Rebuild velocity from direction every tick: collision_move_static zeroes
+     * velocity_x on a wall hit, so direction is the real memory of where we go. */
+    e->physics->velocity_x = e->speed * e->direction;
+    CollisionContacts contacts = collision_move_static(e->object, e->physics, level->solids, level->solid_count, delta_time);
+    if (contacts.hit_left){
+        e->direction = 1;
+    } else if (contacts.hit_right){
+        e->direction = -1;
+    }
+    else if(contacts.grounded && 
+        (e->type == ENEMY_TYPE_ARDUINO || e->type == ENEMY_TYPE_STM) &&
+        e->speed > 0.0f
+    ){
+        float feet_y = e->object->y + e->object->height;
+        float ahead_x = e->direction < 0 ? e->object->x - 1.0f : e->object->x + e->object->width + 1.0f;
+        bool ground_ahead = false;
+
+        for(size_t i = 0; i < level->solid_count; i++){
+            const LevelSolid *solid = &level->solids[i];
+            if(feet_y == solid->y &&
+                ahead_x >= solid->x && 
+                ahead_x < solid->x + solid->width
+            ){
+                ground_ahead = true;
+                break;
+            }
+        }
+        if(!ground_ahead){
+            e->direction = -e->direction;
+        }
+    }
+
+    if (e->object->x <= 0.0f){
+        e->direction = 1;
+    } else if (e->object->x + e->object->width >= level->width){
+        e->direction = -1;
+    }
+
+    if (e->object->y > level->height){
+        e->stats->isAlive = false;
+    }
+
+}
+
+void enemy_spawn(struct enemy *e, struct object *obj, struct physics *phys,
+                 struct enemy_stats *stats, const LevelEnemy *spawn){
+    object_init(obj, (float)spawn->x, (float)spawn->y,
+                spawn->width, spawn->height, OBJECT_TYPE_ENEMY);
+    physics_init(phys, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    enemy_init(e, (enemy_type)spawn->type, obj, phys, stats);
+
+    e->speed = spawn->speed;
+    e->stomp_bounce = spawn->stomp_bounce;
+    e->points = spawn->points;
+    e->health = spawn->health;
+    e->vulnerable_to_projectiles = spawn->vulnerable_to_projectiles != 0u;
+    e->attack_interval = spawn->attack_interval_ms / 1000.0f;
+    e->attack_remaining = e->attack_interval;
+    e->active = false;
+}
+
+void enemy_activate_if_visible(struct enemy *e, float view_left, float view_right){
+    float left = e->object->x;
+    float right = left + (float)e->object->width;
+
+    if (!e->active &&
+        left < view_right + ENEMY_WAKE_MARGIN &&
+        right > view_left - ENEMY_WAKE_MARGIN){
+        e->active = true;
+    }
+}
+
+EnemyContact enemy_check_player(const struct enemy *e, const struct object *player,
+                                float player_prev_bottom, float player_velocity_y){
+    const struct object *body;
+    bool overlapping;
+
+    if (e == NULL || player == NULL || !e->active || !e->stats->isAlive){
+        return ENEMY_CONTACT_NONE;
+    }
+
+    body = e->object;
+    overlapping =
+        player->x < body->x + (float)body->width &&
+        body->x < player->x + (float)player->width &&
+        player->y < body->y + (float)body->height &&
+        body->y < player->y + (float)player->height;
+
+    if (!overlapping){
+        return ENEMY_CONTACT_NONE;
+    }
+
+    /* Use where his feet WERE: after one tick of falling they're already a few
+     * pixels inside the enemy, so "feet above its top" right now is never true. */
+    if (player_velocity_y > 0.0f &&
+        player_prev_bottom <= body->y + ENEMY_STOMP_TOLERANCE){
+        return ENEMY_CONTACT_STOMP;
+    }
+
+    return ENEMY_CONTACT_HURT;
+}
+
+void enemy_group_spawn(enemy_group *group, const LevelDefinition *level){
+    size_t i;
+
+    group->count = 0u;
+    if (level == NULL || level->enemies == NULL){
+        return;
+    }
+
+    for (i = 0u; i < level->enemy_count && i < LEVEL_MAX_ENEMIES; ++i){
+        enemy_spawn(&group->enemies[i], &group->objects[i], &group->motions[i],
+                    &group->stats[i], &level->enemies[i]);
+    }
+    group->count = i;
+}
+
+void enemy_group_update(enemy_group *group, const LevelDefinition *level,
+                        float view_left, float view_right, float delta_time){
+    size_t i;
+
+    for (i = 0u; i < group->count; ++i){
+        enemy_activate_if_visible(&group->enemies[i], view_left, view_right);
+        enemy_update(&group->enemies[i], level, delta_time);
     }
 }

@@ -1,0 +1,75 @@
+{
+	"schema_version": 1,
+	"types": {
+		"ground": {
+			"id": 0,
+			"sprite": {
+				"folder": "block_sprites",
+				"frame": 0
+			},
+			"hitbox": [16, 32],
+			"collision": "solid",
+			"breakable": false,
+			"points_on_break": 0,
+			"on_hit": null,
+			"contains": null,
+			"after_hit": null
+		},
+		"brick": {
+			"id": 1,
+			"sprite": {
+				"folder": "block_sprites",
+				"frame": 1
+			},
+			"hitbox": [16, 16],
+			"collision": "solid",
+			"breakable": true,
+			"points_on_break": 100,
+			"on_hit": "break",
+			"contains": null,
+			"after_hit": null
+		},
+		"chiseled": {
+			"id": 2,
+			"sprite": {
+				"folder": "block_sprites",
+				"frame": 3
+			},
+			"hitbox": [16, 16],
+			"collision": "solid",
+			"breakable": false,
+			"points_on_break": 0,
+			"on_hit": null,
+			"contains": null,
+			"after_hit": null
+		},
+		"question_block": {
+			"id": 3,
+			"sprite": {
+				"folder": "block_sprites",
+				"frame": 2
+			},
+			"hitbox": [16, 16],
+			"collision": "solid",
+			"breakable": false,
+			"points_on_break": 0,
+			"on_hit": null,
+			"contains": null,
+			"after_hit": null
+		},
+		"underground_brick": {
+			"id": 4,
+			"sprite": {
+				"folder": "block_sprites",
+				"frame": 5
+			},
+			"hitbox": [16, 16],
+			"collision": "solid",
+			"breakable": false,
+			"points_on_break": 0,
+			"on_hit": null,
+			"contains": null,
+			"after_hit": null
+		}
+	}
+}
