@@ -255,7 +255,7 @@ static void exit_pipe(
 	enemy_retract_from_pipe(&level_enemies, &link->entrance, link->entrance_mouth);
 	enemy_retract_from_pipe(&level_enemies, &link->exit, link->exit_mouth);
 	is_underground = exit_y >= SCREEN_HEIGHT;
-	room_camera_y = -1;
+	room_camera_y = link->exit_camera_y;
 	physics_set_velocity(player_physics, 0.0f, 0.0f);
 	player_entity->grounded = false;
 
@@ -1100,15 +1100,13 @@ void main(void){
 			snapshot.camera_x = (int16_t)game_camera.x;
 
 			if(room_camera_y >= 0){
-				if(is_underground){
-					snapshot.camera_y = (int16_t)(active_level->height - SCREEN_HEIGHT);
-				}
-				else{
-					snapshot.camera_y = 0;
-				}
+				snapshot.camera_y = room_camera_y;
+			}
+			else if(is_underground){
+				snapshot.camera_y = (int16_t)(active_level->height - SCREEN_HEIGHT);
 			}
 			else{
-				snapshot.camera_y = room_camera_y;
+				snapshot.camera_y = 0;
 			}
 
 			snapshot.level_id = (uint8_t)active_level->id;
