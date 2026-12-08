@@ -30,6 +30,7 @@ typedef enum {
     ENEMY_TYPE_ARDUINO,
     ENEMY_TYPE_ESP,
     ENEMY_TYPE_STM,
+    ENEMY_TYPE_PICO,
 } enemy_type;
 
 typedef struct enemy_stats{

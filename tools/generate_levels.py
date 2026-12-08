@@ -16,6 +16,10 @@ LEVELS_DIR = ROOT / "levels"
 HEADER = ROOT / "include" / "level_data.h"
 SOURCE = ROOT / "src" / "level_data.c"
 ITEM_TYPES_FILE = ROOT / "config" / "item_types.json"
+SOLID_SPRITES = (
+    "brick", "ground", "question_block", "chiseled_block",
+    "underground_block", "underground_brick", "underground_chiseled_block",
+)
 
 
 def integer(value, field, minimum, maximum):
@@ -79,6 +83,23 @@ def read_item_types():
     return item_types
 
 
+def enemy_placement(level, spawn, hitbox):
+    """Return spawn coordinates and the emergence direction (0 for normal enemies)."""
+    if spawn["type"] != "pico":
+        return spawn.get("x"), spawn.get("y"), 0
+    pipe = next((p for p in level.get("pipes", []) if p["id"] == spawn.get("pipe")), None)
+    if pipe is None or pipe.get("mouth") not in ("top", "bottom"):
+        raise ValueError(f"Pico needs an existing top or bottom pipe, got {spawn.get('pipe')!r}")
+    x, y, width, height = pipe["rect"]
+    hit_width, hit_height = hitbox
+    if width < hit_width or height < hit_height:
+        raise ValueError(f"Pipe {pipe['id']} is too small for Pico")
+    x += (width - hit_width) // 2
+    if pipe["mouth"] == "top":
+        return x, y, -1
+    return x, y + height - hit_height, 1
+
+
 def read_levels(types):
     paths = sorted(LEVELS_DIR.glob("*.json"))
     if not paths:
@@ -121,10 +142,14 @@ def read_levels(types):
             if x+w > width or y+h > height:
                 raise ValueError(f"{path.name}: solid {i} extends outside level")
             sprite = solid.get("sprite")
-            if sprite not in (None, "brick", "ground", "question_block", "chiseled_block", "underground_block", "underground_brick"):
+            if sprite is not None and sprite not in SOLID_SPRITES:
                 raise ValueError(f"{path.name}: unsupported sprite '{sprite}' (add renderer mapping first)")
             if sprite is not None and (w % 16 or h % 16):
                 raise ValueError(f"{path.name}: {sprite} dimensions must be multiples of 16")
+        for block in data.get("reward_blocks", []):
+            sprite = block.get("sprite")
+            if sprite is not None and (block["kind"] != "brick" or sprite not in ("brick", "underground_brick")):
+                raise ValueError(f"{path.name}: unsupported reward block sprite {sprite!r}")
         if not isinstance(data.get("background"), str) or not data["background"]:
             raise ValueError(f"{path.name}: background folder required")
         integer(data.get("background_frame", 0), f"{path.name}: background frame", 0, 255)
@@ -177,6 +202,7 @@ def read_levels(types):
         enemies = data.get("enemies", [])
         if not isinstance(enemies, list):
             raise ValueError(f"{path.name}: enemies must be a list")
+        pico_pipes = set()
         for i, spawn in enumerate(enemies):
             if not isinstance(spawn, dict):
                 raise ValueError(f"{path.name}: enemy {i} must be an object")
@@ -184,8 +210,15 @@ def read_levels(types):
             if definition is None:
                 raise ValueError(f"{path.name}: enemy {i} has unknown type {spawn.get('type')!r}")
             hit_w, hit_h = definition["hitbox"]
-            integer(spawn.get("x"), f"{path.name}: enemy {i} x", 0, width - hit_w)
-            integer(spawn.get("y"), f"{path.name}: enemy {i} y", 0, height - hit_h)
+            x, y, direction = enemy_placement(data, spawn, (hit_w, hit_h))
+            integer(x, f"{path.name}: enemy {i} x", 0, width - hit_w)
+            integer(y, f"{path.name}: enemy {i} y", 0, height - hit_h)
+            if direction:
+                pipe_id = spawn["pipe"]
+                if pipe_id in pico_pipes:
+                    raise ValueError(f"{path.name}: pipe {pipe_id!r} already has a Pico")
+                pico_pipes.add(pipe_id)
+                integer(y + direction * hit_h, f"{path.name}: Pico {pipe_id} extended y", 0, height - hit_h)
 
         levels.append(data)
     return sorted(levels, key=lambda item: item["id"])
@@ -255,7 +288,8 @@ def generate(levels, types):
         "    uint16_t points;",
         "   uint8_t health;",
         "   uint8_t vulnerable_to_projectiles;",
-        "   uint16_t attack_interval_ms;"
+        "   uint16_t attack_interval_ms;",
+        "   int8_t pipe_direction; /* -1 up, 1 down, 0 normal enemy */",
         "} LevelEnemy;", "",
         "typedef struct {",
         "    LevelID id;", "    uint16_t width;", "    uint16_t height;",
@@ -340,15 +374,16 @@ def generate(levels, types):
                 health = integer(definition["health"], "enemy health", 1, 255)
                 vulnerable = int(definition["combat"]["vulnerable_to_projectiles"])
                 hit_w, hit_h = definition["hitbox"]
+                x, y, direction = enemy_placement(level, spawn, (hit_w, hit_h))
                 bounce = definition["combat"]["stomp_bounce"]
                 bounce_strength = bounce["strength"] if bounce.get("enabled") else 0
                 source.append(
-                    f"    {{{definition['id']}u, {spawn['x']}, {spawn['y']}, "
+                    f"    {{{definition['id']}u, {x}, {y}, "
                     f"{hit_w}u, {hit_h}u, "
                     f"{float(definition['movement']['speed'])}f, "
                     f"{float(bounce_strength)}f, "
                     f"{definition['defeat_points']}u, {health}u, {vulnerable}u, "
-                    f"{definition['attack']['interval_ms']}u}},  /* {spawn['type']} */"
+                    f"{definition['attack']['interval_ms']}u, {direction}}},  /* {spawn['type']} */"
                 )
             source += ["};", ""]
 
@@ -380,7 +415,7 @@ def generate(levels, types):
     for level in levels:
         blocks = [
             block for block in level.get("reward_blocks", [])
-            if block["kind"] in ("question", "brick", "hidden") 
+            if block["kind"] in ("question", "brick", "hidden")
             and block["reward"] in ("led", "battery", "one_flower", "zero_flower", "static_shield", "rgb_led")
         ]
         if not blocks:

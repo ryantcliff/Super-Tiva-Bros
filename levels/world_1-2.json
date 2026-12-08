@@ -1,14 +1,15 @@
-
 {
   "id": 1,
   "symbol": "SECOND",
   "name": "World 1-2",
   "width": 3072,
   "height": 720,
-  "spawn": [32, 191],
+  "spawn": [
+    32,
+    191
+  ],
   "background": "backgrounds",
   "background_frame": 1,
-
   "goal": {
     "type": "flagpole",
     "rect": [
@@ -27,165 +28,2441 @@
       ]
     }
   },
-
   "items": [
-
+    {
+      "type": "led",
+      "rect": [
+        640,
+        368,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        720,
+        368,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        656,
+        320,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        672,
+        320,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        688,
+        320,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        704,
+        320,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        928,
+        368,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        944,
+        368,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        960,
+        368,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        976,
+        368,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1088,
+        368,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1344,
+        320,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1360,
+        320,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1376,
+        320,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1392,
+        320,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1408,
+        320,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1424,
+        320,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1664,
+        608,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1680,
+        608,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1696,
+        608,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1712,
+        608,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1728,
+        608,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1744,
+        608,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1760,
+        608,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1776,
+        608,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1648,
+        672,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1664,
+        672,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1680,
+        672,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1696,
+        672,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1712,
+        672,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1728,
+        672,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1744,
+        672,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1760,
+        672,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "led",
+      "rect": [
+        1776,
+        672,
+        16,
+        16
+      ]
+    }
   ],
-
   "reward_blocks": [
-
+    {
+      "kind": "question",
+      "rect": [
+        160,
+        384,
+        16,
+        16
+      ],
+      "reward": "battery"
+    },
+    {
+      "kind": "question",
+      "rect": [
+        176,
+        384,
+        16,
+        16
+      ],
+      "reward": "led"
+    },
+    {
+      "kind": "question",
+      "rect": [
+        192,
+        384,
+        16,
+        16
+      ],
+      "reward": "led"
+    },
+    {
+      "kind": "question",
+      "rect": [
+        208,
+        384,
+        16,
+        16
+      ],
+      "reward": "led"
+    },
+    {
+      "kind": "question",
+      "rect": [
+        224,
+        384,
+        16,
+        16
+      ],
+      "reward": "led"
+    },
+    {
+      "kind": "brick",
+      "rect": [
+        464,
+        368,
+        16,
+        16
+      ],
+      "reward": "led"
+    },
+    {
+      "kind": "brick",
+      "rect": [
+        736,
+        352,
+        16,
+        16
+      ],
+      "reward": "rgb_led",
+      "sprite": "underground_brick"
+    },
+    {
+      "kind": "brick",
+      "rect": [
+        1104,
+        368,
+        16,
+        16
+      ],
+      "reward": "battery",
+      "sprite": "underground_brick"
+    },
+    {
+      "kind": "brick",
+      "rect": [
+        1168,
+        368,
+        16,
+        16
+      ],
+      "reward": "led",
+      "sprite": "underground_brick"
+    },
+    {
+      "kind": "brick",
+      "rect": [
+        1424,
+        272,
+        16,
+        16
+      ],
+      "reward": "static_shield",
+      "sprite": "underground_brick"
+    },
+    {
+      "kind": "brick",
+      "rect": [
+        1792,
+        624,
+        16,
+        16
+      ],
+      "reward": "led",
+      "sprite": "underground_brick"
+    }
   ],
-
   "enemies": [
-
+    
+    {
+      "type": "arduino",
+      "x": 256,
+      "y": 432
+    },
+    {
+      "type": "arduino",
+      "x": 272,
+      "y": 416
+    },
+    {
+      "type": "arduino",
+      "x": 464,
+      "y": 432
+    },
+    {
+      "type": "stm",
+      "x": 704,
+      "y": 432
+    },
+    {
+      "type": "stm",
+      "x": 736,
+      "y": 432
+    },
+    {
+      "type": "stm",
+      "x": 944,
+      "y": 432
+    },
+    {
+      "type": "arduino",
+      "x": 992,
+      "y": 432
+    },
+    {
+      "type": "arduino",
+      "x": 1024,
+      "y": 432
+    },
+    {
+      "type": "arduino",
+      "x": 1168,
+      "y": 304
+    },
+    {
+      "type": "arduino",
+      "x": 1216,
+      "y": 368
+    },
+    {
+      "type": "arduino",
+      "x": 1248,
+      "y": 368
+    },
+    {
+      "type": "arduino",
+      "x": 1632,
+      "y": 432
+    },
+    {
+      "type": "arduino",
+      "x": 1600,
+      "y": 432
+    },
+    {
+      "type": "arduino",
+      "x": 1568,
+      "y": 432
+    }
   ],
   "solids": [
-    {"rect": [0, 208, 384, 32], "sprite": "ground"},
-    {"rect": [2400, 208, 672, 32], "sprite": "ground"},
-    {"rect": [0, 272, 16, 176], "sprite": "underground_brick"}
+    {
+      "rect": [
+        0,
+        208,
+        384,
+        16
+      ],
+      "sprite": "ground"
+    },
+    {
+      "rect": [
+        2400,
+        208,
+        672,
+        16
+      ],
+      "sprite": "ground"
+    },
+    {
+      "rect": [
+        0,
+        448,
+        1280,
+        16
+      ],
+      "sprite": "underground_block"
+    },
+    {
+      "rect": [
+        1328,
+        448,
+        592,
+        16
+      ],
+      "sprite": "underground_block"
+    },
+    {
+      "rect": [
+        1600,
+        688,
+        272,
+        16
+      ],
+      "sprite": "underground_block"
+    },
+    {
+      "rect": [
+        1952,
+        448,
+        32,
+        16
+      ],
+      "sprite": "underground_block"
+    },
+    {
+      "rect": [
+        2016,
+        448,
+        192,
+        16
+      ],
+      "sprite": "underground_block"
+    },
+    {
+      "rect": [
+        2320,
+        448,
+        128,
+        16
+      ],
+      "sprite": "underground_block"
+    },
+    {
+      "rect": [
+        2560,
+        448,
+        512,
+        16
+      ],
+      "sprite": "underground_block"
+    },
+    {
+      "rect": [
+        0,
+        272,
+        16,
+        176
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        96,
+        272,
+        1328,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1440,
+        272,
+        768,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        864,
+        278,
+        32,
+        32
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        928,
+        288,
+        96,
+        32
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1056,
+        288,
+        64,
+        32
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1216,
+        288,
+        64,
+        32
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        624,
+        352,
+        16,
+        48
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        640,
+        384,
+        32,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        656,
+        352,
+        16,
+        32
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        672,
+        352,
+        48,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        704,
+        368,
+        16,
+        32
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        720,
+        384,
+        32,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        736,
+        368,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        832,
+        320,
+        32,
+        80
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        864,
+        384,
+        32,
+        48
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        928,
+        384,
+        96,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        992,
+        320,
+        32,
+        64
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1072,
+        320,
+        16,
+        80
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1088,
+        384,
+        32,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        272,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        304,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        304,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        336,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        336,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        336,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        368,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        368,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        368,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        368,
+        384,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        400,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        400,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        400,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        400,
+        384,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        432,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        432,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        432,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        496,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        496,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        496,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        528,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        528,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        1152,
+        384,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1168,
+        384,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1152,
+        368,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1152,
+        352,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1168,
+        352,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1152,
+        320,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1168,
+        320,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1168,
+        336,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1152,
+        336,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1216,
+        384,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1232,
+        384,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1248,
+        384,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1264,
+        384,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1344,
+        368,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1344,
+        352,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1360,
+        368,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1376,
+        368,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1392,
+        368,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1408,
+        368,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1424,
+        368,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1424,
+        352,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1360,
+        352,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1376,
+        352,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1392,
+        352,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1408,
+        352,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1600,
+        512,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1600,
+        672,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1600,
+        656,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1600,
+        640,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1600,
+        624,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1600,
+        608,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1600,
+        592,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1600,
+        576,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1600,
+        560,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1600,
+        544,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1600,
+        528,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1824,
+        640,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1824,
+        624,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1824,
+        608,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1824,
+        592,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1824,
+        576,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1824,
+        560,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1824,
+        544,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1824,
+        528,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1824,
+        512,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1808,
+        512,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1792,
+        512,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1776,
+        512,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1760,
+        512,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1744,
+        512,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1728,
+        512,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1712,
+        512,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1696,
+        512,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1680,
+        512,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1664,
+        512,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1648,
+        512,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1648,
+        528,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1648,
+        544,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1648,
+        560,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1808,
+        640,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1808,
+        624,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1648,
+        624,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1664,
+        624,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1680,
+        624,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1696,
+        624,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1712,
+        624,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1728,
+        624,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1744,
+        624,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1760,
+        624,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1776,
+        624,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1808,
+        608,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1808,
+        592,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1808,
+        576,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1808,
+        560,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1808,
+        544,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1808,
+        528,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1664,
+        560,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1680,
+        560,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1696,
+        560,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1712,
+        560,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1728,
+        560,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1744,
+        560,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1760,
+        560,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1776,
+        560,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1792,
+        560,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1792,
+        544,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1792,
+        528,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1776,
+        528,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1760,
+        528,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1744,
+        528,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1728,
+        528,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1712,
+        528,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1696,
+        528,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1680,
+        528,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1664,
+        528,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1664,
+        544,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1680,
+        544,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1696,
+        544,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1712,
+        544,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1728,
+        544,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1744,
+        544,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1760,
+        544,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1776,
+        544,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    }
   ],
-
   "pipes": [
     {
       "id": "1_2_1",
       "kind": "departure",
-      "rect": [160, 176, 16, 32],
+      "rect": [
+        160,
+        176,
+        16,
+        32
+      ],
       "mouth": "left",
       "exit": "1_2_2",
       "tiles": [
-        {"at": [0, 0], "sprite": "pipe_left_mouth_top"},
-        {"at": [0, 16], "sprite": "pipe_left_mouth_bottom"},
-        {"at": [16, 0], "sprite": "pipe_body_horizontal_top"},
-        {"at": [16, 16], "sprite": "pipe_body_horizontal_bottom"},
-        {"at": [32, 0], "sprite": "pipe_left_intersect_top"},
-        {"at": [32, 16], "sprite": "pipe_left_intersect_bottom"},
-        {"at": [48, 0], "sprite": "pipe_body_vertical_right"},
-        {"at": [48, 16], "sprite": "pipe_body_vertical_right"},
-        {"at": [32, -16], "sprite": "pipe_body_vertical_left"},
-        {"at": [48, -16], "sprite": "pipe_body_vertical_right"},
-        {"at": [32, -32], "sprite": "pipe_top_mouth_left"},
-        {"at": [48, -32], "sprite": "pipe_top_mouth_right"}
+        {
+          "at": [
+            0,
+            0
+          ],
+          "sprite": "pipe_left_mouth_top"
+        },
+        {
+          "at": [
+            0,
+            16
+          ],
+          "sprite": "pipe_left_mouth_bottom"
+        },
+        {
+          "at": [
+            16,
+            0
+          ],
+          "sprite": "pipe_body_horizontal_top"
+        },
+        {
+          "at": [
+            16,
+            16
+          ],
+          "sprite": "pipe_body_horizontal_bottom"
+        },
+        {
+          "at": [
+            32,
+            0
+          ],
+          "sprite": "pipe_left_intersect_top"
+        },
+        {
+          "at": [
+            32,
+            16
+          ],
+          "sprite": "pipe_left_intersect_bottom"
+        },
+        {
+          "at": [
+            48,
+            0
+          ],
+          "sprite": "pipe_body_vertical_right"
+        },
+        {
+          "at": [
+            48,
+            16
+          ],
+          "sprite": "pipe_body_vertical_right"
+        },
+        {
+          "at": [
+            32,
+            -16
+          ],
+          "sprite": "pipe_body_vertical_left"
+        },
+        {
+          "at": [
+            48,
+            -16
+          ],
+          "sprite": "pipe_body_vertical_right"
+        },
+        {
+          "at": [
+            32,
+            -32
+          ],
+          "sprite": "pipe_top_mouth_left"
+        },
+        {
+          "at": [
+            48,
+            -32
+          ],
+          "sprite": "pipe_top_mouth_right"
+        }
       ]
     },
     {
       "id": "1_2_2",
       "kind": "arrival",
-      "rect": [40, 272, 32, 16],
+      "rect": [
+        40,
+        272,
+        32,
+        16
+      ],
       "mouth": "bottom"
     },
     {
       "id": "1_2_3",
       "kind": "departure",
-      "rect": [1648, 400, 32, 48],
+      "rect": [
+        1648,
+        400,
+        32,
+        48
+      ],
       "mouth": "top",
       "exit": "1_2_6"
     },
     {
       "id": "1_2_4",
       "kind": "phony",
-      "rect": [1744, 384, 32, 64],
+      "rect": [
+        1744,
+        384,
+        32,
+        64
+      ],
       "mouth": "top"
     },
     {
       "id": "1_2_5",
       "kind": "arrival",
-      "rect": [1840, 416, 32, 32],
+      "rect": [
+        1840,
+        416,
+        32,
+        32
+      ],
       "mouth": "top"
     },
     {
       "id": "1_2_6",
       "kind": "arrival",
-      "rect": [1616, 512, 32, 16],
+      "rect": [
+        1616,
+        512,
+        32,
+        16
+      ],
       "mouth": "bottom"
     },
     {
       "id": "1_2_7",
       "kind": "departure",
-      "rect": [1808, 656, 16, 32],
+      "rect": [
+        1808,
+        656,
+        16,
+        32
+      ],
       "mouth": "left",
       "exit": "1_2_5",
       "tiles": [
-        {"at": [0, 0], "sprite": "pipe_left_mouth_top"},
-        {"at": [0, 16], "sprite": "pipe_left_mouth_bottom"},
-        {"at": [16, 0], "sprite": "pipe_body_horizontal_top"},
-        {"at": [16, 16], "sprite": "pipe_body_horizontal_bottom"},
-        {"at": [32, 0], "sprite": "pipe_left_intersect_top"},
-        {"at": [32, 16], "sprite": "pipe_left_intersect_bottom"},
-        {"at": [48, 0], "sprite": "pipe_body_vertical_right"},
-        {"at": [48, 16], "sprite": "pipe_body_vertical_right"},
-        {"at": [32, -16], "sprite": "pipe_body_vertical_left"},
-        {"at": [48, -16], "sprite": "pipe_body_vertical_right"},
-        {"at": [32, -32], "sprite": "pipe_body_vertical_left"},
-        {"at": [48, -32], "sprite": "pipe_body_vertical_right"},
-        {"at": [32, -48], "sprite": "pipe_body_vertical_left"},
-        {"at": [48, -48], "sprite": "pipe_body_vertical_right"},
-        {"at": [32, -64], "sprite": "pipe_body_vertical_left"},
-        {"at": [48, -64], "sprite": "pipe_body_vertical_right"},
-        {"at": [32, -80], "sprite": "pipe_body_vertical_left"},
-        {"at": [48, -80], "sprite": "pipe_body_vertical_right"},
-        {"at": [32, -96], "sprite": "pipe_body_vertical_left"},
-        {"at": [48, -96], "sprite": "pipe_body_vertical_right"},
-        {"at": [32, -112], "sprite": "pipe_body_vertical_left"},
-        {"at": [48, -112], "sprite": "pipe_body_vertical_right"},
-        {"at": [32, -128], "sprite": "pipe_body_vertical_left"},
-        {"at": [48, -128], "sprite": "pipe_body_vertical_right"},
-        {"at": [32, -144], "sprite": "pipe_body_vertical_left"},
-        {"at": [48, -144], "sprite": "pipe_body_vertical_right"}
+        {
+          "at": [
+            0,
+            0
+          ],
+          "sprite": "pipe_left_mouth_top"
+        },
+        {
+          "at": [
+            0,
+            16
+          ],
+          "sprite": "pipe_left_mouth_bottom"
+        },
+        {
+          "at": [
+            16,
+            0
+          ],
+          "sprite": "pipe_body_horizontal_top"
+        },
+        {
+          "at": [
+            16,
+            16
+          ],
+          "sprite": "pipe_body_horizontal_bottom"
+        },
+        {
+          "at": [
+            32,
+            0
+          ],
+          "sprite": "pipe_left_intersect_top"
+        },
+        {
+          "at": [
+            32,
+            16
+          ],
+          "sprite": "pipe_left_intersect_bottom"
+        },
+        {
+          "at": [
+            48,
+            0
+          ],
+          "sprite": "pipe_body_vertical_right"
+        },
+        {
+          "at": [
+            48,
+            16
+          ],
+          "sprite": "pipe_body_vertical_right"
+        },
+        {
+          "at": [
+            32,
+            -16
+          ],
+          "sprite": "pipe_body_vertical_left"
+        },
+        {
+          "at": [
+            48,
+            -16
+          ],
+          "sprite": "pipe_body_vertical_right"
+        },
+        {
+          "at": [
+            32,
+            -32
+          ],
+          "sprite": "pipe_body_vertical_left"
+        },
+        {
+          "at": [
+            48,
+            -32
+          ],
+          "sprite": "pipe_body_vertical_right"
+        },
+        {
+          "at": [
+            32,
+            -48
+          ],
+          "sprite": "pipe_body_vertical_left"
+        },
+        {
+          "at": [
+            48,
+            -48
+          ],
+          "sprite": "pipe_body_vertical_right"
+        },
+        {
+          "at": [
+            32,
+            -64
+          ],
+          "sprite": "pipe_body_vertical_left"
+        },
+        {
+          "at": [
+            48,
+            -64
+          ],
+          "sprite": "pipe_body_vertical_right"
+        },
+        {
+          "at": [
+            32,
+            -80
+          ],
+          "sprite": "pipe_body_vertical_left"
+        },
+        {
+          "at": [
+            48,
+            -80
+          ],
+          "sprite": "pipe_body_vertical_right"
+        },
+        {
+          "at": [
+            32,
+            -96
+          ],
+          "sprite": "pipe_body_vertical_left"
+        },
+        {
+          "at": [
+            48,
+            -96
+          ],
+          "sprite": "pipe_body_vertical_right"
+        },
+        {
+          "at": [
+            32,
+            -112
+          ],
+          "sprite": "pipe_body_vertical_left"
+        },
+        {
+          "at": [
+            48,
+            -112
+          ],
+          "sprite": "pipe_body_vertical_right"
+        },
+        {
+          "at": [
+            32,
+            -128
+          ],
+          "sprite": "pipe_body_vertical_left"
+        },
+        {
+          "at": [
+            48,
+            -128
+          ],
+          "sprite": "pipe_body_vertical_right"
+        },
+        {
+          "at": [
+            32,
+            -144
+          ],
+          "sprite": "pipe_body_vertical_left"
+        },
+        {
+          "at": [
+            48,
+            -144
+          ],
+          "sprite": "pipe_body_vertical_right"
+        }
       ]
     },
     {
       "id": "1_2_8",
       "kind": "departure",
-      "rect": [2656, 368, 16, 32],
+      "rect": [
+        2656,
+        368,
+        16,
+        32
+      ],
       "mouth": "left",
       "exit": "1_2_9",
       "tiles": [
-        {"at": [0, 0], "sprite": "pipe_left_mouth_top"},
-        {"at": [0, 16], "sprite": "pipe_left_mouth_bottom"},
-        {"at": [16, 0], "sprite": "pipe_body_horizontal_top"},
-        {"at": [16, 16], "sprite": "pipe_body_horizontal_bottom"},
-        {"at": [32, 0], "sprite": "pipe_left_intersect_top"},
-        {"at": [32, 16], "sprite": "pipe_left_intersect_bottom"},
-        {"at": [48, 0], "sprite": "pipe_body_vertical_right"},
-        {"at": [48, 16], "sprite": "pipe_body_vertical_right"},
-        {"at": [32, -16], "sprite": "pipe_body_vertical_left"},
-        {"at": [48, -16], "sprite": "pipe_body_vertical_right"},
-        {"at": [32, -32], "sprite": "pipe_body_vertical_left"},
-        {"at": [48, -32], "sprite": "pipe_body_vertical_right"},
-        {"at": [32, -48], "sprite": "pipe_body_vertical_left"},
-        {"at": [48, -48], "sprite": "pipe_body_vertical_right"},
-        {"at": [32, -64], "sprite": "pipe_body_vertical_left"},
-        {"at": [48, -64], "sprite": "pipe_body_vertical_right"},
-        {"at": [32, -80], "sprite": "pipe_body_vertical_left"},
-        {"at": [48, -80], "sprite": "pipe_body_vertical_right"},
-        {"at": [32, -96], "sprite": "pipe_body_vertical_left"},
-        {"at": [48, -96], "sprite": "pipe_body_vertical_right"}
+        {
+          "at": [
+            0,
+            0
+          ],
+          "sprite": "pipe_left_mouth_top"
+        },
+        {
+          "at": [
+            0,
+            16
+          ],
+          "sprite": "pipe_left_mouth_bottom"
+        },
+        {
+          "at": [
+            16,
+            0
+          ],
+          "sprite": "pipe_body_horizontal_top"
+        },
+        {
+          "at": [
+            16,
+            16
+          ],
+          "sprite": "pipe_body_horizontal_bottom"
+        },
+        {
+          "at": [
+            32,
+            0
+          ],
+          "sprite": "pipe_left_intersect_top"
+        },
+        {
+          "at": [
+            32,
+            16
+          ],
+          "sprite": "pipe_left_intersect_bottom"
+        },
+        {
+          "at": [
+            48,
+            0
+          ],
+          "sprite": "pipe_body_vertical_right"
+        },
+        {
+          "at": [
+            48,
+            16
+          ],
+          "sprite": "pipe_body_vertical_right"
+        },
+        {
+          "at": [
+            32,
+            -16
+          ],
+          "sprite": "pipe_body_vertical_left"
+        },
+        {
+          "at": [
+            48,
+            -16
+          ],
+          "sprite": "pipe_body_vertical_right"
+        },
+        {
+          "at": [
+            32,
+            -32
+          ],
+          "sprite": "pipe_body_vertical_left"
+        },
+        {
+          "at": [
+            48,
+            -32
+          ],
+          "sprite": "pipe_body_vertical_right"
+        },
+        {
+          "at": [
+            32,
+            -48
+          ],
+          "sprite": "pipe_body_vertical_left"
+        },
+        {
+          "at": [
+            48,
+            -48
+          ],
+          "sprite": "pipe_body_vertical_right"
+        },
+        {
+          "at": [
+            32,
+            -64
+          ],
+          "sprite": "pipe_body_vertical_left"
+        },
+        {
+          "at": [
+            48,
+            -64
+          ],
+          "sprite": "pipe_body_vertical_right"
+        },
+        {
+          "at": [
+            32,
+            -80
+          ],
+          "sprite": "pipe_body_vertical_left"
+        },
+        {
+          "at": [
+            48,
+            -80
+          ],
+          "sprite": "pipe_body_vertical_right"
+        },
+        {
+          "at": [
+            32,
+            -96
+          ],
+          "sprite": "pipe_body_vertical_left"
+        },
+        {
+          "at": [
+            48,
+            -96
+          ],
+          "sprite": "pipe_body_vertical_right"
+        }
       ]
     },
     {
       "id": "1_2_9",
       "kind": "arrival",
-      "rect": [2448, 176, 32, 32],
+      "rect": [
+        2448,
+        176,
+        32,
+        32
+      ],
       "mouth": "top"
     },
     {
       "id": "1_2_10",
       "kind": "phony",
-      "rect": [2849, 400, 32, 48],
+      "rect": [
+        2849,
+        400,
+        32,
+        48
+      ],
       "mouth": "top",
       "exit": "4_1_1"
     },
     {
       "id": "1_2_11",
       "kind": "phony",
-      "rect": [2912, 400, 32, 48],
+      "rect": [
+        2912,
+        400,
+        32,
+        48
+      ],
       "mouth": "top",
       "exit": "3_1_1"
     },
     {
       "id": "1_2_12",
       "kind": "phony",
-      "rect": [2976, 400, 32, 48],
+      "rect": [
+        2976,
+        400,
+        32,
+        48
+      ],
       "mouth": "top",
       "exit": "2_1_1"
     }

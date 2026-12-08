@@ -23,6 +23,9 @@ typedef struct enemy{
     uint16_t freeze_ticks;
     float attack_interval;
     float attack_remaining;
+    float pipe_time;
+    float pipe_home_y;
+    int8_t pipe_direction;
     bool active;           /* dormant until it first comes on screen */
 } enemy;
 
@@ -55,6 +58,8 @@ struct enemy_stats *enemy_get_stats(struct enemy *e);
 void enemy_init(struct enemy *e, enemy_type type, struct object *obj,
                 struct physics *phys, struct enemy_stats *stats);
 void enemy_update(struct enemy *e, const LevelDefinition *level, float delta_time);
+void enemy_update_pico(enemy *e, const object *player, float delta_time);
+bool enemy_hitbox(const enemy *e, object *visible);
 
 /* Sets an enemy up from one spawn entry in the level data. It starts dormant. */
 void enemy_spawn(struct enemy *e, struct object *obj, struct physics *phys,
@@ -70,6 +75,7 @@ EnemyContact enemy_check_player(const struct enemy *e, const struct object *play
 
 /* (Re)creates every enemy listed in the level. Call on every level load. */
 void enemy_group_spawn(enemy_group *group, const LevelDefinition *level);
+void enemy_retract_from_pipe(enemy_group *group, const LevelSolid *pipe, PipeMouth mouth);
 
 /* Wakes enemies that are on screen and moves every awake, living enemy. */
 void enemy_group_update(enemy_group *group, const LevelDefinition *level,

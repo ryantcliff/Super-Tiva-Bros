@@ -4,6 +4,8 @@ from .render import RenderObject
 import json
 from pathlib import Path
 
+import pygame
+
 class Tile:
 	def __init__(self, image_name, x, y):
 		self.image_name = image_name
@@ -31,8 +33,10 @@ SPRITE_TYPES = {
 	"ground": ("block_sprites", 0),
 	"question_block": ("block_sprites", 2),
 	"chiseled_block": ("block_sprites", 3),
+	"underground_chiseled_block": ("block_sprites", 3),
 	"underground_block": ("block_sprites", 6),
 	"underground_brick": ("block_sprites", 5),
+	"empty_block": ("block_sprites", 7),
 	"pipe_body_vertical_left": ("pipe_sprites", 0),
 	"pipe_body_vertical_right": ("pipe_sprites", 1),
 	"pipe_top_mouth_left": ("pipe_sprites", 2),
@@ -50,6 +54,22 @@ SPRITE_TYPES = {
 	"pipe_right_mouth_bottom": ("pipe_sprites", 14),
 	"pipe_right_mouth_top": ("pipe_sprites", 15)
 }
+
+REWARD_BLOCK_SPRITES = {"question": "question_block", "brick": "brick", "hidden": "empty_block"}
+
+
+def reward_block_sprite(block):
+	return block.get("sprite", REWARD_BLOCK_SPRITES[block["kind"]])
+
+
+def underground_palette(surface):
+	"""Use the highlight and face colors of the existing underground ground tile."""
+	result = surface.copy()
+	with pygame.PixelArray(result) as pixels:
+		pixels.replace((252, 188, 176, 255), (156, 252, 240, 255))
+		pixels.replace((200, 76, 12, 255), (0, 128, 136, 255))
+	return result
+
 
 def load_level(level_id):
 	for path in sorted(LEVELS_DIR.glob("*.json")):
@@ -84,6 +104,9 @@ def add_level_tiles(renderer, level):
 					layer=2
 				)
 				block.set_sprite(sprite_frame)
+				if sprite_name == "underground_chiseled_block":
+					block_sprite = block.get_sprite()
+					block_sprite.image = underground_palette(block_sprite.image)
 				renderer.add_object(block)
 
 
@@ -99,3 +122,13 @@ def add_custom_pipe_tiles(renderer, pipe):
 			}
 		)
 	add_level_tiles(renderer, {"solids": tiles})
+
+
+def vertical_pipe_tiles(pipe):
+	x, y, _, height = pipe["rect"]
+	mouth = pipe["mouth"]
+	mouth_y = y if mouth == "top" else y + height - TILE_SIZE
+	for tile_y in range(y, y + height, TILE_SIZE):
+		prefix = f"pipe_{mouth}_mouth" if tile_y == mouth_y else "pipe_body_vertical"
+		for column, side in enumerate(("left", "right")):
+			yield {"rect": [x + column * TILE_SIZE, tile_y, TILE_SIZE, TILE_SIZE], "sprite": f"{prefix}_{side}"}

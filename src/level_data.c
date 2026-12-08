@@ -106,9 +106,171 @@ static const LevelSolid level_0_solids[] = {
 };
 
 static const LevelSolid level_1_solids[] = {
-    {0, 208, 384, 32},
-    {2400, 208, 672, 32},
+    {0, 208, 384, 16},
+    {2400, 208, 672, 16},
+    {0, 448, 1280, 16},
+    {1328, 448, 592, 16},
+    {1600, 688, 272, 16},
+    {1952, 448, 32, 16},
+    {2016, 448, 192, 16},
+    {2320, 448, 128, 16},
+    {2560, 448, 512, 16},
     {0, 272, 16, 176},
+    {96, 272, 1328, 16},
+    {1440, 272, 768, 16},
+    {864, 278, 32, 32},
+    {928, 288, 96, 32},
+    {1056, 288, 64, 32},
+    {1216, 288, 64, 32},
+    {624, 352, 16, 48},
+    {640, 384, 32, 16},
+    {656, 352, 16, 32},
+    {672, 352, 48, 16},
+    {704, 368, 16, 32},
+    {720, 384, 32, 16},
+    {736, 368, 16, 16},
+    {832, 320, 32, 80},
+    {864, 384, 32, 48},
+    {928, 384, 96, 16},
+    {992, 320, 32, 64},
+    {1072, 320, 16, 80},
+    {1088, 384, 32, 16},
+    {272, 432, 16, 16},
+    {304, 432, 16, 16},
+    {304, 416, 16, 16},
+    {336, 432, 16, 16},
+    {336, 416, 16, 16},
+    {336, 400, 16, 16},
+    {368, 432, 16, 16},
+    {368, 416, 16, 16},
+    {368, 400, 16, 16},
+    {368, 384, 16, 16},
+    {400, 432, 16, 16},
+    {400, 416, 16, 16},
+    {400, 400, 16, 16},
+    {400, 384, 16, 16},
+    {432, 432, 16, 16},
+    {432, 416, 16, 16},
+    {432, 400, 16, 16},
+    {496, 432, 16, 16},
+    {496, 416, 16, 16},
+    {496, 400, 16, 16},
+    {528, 432, 16, 16},
+    {528, 416, 16, 16},
+    {1152, 384, 16, 16},
+    {1168, 384, 16, 16},
+    {1152, 368, 16, 16},
+    {1152, 352, 16, 16},
+    {1168, 352, 16, 16},
+    {1152, 320, 16, 16},
+    {1168, 320, 16, 16},
+    {1168, 336, 16, 16},
+    {1152, 336, 16, 16},
+    {1216, 384, 16, 16},
+    {1232, 384, 16, 16},
+    {1248, 384, 16, 16},
+    {1264, 384, 16, 16},
+    {1344, 368, 16, 16},
+    {1344, 352, 16, 16},
+    {1360, 368, 16, 16},
+    {1376, 368, 16, 16},
+    {1392, 368, 16, 16},
+    {1408, 368, 16, 16},
+    {1424, 368, 16, 16},
+    {1424, 352, 16, 16},
+    {1360, 352, 16, 16},
+    {1376, 352, 16, 16},
+    {1392, 352, 16, 16},
+    {1408, 352, 16, 16},
+    {1600, 512, 16, 16},
+    {1600, 672, 16, 16},
+    {1600, 656, 16, 16},
+    {1600, 640, 16, 16},
+    {1600, 624, 16, 16},
+    {1600, 608, 16, 16},
+    {1600, 592, 16, 16},
+    {1600, 576, 16, 16},
+    {1600, 560, 16, 16},
+    {1600, 544, 16, 16},
+    {1600, 528, 16, 16},
+    {1824, 640, 16, 16},
+    {1824, 624, 16, 16},
+    {1824, 608, 16, 16},
+    {1824, 592, 16, 16},
+    {1824, 576, 16, 16},
+    {1824, 560, 16, 16},
+    {1824, 544, 16, 16},
+    {1824, 528, 16, 16},
+    {1824, 512, 16, 16},
+    {1808, 512, 16, 16},
+    {1792, 512, 16, 16},
+    {1776, 512, 16, 16},
+    {1760, 512, 16, 16},
+    {1744, 512, 16, 16},
+    {1728, 512, 16, 16},
+    {1712, 512, 16, 16},
+    {1696, 512, 16, 16},
+    {1680, 512, 16, 16},
+    {1664, 512, 16, 16},
+    {1648, 512, 16, 16},
+    {1648, 528, 16, 16},
+    {1648, 544, 16, 16},
+    {1648, 560, 16, 16},
+    {1808, 640, 16, 16},
+    {1808, 624, 16, 16},
+    {1648, 624, 16, 16},
+    {1664, 624, 16, 16},
+    {1680, 624, 16, 16},
+    {1696, 624, 16, 16},
+    {1712, 624, 16, 16},
+    {1728, 624, 16, 16},
+    {1744, 624, 16, 16},
+    {1760, 624, 16, 16},
+    {1776, 624, 16, 16},
+    {1808, 608, 16, 16},
+    {1808, 592, 16, 16},
+    {1808, 576, 16, 16},
+    {1808, 560, 16, 16},
+    {1808, 544, 16, 16},
+    {1808, 528, 16, 16},
+    {1664, 560, 16, 16},
+    {1680, 560, 16, 16},
+    {1696, 560, 16, 16},
+    {1712, 560, 16, 16},
+    {1728, 560, 16, 16},
+    {1744, 560, 16, 16},
+    {1760, 560, 16, 16},
+    {1776, 560, 16, 16},
+    {1792, 560, 16, 16},
+    {1792, 544, 16, 16},
+    {1792, 528, 16, 16},
+    {1776, 528, 16, 16},
+    {1760, 528, 16, 16},
+    {1744, 528, 16, 16},
+    {1728, 528, 16, 16},
+    {1712, 528, 16, 16},
+    {1696, 528, 16, 16},
+    {1680, 528, 16, 16},
+    {1664, 528, 16, 16},
+    {1664, 544, 16, 16},
+    {1680, 544, 16, 16},
+    {1696, 544, 16, 16},
+    {1712, 544, 16, 16},
+    {1728, 544, 16, 16},
+    {1744, 544, 16, 16},
+    {1760, 544, 16, 16},
+    {1776, 544, 16, 16},
+    {160, 384, 16, 16},
+    {176, 384, 16, 16},
+    {192, 384, 16, 16},
+    {208, 384, 16, 16},
+    {224, 384, 16, 16},
+    {464, 368, 16, 16},
+    {736, 352, 16, 16},
+    {1104, 368, 16, 16},
+    {1168, 368, 16, 16},
+    {1424, 272, 16, 16},
+    {1792, 624, 16, 16},
     {160, 176, 16, 16},
     {160, 192, 16, 16},
     {176, 176, 16, 16},
@@ -200,24 +362,78 @@ static const LevelItem level_0_items[] = {
     {ITEM_TYPE_LED, {2512, 319, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
 };
 
+static const LevelItem level_1_items[] = {
+    {ITEM_TYPE_LED, {640, 368, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {720, 368, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {656, 320, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {672, 320, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {688, 320, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {704, 320, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {928, 368, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {944, 368, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {960, 368, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {976, 368, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1088, 368, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1344, 320, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1360, 320, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1376, 320, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1392, 320, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1408, 320, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1424, 320, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1664, 608, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1680, 608, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1696, 608, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1712, 608, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1728, 608, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1744, 608, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1760, 608, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1776, 608, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1648, 672, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1664, 672, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1680, 672, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1696, 672, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1712, 672, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1728, 672, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1744, 672, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1760, 672, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+    {ITEM_TYPE_LED, {1776, 672, 16, 16}, ITEM_EFFECT_INCREMENT_COUNTER, ITEM_COUNTER_LEDS, 1u, 200u},
+};
+
 static const LevelEnemy level_0_enemies[] = {
-    {0u, 352, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u},  /* arduino */
-    {0u, 640, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u},  /* arduino */
-    {0u, 816, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u},  /* arduino */
-    {0u, 840, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u},  /* arduino */
-    {0u, 1280, 64, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u},  /* arduino */
-    {0u, 1312, 64, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u},  /* arduino */
-    {0u, 1552, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u},  /* arduino */
-    {0u, 1576, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u},  /* arduino */
-    {2u, 1712, 191, 16u, 16u, 30.0f, 400.0f, 400u, 2u, 1u, 3000u},  /* stm */
-    {0u, 1824, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u},  /* arduino */
-    {0u, 1848, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u},  /* arduino */
-    {0u, 1984, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u},  /* arduino */
-    {0u, 2008, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u},  /* arduino */
-    {0u, 2048, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u},  /* arduino */
-    {0u, 2072, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u},  /* arduino */
-    {0u, 2784, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u},  /* arduino */
-    {0u, 2808, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u},  /* arduino */
+    {0u, 352, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 640, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 816, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 840, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 1280, 64, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 1312, 64, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 1552, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 1576, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {2u, 1712, 191, 16u, 16u, 30.0f, 400.0f, 400u, 2u, 1u, 3000u, 0},  /* stm */
+    {0u, 1824, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 1848, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 1984, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 2008, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 2048, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 2072, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 2784, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 2808, 191, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+};
+
+static const LevelEnemy level_1_enemies[] = {
+    {0u, 256, 432, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 272, 416, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 464, 432, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {2u, 704, 432, 16u, 16u, 30.0f, 400.0f, 400u, 2u, 1u, 3000u, 0},  /* stm */
+    {2u, 736, 432, 16u, 16u, 30.0f, 400.0f, 400u, 2u, 1u, 3000u, 0},  /* stm */
+    {2u, 944, 432, 16u, 16u, 30.0f, 400.0f, 400u, 2u, 1u, 3000u, 0},  /* stm */
+    {0u, 992, 432, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 1024, 432, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 1168, 304, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 1216, 368, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 1248, 368, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 1632, 432, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 1600, 432, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
+    {0u, 1568, 432, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
 };
 
 static const LevelPipeLink level_0_pipe_links[] = {
@@ -251,9 +467,23 @@ static const LevelRewardBlock level_0_led_blocks[] = {
     {{1616, 143, 16, 16}, ITEM_TYPE_RGB_LED, 0},
 };
 
+static const LevelRewardBlock level_1_led_blocks[] = {
+    {{160, 384, 16, 16}, ITEM_TYPE_BATTERY, 0},
+    {{176, 384, 16, 16}, ITEM_TYPE_LED, 0},
+    {{192, 384, 16, 16}, ITEM_TYPE_LED, 0},
+    {{208, 384, 16, 16}, ITEM_TYPE_LED, 0},
+    {{224, 384, 16, 16}, ITEM_TYPE_LED, 0},
+    {{464, 368, 16, 16}, ITEM_TYPE_LED, 0},
+    {{736, 352, 16, 16}, ITEM_TYPE_RGB_LED, 0},
+    {{1104, 368, 16, 16}, ITEM_TYPE_BATTERY, 0},
+    {{1168, 368, 16, 16}, ITEM_TYPE_LED, 0},
+    {{1424, 272, 16, 16}, ITEM_TYPE_STATIC_SHIELD, 0},
+    {{1792, 624, 16, 16}, ITEM_TYPE_LED, 0},
+};
+
 static const LevelDefinition levels[] = {
     {LEVEL_ID_START, 3376, 479, 42.0f, 191.0f, level_0_solids, ARRAY_COUNT(level_0_solids), {3172, 39, 8, 152}, 1u, {3257, 176, 30, 31}, level_0_items, ARRAY_COUNT(level_0_items), level_0_enemies, ARRAY_COUNT(level_0_enemies), level_0_pipe_links, ARRAY_COUNT(level_0_pipe_links), level_0_led_blocks, ARRAY_COUNT(level_0_led_blocks)},
-    {LEVEL_ID_SECOND, 3072, 720, 32.0f, 191.0f, level_1_solids, ARRAY_COUNT(level_1_solids), {2756, 40, 8, 152}, 1u, {2840, 176, 30, 31}, NULL, 0u, NULL, 0u, level_1_pipe_links, ARRAY_COUNT(level_1_pipe_links), NULL, 0u},
+    {LEVEL_ID_SECOND, 3072, 720, 32.0f, 191.0f, level_1_solids, ARRAY_COUNT(level_1_solids), {2756, 40, 8, 152}, 1u, {2840, 176, 30, 31}, level_1_items, ARRAY_COUNT(level_1_items), level_1_enemies, ARRAY_COUNT(level_1_enemies), level_1_pipe_links, ARRAY_COUNT(level_1_pipe_links), level_1_led_blocks, ARRAY_COUNT(level_1_led_blocks)},
     {LEVEL_ID_THIRD, 2816, 240, 32.0f, 191.0f, NULL, 0u, {2436, 40, 8, 152}, 1u, {2537, 176, 30, 31}, NULL, 0u, NULL, 0u, NULL, 0u, NULL, 0u},
 };
 

@@ -12,11 +12,15 @@ from .render import Render, RenderObject
 from .tiva_game_state import TivaGameStateReader
 from .player_view import select_player_sprite
 from .enemy_view import select_enemy_sprite, has_dead_frame, SQUASH_FRAMES
-from .level import load_level, add_level_tiles, add_custom_pipe_tiles
+from .level import (
+	SPRITE_TYPES, add_custom_pipe_tiles, add_level_tiles, load_level,
+	reward_block_sprite, underground_palette, vertical_pipe_tiles,
+)
 from .game_protocol import MAX_ITEMS
 
 ASSET_DIR = Path(__file__).resolve().parent / "assets"
 CONFIG_DIR = ASSET_DIR.parent.parent / "config"
+EMPTY_BLOCK_FRAME = SPRITE_TYPES["empty_block"][1]
 
 MUSIC_LIBRARY = {
 	path.relative_to(ASSET_DIR).as_posix(): path
@@ -101,7 +105,11 @@ def build_level_scene(renderer, level_id, tivo):
 
 		x, y, _, _ = block["rect"]
 		block_object = RenderObject("block_sprites", x, y, layer=2)
-		initial_frame = {"question": 2, "brick": 1, "hidden": 7}[kind]
+		sprite_name = reward_block_sprite(block)
+		initial_frame = SPRITE_TYPES[sprite_name][1]
+		if sprite_name == "underground_brick":
+			empty_sprite = block_object.sprites[EMPTY_BLOCK_FRAME]
+			empty_sprite.image = underground_palette(empty_sprite.image)
 		block_object.set_sprite(initial_frame)
 		block_object.visible = kind != "hidden"
 		renderer.add_object(block_object)
@@ -125,23 +133,8 @@ def build_level_scene(renderer, level_id, tivo):
 					renderer.add_object(tile)
 			continue
 
-		if pipe.get("mouth") != "top":
-			continue
-		x, y, _, height = pipe["rect"]
-		tiles = [
-			{"rect": [x, y, 16, 16], "sprite": "pipe_top_mouth_left"},
-			{"rect": [x + 16, y, 16, 16], "sprite": "pipe_top_mouth_right"},
-			]
-		
-		for tile_y in range(y + 16, y + height, 16):
-			tiles.extend(
-				[
-					{"rect": [x, tile_y, 16, 16], "sprite": "pipe_body_vertical_left"},
-					{"rect": [x + 16, tile_y, 16, 16], "sprite": "pipe_body_vertical_right"},
-					]
-					)
-		
-		add_level_tiles(renderer, {"solids": tiles})
+		if pipe.get("mouth") in ("top", "bottom"):
+			add_level_tiles(renderer, {"solids": vertical_pipe_tiles(pipe)})
 
 
 	flag = None
@@ -194,14 +187,31 @@ def build_level_scene(renderer, level_id, tivo):
 	# One sprite per enemy, in the same order as the level JSON, which is the
 	# same order as the enemy slots in the snapshot.
 	enemy_objects = []
+	pipes_by_id = {pipe["id"]: pipe for pipe in level.get("pipes", [])}
 	for spawn in level.get("enemies", []):
 		enemy_def = ENEMY_TYPES[spawn["type"]]
+		pipe_mouth = None
+		x, y = spawn.get("x", 0), spawn.get("y", 0)
+		if spawn["type"] == "pico":
+			pipe = pipes_by_id[spawn["pipe"]]
+			x, y, width, height = pipe["rect"]
+			hit_width, hit_height = enemy_def["hitbox"]
+			x += (width - hit_width) // 2
+			bottom = pipe["mouth"] == "bottom"
+			pipe_mouth = (y + height if bottom else y, bottom)
+			if bottom:
+				y += height - hit_height
 		enemy_object = RenderObject(
-			enemy_def["sprite"]["folder"], spawn["x"], spawn["y"], layer=2
+			enemy_def["sprite"]["folder"], x, y, layer=2
 		)
 		enemy_object.set_sprite(enemy_def["animations"]["idle"][0])
+		if pipe_mouth is not None:
+			enemy_object.visible = False
+			if pipe_mouth[1]:
+				for frame in enemy_object.sprites:
+					frame.image = pygame.transform.flip(frame.image, False, True)
 		renderer.add_object(enemy_object)
-		enemy_objects.append((enemy_object, enemy_def))
+		enemy_objects.append((enemy_object, enemy_def, pipe_mouth))
 
 	renderer.add_object(tivo)
 	return item_objects, enemy_objects, flag, flag_top, flag_travel, led_block_objects
@@ -210,7 +220,7 @@ def build_level_scene(renderer, level_id, tivo):
 def update_enemy_objects(enemy_objects, snapshot, squash_timers):
 	"""Moves and animates every enemy sprite from the latest snapshot. A
 	defeated enemy shows its "dead" frame for a moment, then disappears."""
-	for i, (enemy_object, enemy_def) in enumerate(enemy_objects):
+	for i, (enemy_object, enemy_def, pipe_mouth) in enumerate(enemy_objects):
 		if i >= len(snapshot.enemies):
 			enemy_object.visible = False
 			continue
@@ -226,6 +236,17 @@ def update_enemy_objects(enemy_objects, snapshot, squash_timers):
 			enemy_object.visible = True
 		else:
 			enemy_object.visible = False
+
+		if pipe_mouth is not None and enemy_object.visible:
+			mouth_y, bottom = pipe_mouth
+			area = enemy_object.get_sprite().image.get_rect()
+			if bottom:
+				area.y = min(area.height, max(0, mouth_y - state.y))
+				area.height -= area.y
+			else:
+				area.height = min(area.height, max(0, mouth_y - state.y))
+			enemy_object.source_rect = area
+			enemy_object.visible = area.height > 0
 
 
 def main(argv=None) -> int:
@@ -383,8 +404,8 @@ def main(argv=None) -> int:
 				for i, (block_object, initial_frame, pop) in enumerate(led_block_objects):
 					bit = MAX_ITEMS + i
 					used = snapshot.collected_items[bit // 8] & (1 << (bit % 8))
-					block_object.set_sprite(7 if used else initial_frame)
-					block_object.visible = initial_frame != 7 or bool(used)
+					block_object.set_sprite(EMPTY_BLOCK_FRAME if used else initial_frame)
+					block_object.visible = initial_frame != EMPTY_BLOCK_FRAME or bool(used)
 					# animate reward
 					ticks = snapshot.led_pop_ticks[i]
 					pop.visible = ticks > 0

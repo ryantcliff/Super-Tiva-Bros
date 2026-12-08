@@ -110,6 +110,24 @@
             },
             "drops": [],
             "respawns": false
+        },
+        "pico": {
+            "id": 3,
+            "sprite": {"folder": "pico_sprites", "frame": 0},
+            "animations": {"idle": [0]},
+            "hitbox": [16, 16],
+            "health": 1,
+            "contact_damage": 1,
+            "defeat_points": 200,
+            "movement": {"behavior": "pipe", "speed": 0, "gravity": 0, "turn_at_edges": false},
+            "combat": {
+                "stompable": false,
+                "stomp_bounce": {"enabled": false, "strength": 0},
+                "vulnerable_to_projectiles": true
+            },
+            "attack": {"projectile": null, "interval_ms": 0},
+            "drops": [],
+            "respawns": false
         }
     }
 }

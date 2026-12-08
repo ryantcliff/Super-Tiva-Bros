@@ -75,7 +75,9 @@ typedef struct {
     uint16_t points;
    uint8_t health;
    uint8_t vulnerable_to_projectiles;
-   uint16_t attack_interval_ms;} LevelEnemy;
+   uint16_t attack_interval_ms;
+   int8_t pipe_direction; /* -1 up, 1 down, 0 normal enemy */
+} LevelEnemy;
 
 typedef struct {
     LevelID id;
@@ -101,8 +103,8 @@ typedef struct {
 const LevelDefinition *level_get(LevelID id);
 const LevelDefinition *level_get_next(LevelID id);
 
-#define LEVEL_MAX_SOLIDS 99
+#define LEVEL_MAX_SOLIDS 232
 #define LEVEL_MAX_LED_BLOCKS 16
-#define LEVEL_MAX_ITEMS 19
+#define LEVEL_MAX_ITEMS 34
 #define LEVEL_MAX_ENEMIES 17
 #endif

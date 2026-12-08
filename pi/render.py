@@ -22,6 +22,7 @@ class RenderObject:
 		self.sprites = []
 		self.current_sprite = 0
 		self.visible = True
+		self.source_rect = None
 
 		object_dir = ASSET_DIR / name
 		for sprite_file in sorted(object_dir.iterdir()):
@@ -102,10 +103,11 @@ class Render:
 					game_object.y
 				)
 			)
-			self.screen.blit(
-				sprite.image,
-				(screen_x, screen_y)
-			)
+			area = game_object.source_rect
+			if area is not None:
+				screen_x += area.x
+				screen_y += area.y
+			self.screen.blit(sprite.image, (screen_x, screen_y), area)
 		for message, x in (
 			(f"LEDs: {led_count}", 5),
 			(f"Score: {score}", 95),

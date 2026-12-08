@@ -233,6 +233,8 @@ static void exit_pipe(
 	}
 	player_object->x = exit_x;
 	player_object->y = exit_y;
+	enemy_retract_from_pipe(&level_enemies, &link->entrance, link->entrance_mouth);
+	enemy_retract_from_pipe(&level_enemies, &link->exit, link->exit_mouth);
 	is_underground = exit_y >= SCREEN_HEIGHT;
 	physics_set_velocity(player_physics, 0.0f, 0.0f);
 	player_entity->grounded = false;
@@ -792,6 +794,9 @@ void main(void){
 
 				for(size_t i = 0; i < level_enemies.count; i++){
 					enemy *foe = &level_enemies.enemies[i];
+					if(foe->pipe_direction != 0){
+						enemy_update_pico(foe, &player_object, FIXED_DELTA_TIME);
+					}
 
 					if(foe->type == ENEMY_TYPE_STM && foe->active &&
 						foe->stats->isAlive && foe->attack_interval > 0.0f && foe->freeze_ticks == 0u){
@@ -815,9 +820,11 @@ void main(void){
 						player_physics.velocity_y
 					);
 
-					if(one_shot_ticks > 0u && foe->stats->isAlive && foe->vulnerable_to_projectiles){
+					object foe_hitbox;
+					if(one_shot_ticks > 0u && foe->stats->isAlive && foe->vulnerable_to_projectiles &&
+						enemy_hitbox(foe, &foe_hitbox)){
 						collision shot_contact;
-						collision_init(&shot_contact, &one_shot_body, foe->object);
+						collision_init(&shot_contact, &one_shot_body, &foe_hitbox);
 						if(collision_check(&shot_contact)){
 							if(one_shot_is_zero){
 								if(foe->active && !zero_shot_hit[i]){

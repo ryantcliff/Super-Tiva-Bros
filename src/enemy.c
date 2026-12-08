@@ -6,6 +6,10 @@
 #define ENEMY_DEFAULT_STOMP_BOUNCE  400.0f
 #define ENEMY_WAKE_MARGIN           16.0f   /* wake up just before scrolling into view */
 #define ENEMY_STOMP_TOLERANCE       4.0f    /* px of slack on "feet above its top" */
+#define PICO_HIDDEN_SECONDS         1.2f
+#define PICO_TRAVEL_SECONDS         0.4f
+#define PICO_EXTENDED_SECONDS       1.1f
+#define PICO_PLAYER_CLEARANCE       24.0f
 
 void enemy_set_type(struct enemy *e, enemy_type type){
     e->type = type;
@@ -57,11 +61,14 @@ void enemy_init(struct enemy *e, enemy_type type, struct object *obj,
     e->freeze_ticks = 0u;
     e->attack_interval = 0.0f;
     e->attack_remaining = 0.0f;
+    e->pipe_time = 0.0f;
+    e->pipe_home_y = obj->y;
+    e->pipe_direction = 0;
     e->active = true;
 }
 
 void enemy_update(struct enemy *e, const LevelDefinition *level, float delta_time){
-    if (!e->active || !e->stats->isAlive){
+    if (!e->active || !e->stats->isAlive || e->pipe_direction != 0){
         return;
     }
     if(e->freeze_ticks > 0u){
@@ -129,7 +136,87 @@ void enemy_spawn(struct enemy *e, struct object *obj, struct physics *phys,
     e->vulnerable_to_projectiles = spawn->vulnerable_to_projectiles != 0u;
     e->attack_interval = spawn->attack_interval_ms / 1000.0f;
     e->attack_remaining = e->attack_interval;
+    e->pipe_direction = spawn->pipe_direction;
     e->active = false;
+}
+
+static float pico_mouth_y(const enemy *e){
+    return e->pipe_home_y + (e->pipe_direction > 0 ? e->object->height : 0);
+}
+
+static void retract_pico(enemy *e){
+    e->pipe_time = 0.0f;
+    e->object->y = e->pipe_home_y;
+}
+
+void enemy_update_pico(enemy *e, const object *player, float delta_time){
+    if(!e->active || !e->stats->isAlive){
+        return;
+    }
+    if(e->freeze_ticks > 0u){
+        --e->freeze_ticks;
+        return;
+    }
+
+    float mouth_y = pico_mouth_y(e);
+    if(e->pipe_time < PICO_HIDDEN_SECONDS &&
+        player->x < e->object->x + e->object->width + PICO_PLAYER_CLEARANCE &&
+        player->x + player->width > e->object->x - PICO_PLAYER_CLEARANCE &&
+        player->y < mouth_y + PICO_PLAYER_CLEARANCE &&
+        player->y + player->height > mouth_y - PICO_PLAYER_CLEARANCE){
+        retract_pico(e);
+        return;
+    }
+
+    e->pipe_time += delta_time;
+    float elapsed = e->pipe_time - PICO_HIDDEN_SECONDS;
+    float retract_at = PICO_TRAVEL_SECONDS + PICO_EXTENDED_SECONDS;
+    if(elapsed >= retract_at + PICO_TRAVEL_SECONDS){
+        retract_pico(e);
+        return;
+    }
+    float exposure = 0.0f;
+    if(elapsed >= retract_at){
+        exposure = 1.0f - (elapsed - retract_at) / PICO_TRAVEL_SECONDS;
+    }
+    else if(elapsed >= PICO_TRAVEL_SECONDS){
+        exposure = 1.0f;
+    }
+    else if(elapsed > 0.0f){
+        exposure = elapsed / PICO_TRAVEL_SECONDS;
+    }
+    e->object->y = e->pipe_home_y + e->pipe_direction * e->object->height * exposure;
+}
+
+void enemy_retract_from_pipe(enemy_group *group, const LevelSolid *pipe, PipeMouth mouth){
+    if(mouth != PIPE_MOUTH_TOP && mouth != PIPE_MOUTH_BOTTOM){
+        return;
+    }
+    int8_t direction = mouth == PIPE_MOUTH_TOP ? -1 : 1;
+    float mouth_y = pipe->y + (direction > 0 ? pipe->height : 0);
+    for(size_t i = 0; i < group->count; i++){
+        enemy *e = &group->enemies[i];
+        if(e->pipe_direction == direction && pico_mouth_y(e) == mouth_y &&
+            e->object->x >= pipe->x && e->object->x + e->object->width <= pipe->x + pipe->width){
+            retract_pico(e);
+        }
+    }
+}
+
+bool enemy_hitbox(const enemy *e, object *visible){
+    *visible = *e->object;
+    if(e->pipe_direction == 0){
+        return true;
+    }
+    /* Use the same pixel coordinates that are sent to the Pi for clipping. */
+    int y = (int)e->object->y;
+    int exposed = (y - (int)e->pipe_home_y) * e->pipe_direction;
+    if(exposed <= 0){
+        return false;
+    }
+    visible->y = e->pipe_direction < 0 ? (float)y : pico_mouth_y(e);
+    visible->height = exposed;
+    return true;
 }
 
 void enemy_activate_if_visible(struct enemy *e, float view_left, float view_right){
@@ -145,14 +232,17 @@ void enemy_activate_if_visible(struct enemy *e, float view_left, float view_righ
 
 EnemyContact enemy_check_player(const struct enemy *e, const struct object *player,
                                 float player_prev_bottom, float player_velocity_y){
-    const struct object *body;
+    object visible;
     bool overlapping;
 
     if (e == NULL || player == NULL || !e->active || !e->stats->isAlive){
         return ENEMY_CONTACT_NONE;
     }
 
-    body = e->object;
+    if(!enemy_hitbox(e, &visible)){
+        return ENEMY_CONTACT_NONE;
+    }
+    const object *body = &visible;
     overlapping =
         player->x < body->x + (float)body->width &&
         body->x < player->x + (float)player->width &&
@@ -165,7 +255,7 @@ EnemyContact enemy_check_player(const struct enemy *e, const struct object *play
 
     /* Use where his feet WERE: after one tick of falling they're already a few
      * pixels inside the enemy, so "feet above its top" right now is never true. */
-    if (player_velocity_y > 0.0f &&
+    if (e->pipe_direction == 0 && player_velocity_y > 0.0f &&
         player_prev_bottom <= body->y + ENEMY_STOMP_TOLERANCE){
         return ENEMY_CONTACT_STOMP;
     }

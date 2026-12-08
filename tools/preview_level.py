@@ -18,7 +18,7 @@ import sys
 import pygame
 
 from pi.render import Render, RenderObject, SCREEN_WIDTH, SCREEN_HEIGHT
-from pi.level import add_level_tiles, load_level, add_custom_pipe_tiles
+from pi.level import add_level_tiles, load_level, add_custom_pipe_tiles, reward_block_sprite
 
 SCROLL_SPEED = 4
 
@@ -40,7 +40,7 @@ def main() -> int:
             "solids": [
                 {
                     "rect": block["rect"],
-                    "sprite": "question_block" if block["kind"] == "question" else "brick",
+                    "sprite": reward_block_sprite(block),
                 }
                 for block in level.get("reward_blocks", [])
                 if block["kind"] in ("question", "brick")

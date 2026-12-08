@@ -39,6 +39,11 @@ void init_enemy_stats(struct enemy_stats *s, enemy_type type){
             s->isAlive = true;
             s->value = 300;
             break;
+        case ENEMY_TYPE_PICO:
+            s->hasProjectiles = false;
+            s->isAlive = true;
+            s->value = 200;
+            break;
         default:
             s->hasProjectiles = false;
             s->isAlive = false;
