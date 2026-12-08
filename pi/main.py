@@ -59,23 +59,41 @@ def play_music_event(event_name):
 
 	return True
 
-def play_sound_event(event_name):
-	event = AUDIO_EVENTS.get(event_name)
-	if event is None:
-		return  # no sound configured for this event in audio_events.json
-	choices = event.get("files")
-	filename = random.choice(choices) if choices else event.get("file")
-	track = MUSIC_LIBRARY.get(filename)
-	if track is None:
-		print(f"Sound file missing for {event_name}: {filename}", file=sys.stderr)
+
+SOUND_CACHE = {}
+
+
+def preload_sound_effects():
+	if not pygame.mixer.get_init():
 		return
 
-	try:
-		sound = pygame.mixer.Sound(str(track))
-		sound.set_volume(event["volume"])
-		sound.play()
-	except (OSError, pygame.error) as error:
-		print(f"Sound unavailable for {event_name}: {error}", file=sys.stderr)
+	for event_name in ("jump", "die", "hurt", "stomp", "player_shoot", "reward_block", "item_pickup", "enemy_shoot"):
+		event = AUDIO_EVENTS.get(event_name, {})
+		filenames = event.get("files") or [event.get("file")]
+		for filename in filenames:
+			if not filename or filename in SOUND_CACHE:
+				continue
+
+			track = MUSIC_LIBRARY.get(filename)
+			if track is None:
+				print(f"Sound file is missing for {event_name}: {filename}", file=sys.stderr)
+				continue
+
+			try:
+				SOUND_CACHE[filename] = pygame.mixer.Sound(str(track))
+			except (OSError, pygame.error) as error:
+				print(f"Sound unavailable for {event_name}: {error}", file=sys.stderr)
+
+
+def play_sound_event(event_name):
+	event = AUDIO_EVENTS.get(event_name, {})
+	choices = event.get("files")
+	filename = random.choice(choices) if choices else event.get("file")
+	sound = SOUND_CACHE.get(filename)
+	if sound is not None:
+		channel = sound.play()
+		if channel is not None:
+			channel.set_volume(event["volume"])
 
 
 def build_level_scene(renderer, level_id, tivo):
@@ -268,6 +286,7 @@ def main(argv=None) -> int:
 		TivaGameStateReader() as reader,
 		Render() as renderer
 	):
+		preload_sound_effects()
 		tivo = RenderObject(
             		"tivo_sprites",
             		0,
