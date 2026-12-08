@@ -80,6 +80,12 @@ typedef struct {
 } LevelEnemy;
 
 typedef struct {
+    LevelSolid rect;
+    int16_t end_x;
+    uint16_t speed;
+} LevelPlatform;
+
+typedef struct {
     LevelID id;
     uint16_t width;
     uint16_t height;
@@ -98,13 +104,15 @@ typedef struct {
     size_t pipe_link_count;
    const LevelRewardBlock *led_blocks;
    size_t led_block_count;
+    const LevelPlatform *platforms;
+    size_t platform_count;
 } LevelDefinition;
 
 const LevelDefinition *level_get(LevelID id);
 const LevelDefinition *level_get_next(LevelID id);
 
-#define LEVEL_MAX_SOLIDS 232
+#define LEVEL_MAX_SOLIDS 427
 #define LEVEL_MAX_LED_BLOCKS 16
 #define LEVEL_MAX_ITEMS 34
-#define LEVEL_MAX_ENEMIES 17
+#define LEVEL_MAX_ENEMIES 22
 #endif

@@ -79,6 +79,22 @@ static uint16_t static_shot_ticks;
 static bool is_underground = false;
 
 static LevelDefinition runtime_level;
+static int platform_x(const LevelPlatform *platform, uint32_t tick){
+	int start = platform->rect.x;
+	int span = platform->end_x - start;
+	int length = span < 0 ? -span : span;
+	if(length == 0){
+		return start;
+	}
+	unsigned distance = (unsigned)(((uint64_t)tick * platform->speed / GAME_UPDATE_HZ) % (2u * length));
+	int offset = distance <= (unsigned)length ? (int)distance : 2 * length - (int)distance;
+	return start + (span < 0 ? -offset : offset);
+}
+
+static bool over_platform(const object *player_object, const LevelPlatform *platform, int x){
+	return player_object->x < x + platform->rect.width &&
+		player_object->x + player_object->width > x;
+}
 static LevelSolid runtime_solids[LEVEL_MAX_SOLIDS + LEVEL_MAX_LED_BLOCKS];
 
 static const LevelDefinition *build_runtime_level(const LevelDefinition *base){
@@ -112,6 +128,7 @@ static bool game_load_level(
 
 	next = build_runtime_level(next);
 	*active_level = next;
+	snapshot->platform_tick = 0u;
 
 	one_shot_ticks = 0u;
 
@@ -466,6 +483,20 @@ void main(void){
 
 				float player_prev_top = player_object.y;
 				float player_prev_bottom = player_object.y + (float)player_object.height;
+				uint32_t previous_platform_tick = snapshot.platform_tick++;
+				float player_speed = player_physics.velocity_x;
+				int carry_dx = 0;
+				if(player_entity.grounded){
+					for(size_t i = 0; i < active_level->platform_count; i++){
+						const LevelPlatform *platform = &active_level->platforms[i];
+						int old_x = platform_x(platform, previous_platform_tick);
+						if(player_prev_bottom == platform->rect.y && over_platform(&player_object, platform, old_x)){
+							carry_dx = platform_x(platform, snapshot.platform_tick) - old_x;
+							player_physics.velocity_x += carry_dx / FIXED_DELTA_TIME;
+							break;
+						}
+					}
+				}
 
 				contacts = collision_move_static(
 					&player_object,
@@ -475,6 +506,22 @@ void main(void){
 					FIXED_DELTA_TIME
 				);
 				player_entity.grounded = contacts.grounded;
+				if(carry_dx != 0 && !contacts.hit_left && !contacts.hit_right){
+					player_physics.velocity_x = player_speed;
+				}
+				if(player_physics.velocity_y >= 0.0f){
+					for(size_t i = 0; i < active_level->platform_count; i++){
+						const LevelPlatform *platform = &active_level->platforms[i];
+						int x = platform_x(platform, snapshot.platform_tick);
+						float top = platform->rect.y;
+						if(player_prev_bottom <= top && player_object.y + player_object.height >= top &&
+							over_platform(&player_object, platform, x)){
+							player_object.y = top - player_object.height;
+							player_physics.velocity_y = 0.0f;
+							player_entity.grounded = true;
+						}
+					}
+				}
 
 				// check if player hit a reward block
 				// with an led in it

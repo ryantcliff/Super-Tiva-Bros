@@ -82,6 +82,9 @@ size_t protocol_encode(
     packet[static_offset + 7u] = snapshot->item_pickup_count;
     packet[static_offset + 8u] = snapshot->enemy_shoot_count;
     packet[static_offset + 9u] = snapshot->hurt_count;
+    for(size_t i = 0; i < 4u; i++){
+        packet[static_offset + 10u + i] = (uint8_t)(snapshot->platform_tick >> (8u * i));
+    }
 
     return PROTOCOL_PACKET_SIZE;
 }

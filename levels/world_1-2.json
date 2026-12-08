@@ -390,33 +390,12 @@
     {
       "kind": "brick",
       "rect": [
-        464,
-        368,
-        16,
-        16
-      ],
-      "reward": "led"
-    },
-    {
-      "kind": "brick",
-      "rect": [
         736,
         352,
         16,
         16
       ],
       "reward": "rgb_led",
-      "sprite": "underground_brick"
-    },
-    {
-      "kind": "brick",
-      "rect": [
-        1104,
-        368,
-        16,
-        16
-      ],
-      "reward": "battery",
       "sprite": "underground_brick"
     },
     {
@@ -444,17 +423,49 @@
     {
       "kind": "brick",
       "rect": [
-        1792,
-        624,
+        2400,
+        368,
+        16,
+        16
+      ],
+      "reward": "battery",
+      "sprite": "underground_brick"
+    },
+    {
+      "kind": "brick",
+      "rect": [
+        464,
+        368,
         16,
         16
       ],
       "reward": "led",
       "sprite": "underground_brick"
+    },
+    {
+      "kind": "brick",
+      "rect": [
+        1104,
+        368,
+        16,
+        16
+      ],
+      "reward": "one_flower",
+      "sprite": "underground_brick"
+    },
+    {
+      "kind": "brick",
+      "rect": [
+        1792,
+        624,
+        16,
+        16
+      ],
+      "reward": "zero_flower",
+      "sprite": "underground_brick"
     }
   ],
   "enemies": [
-    
     {
       "type": "arduino",
       "x": 256,
@@ -523,6 +534,42 @@
     {
       "type": "arduino",
       "x": 1568,
+      "y": 432
+    },
+    {
+      "type": "pico",
+      "pipe": "1_2_3"
+    },
+    {
+      "type": "pico",
+      "pipe": "1_2_4"
+    },
+    {
+      "type": "pico",
+      "pipe": "1_2_5"
+    },
+    {
+      "type": "pico",
+      "pipe": "1_2_9"
+    },
+    {
+      "type": "arduino",
+      "x": 1808,
+      "y": 432
+    },
+    {
+      "type": "arduino",
+      "x": 2176,
+      "y": 368
+    },
+    {
+      "type": "arduino",
+      "x": 2160,
+      "y": 384
+    },
+    {
+      "type": "stm",
+      "x": 2336,
       "y": 432
     }
   ],
@@ -1912,6 +1959,1752 @@
         16
       ],
       "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1952,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1952,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1952,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1968,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1968,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        1968,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2192,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        2176,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        2160,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        2144,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        2128,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        2144,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        2160,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        2176,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        2192,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        2160,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        2176,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        2192,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        2176,
+        384,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        2192,
+        384,
+        16,
+        16
+      ],
+      "sprite": "underground_chiseled_block"
+    },
+    {
+      "rect": [
+        2320,
+        368,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2336,
+        368,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2384,
+        368,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2368,
+        368,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2352,
+        368,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2560,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2560,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2560,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2576,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2592,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2608,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2624,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2640,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2656,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2672,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2688,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2704,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2672,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2656,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2640,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2624,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2608,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2592,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2576,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2720,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2736,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2752,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2768,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2784,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2800,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2816,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2832,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2848,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2864,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2880,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2896,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2912,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2928,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2944,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2960,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2976,
+        272,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2816,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2816,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2816,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2816,
+        384,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2816,
+        368,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2816,
+        352,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2816,
+        336,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2816,
+        320,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2816,
+        304,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2816,
+        288,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2800,
+        288,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2784,
+        288,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2768,
+        288,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2752,
+        288,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2736,
+        288,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2720,
+        288,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2720,
+        304,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2720,
+        320,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2720,
+        336,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2720,
+        352,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2720,
+        368,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2720,
+        384,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2720,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2576,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2592,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2608,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2608,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2624,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2640,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2656,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2656,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2640,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2624,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2592,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2576,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2672,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2688,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2704,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2720,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2720,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2736,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2752,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2768,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2752,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2736,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2768,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2784,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2800,
+        432,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2800,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2784,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2704,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2688,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2672,
+        416,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2736,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2736,
+        384,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2736,
+        368,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2736,
+        352,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2736,
+        336,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2736,
+        320,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2736,
+        304,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2752,
+        304,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2768,
+        304,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2784,
+        304,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2800,
+        304,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2800,
+        320,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2800,
+        336,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2800,
+        352,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2800,
+        368,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2800,
+        384,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2800,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2784,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2768,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2752,
+        400,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2752,
+        384,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2752,
+        368,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2752,
+        352,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2752,
+        336,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2752,
+        320,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2768,
+        320,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2784,
+        320,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2784,
+        336,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2784,
+        352,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2784,
+        368,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2784,
+        384,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2768,
+        384,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2768,
+        368,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2768,
+        352,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2768,
+        336,
+        16,
+        16
+      ],
+      "sprite": "underground_brick"
+    },
+    {
+      "rect": [
+        2752,
+        192,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2480,
+        192,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2496,
+        192,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2512,
+        192,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2528,
+        192,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2544,
+        192,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2560,
+        192,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2576,
+        192,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2592,
+        192,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2608,
+        192,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2496,
+        176,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2512,
+        176,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2528,
+        176,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2544,
+        176,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2560,
+        176,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2576,
+        176,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2592,
+        176,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2608,
+        176,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2512,
+        160,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2528,
+        160,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2544,
+        160,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2560,
+        160,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2576,
+        160,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2592,
+        160,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2608,
+        160,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2528,
+        144,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2544,
+        144,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2560,
+        144,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2576,
+        144,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2592,
+        144,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2608,
+        144,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2544,
+        128,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2560,
+        128,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2576,
+        128,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2592,
+        128,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2608,
+        128,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2560,
+        112,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2576,
+        112,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2592,
+        112,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2608,
+        112,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2576,
+        96,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2592,
+        96,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2608,
+        96,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2592,
+        80,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        2608,
+        80,
+        16,
+        16
+      ],
+      "sprite": "chiseled_block"
     }
   ],
   "pipes": [
@@ -2465,6 +4258,60 @@
       ],
       "mouth": "top",
       "exit": "2_1_1"
+    }
+  ],
+  "platforms": [
+    {
+      "rect": [
+        2208,
+        448,
+        32,
+        8
+      ],
+      "end": [
+        2288,
+        448
+      ],
+      "speed": 40
+    },
+    {
+      "rect": [
+        2208,
+        352,
+        32,
+        8
+      ],
+      "end": [
+        2288,
+        352
+      ],
+      "speed": 40
+    },
+    {
+      "rect": [
+        2448,
+        432,
+        32,
+        8
+      ],
+      "end": [
+        2528,
+        432
+      ],
+      "speed": 40
+    },
+    {
+      "rect": [
+        2448,
+        304,
+        32,
+        8
+      ],
+      "end": [
+        2480,
+        304
+      ],
+      "speed": 40
     }
   ]
 }

@@ -19,7 +19,7 @@ class GameProtocolTests(unittest.TestCase):
         """Byte-level check of the start of the packet, so the encoder and
         decoder can't both be wrong in the same way without a test noticing."""
         header = bytes([
-            0xA5, 0x13, 0x07,
+            0xA5, 0x15, 0x07,
             0x34, 0x12,
             0xFE, 0xFF,
             0x00, 0x00,
@@ -63,6 +63,7 @@ class GameProtocolTests(unittest.TestCase):
             player_state=2, facing_direction=0, level_id=1,
             led_count=12, score=999, lives=2, flag_drop=10, menu_selection=1,
             jump_count=4, fall_count=1, stomp_count=9,
+            platform_tick=123456,
             enemies=(EnemyState(300, 192, ENEMY_FLAG_ALIVE),) +
                     tuple(EnemyState() for _ in range(MAX_ENEMIES - 1)),
         )

@@ -298,6 +298,7 @@ def main(argv=None) -> int:
 		flag_audio_done = False
 		item_objects = []
 		enemy_objects = []
+		platform_tiles = []
 		squash_timers = {}
 		was_paused = False
 		item_animation_tick = 0
@@ -332,6 +333,16 @@ def main(argv=None) -> int:
 						renderer, snapshot.level_id, tivo,
 					)
 					renderer.add_object(battery)
+					platform_tiles = []
+					for platform in load_level(snapshot.level_id).get("platforms", []):
+						x, y, width, _ = platform["rect"]
+						tiles = []
+						for offset in range(0, width, 16):
+							tile = RenderObject("interactable_sprites", x + offset, y, layer=2)
+							tile.set_sprite(5)
+							renderer.add_object(tile)
+							tiles.append(tile)
+						platform_tiles.append((platform, tiles))
 					renderer.add_object(one_shot)
 					renderer.add_object(static_shot)
 					squash_timers = {}
@@ -467,6 +478,15 @@ def main(argv=None) -> int:
 				if static_shot.visible:
 					static_shot.set_position(snapshot.static_shot_x, snapshot.static_shot_y)
 
+				for platform, tiles in platform_tiles:
+					start, y, _, _ = platform["rect"]
+					span = platform["end"][0] - start
+					length = abs(span)
+					distance = (snapshot.platform_tick * platform["speed"] // 60) % (2 * length)
+					offset = min(distance, 2 * length - distance)
+					x = start + (offset if span > 0 else -offset)
+					for i, tile in enumerate(tiles):
+						tile.set_position(x + 16 * i, y)
 				renderer.draw(snapshot.led_count, snapshot.score, snapshot.lives, snapshot.menu_selection)
 				renderer.tick(60)
 

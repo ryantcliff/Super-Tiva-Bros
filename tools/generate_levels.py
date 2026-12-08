@@ -198,6 +198,20 @@ def read_levels(types):
             if item["type"] not in item_types:
                 raise ValueError(f"Unknown item: {item['type']}")
 
+        for i, platform in enumerate(data.get("platforms", [])):
+            label = f"{path.name}: platform {i}"
+            x, y, w, h = platform["rect"]
+            end_x, end_y = platform["end"]
+            integer(w, f"{label} width", 16, width)
+            integer(h, f"{label} height", 8, 8)
+            integer(x, f"{label} x", 0, width - w)
+            integer(y, f"{label} y", 0, height - h)
+            integer(end_x, f"{label} end x", 0, width - w)
+            integer(end_y, f"{label} end y", y, y)
+            integer(platform["speed"], f"{label} speed", 1, 65535)
+            if w % 16 or x == end_x:
+                raise ValueError(f"{label} needs a tile-aligned width and a nonzero horizontal route")
+
         # Check enemies against the shared registry (config/enemy_types.json)
         enemies = data.get("enemies", [])
         if not isinstance(enemies, list):
@@ -292,6 +306,11 @@ def generate(levels, types):
         "   int8_t pipe_direction; /* -1 up, 1 down, 0 normal enemy */",
         "} LevelEnemy;", "",
         "typedef struct {",
+        "    LevelSolid rect;",
+        "    int16_t end_x;",
+        "    uint16_t speed;",
+        "} LevelPlatform;", "",
+        "typedef struct {",
         "    LevelID id;", "    uint16_t width;", "    uint16_t height;",
         "    float spawn_x;", "    float spawn_y;",
         "    const LevelSolid *solids;", "    size_t solid_count;",
@@ -306,6 +325,8 @@ def generate(levels, types):
         "    size_t pipe_link_count;",
         "   const LevelRewardBlock *led_blocks;",
         "   size_t led_block_count;",
+        "    const LevelPlatform *platforms;",
+        "    size_t platform_count;",
         "} LevelDefinition;", "",
         "const LevelDefinition *level_get(LevelID id);",
         "const LevelDefinition *level_get_next(LevelID id);",
@@ -437,6 +458,14 @@ def generate(levels, types):
     header.insert(header.index("#endif"), f"#define LEVEL_MAX_SOLIDS {max_solids}")
     header.insert(header.index("#endif"), f"#define LEVEL_MAX_LED_BLOCKS {max_led_blocks}")
 
+    for level in levels:
+        platforms = level.get("platforms", [])
+        if platforms:
+            source.append(f"static const LevelPlatform level_{level['id']}_platforms[] = {{")
+            for platform in platforms:
+                rect = ", ".join(map(str, platform["rect"]))
+                source.append(f"    {{{{{rect}}}, {platform['end'][0]}, {platform['speed']}u}},")
+            source += ["};", ""]
     source.append("static const LevelDefinition levels[] = {")
 
     for level in levels:
@@ -480,6 +509,8 @@ def generate(levels, types):
         pipe_data = f"{pipe_array}, ARRAY_COUNT({pipe_array})" if pipe_array else "NULL, 0u"
 
         led_data = led_block_data.get(level["id"], "NULL, 0u")
+        platform_array = f"level_{level['id']}_platforms"
+        platform_data = f"{platform_array}, ARRAY_COUNT({platform_array})" if level.get("platforms") else "NULL, 0u"
 
         source.append(
             f"    {{LEVEL_ID_{level['symbol']}, "
@@ -488,7 +519,7 @@ def generate(levels, types):
             f"{level['spawn'][1]}.0f, "
             f"{ptr}, {count}, "
             f"{goal_data}, {has_goal}, {door_data}, {item_ptr}, {item_count}, "
-            f"{enemy_ptr}, {enemy_count}, {pipe_data}, {led_data}}},"
+            f"{enemy_ptr}, {enemy_count}, {pipe_data}, {led_data}, {platform_data}}},"
         )
 
     source += [
