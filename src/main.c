@@ -77,6 +77,7 @@ static physics static_shot_motion;
 static uint16_t static_shot_ticks;
 
 static bool is_underground = false;
+static int16_t room_camera_y = -1;
 
 static LevelDefinition runtime_level;
 static int platform_x(const LevelPlatform *platform, uint32_t tick){
@@ -142,6 +143,7 @@ static bool game_load_level(
 	player_entity->object->height = PLAYER_HEIGHT;
 
 	is_underground = false;
+	room_camera_y = -1;
 
 	object_set_position(
 		player_entity->object,
@@ -253,6 +255,7 @@ static void exit_pipe(
 	enemy_retract_from_pipe(&level_enemies, &link->entrance, link->entrance_mouth);
 	enemy_retract_from_pipe(&level_enemies, &link->exit, link->exit_mouth);
 	is_underground = exit_y >= SCREEN_HEIGHT;
+	room_camera_y = -1;
 	physics_set_velocity(player_physics, 0.0f, 0.0f);
 	player_entity->grounded = false;
 
@@ -1095,9 +1098,17 @@ void main(void){
 			}
 			game_camera.y = 0.0f;
 			snapshot.camera_x = (int16_t)game_camera.x;
-			snapshot.camera_y = is_underground ? (int16_t)(active_level->height - SCREEN_HEIGHT) : 0;
-			if(player_object.y >= SCREEN_HEIGHT){
-				snapshot.camera_y = (int16_t)(active_level->height - SCREEN_HEIGHT);
+
+			if(room_camera_y >= 0){
+				if(is_underground){
+					snapshot.camera_y = (int16_t)(active_level->height - SCREEN_HEIGHT);
+				}
+				else{
+					snapshot.camera_y = 0;
+				}
+			}
+			else{
+				snapshot.camera_y = room_camera_y;
 			}
 
 			snapshot.level_id = (uint8_t)active_level->id;

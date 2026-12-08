@@ -3815,7 +3815,8 @@
         32,
         16
       ],
-      "mouth": "bottom"
+      "mouth": "bottom",
+      "camera_y": 256
     },
     {
       "id": "1_2_3",
@@ -3849,7 +3850,8 @@
         32,
         32
       ],
-      "mouth": "top"
+      "mouth": "top",
+      "camera_y": 256
     },
     {
       "id": "1_2_6",
@@ -3860,7 +3862,8 @@
         32,
         16
       ],
-      "mouth": "bottom"
+      "mouth": "bottom",
+      "camera_y": 469
     },
     {
       "id": "1_2_7",
@@ -4221,7 +4224,8 @@
         32,
         32
       ],
-      "mouth": "top"
+      "mouth": "top",
+      "camera_y": 0
     },
     {
       "id": "1_2_10",

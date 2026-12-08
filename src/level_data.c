@@ -640,15 +640,15 @@ static const LevelEnemy level_1_enemies[] = {
 };
 
 static const LevelPipeLink level_0_pipe_links[] = {
-  {{912, 143, 32, 64}, {2392, 240, 32, 32}, PIPE_MOUTH_TOP, PIPE_MOUTH_BOTTOM},
-  {{2576, 415, 48, 32}, {2608, 175, 32, 32}, PIPE_MOUTH_LEFT, PIPE_MOUTH_TOP},
+  {{912, 143, 32, 64}, {2392, 240, 32, 32}, PIPE_MOUTH_TOP, PIPE_MOUTH_BOTTOM, -1},
+  {{2576, 415, 48, 32}, {2608, 175, 32, 32}, PIPE_MOUTH_LEFT, PIPE_MOUTH_TOP, -1},
 };
 
 static const LevelPipeLink level_1_pipe_links[] = {
-  {{160, 176, 16, 32}, {40, 272, 32, 16}, PIPE_MOUTH_LEFT, PIPE_MOUTH_BOTTOM},
-  {{1648, 400, 32, 48}, {1616, 512, 32, 16}, PIPE_MOUTH_TOP, PIPE_MOUTH_BOTTOM},
-  {{1808, 656, 16, 32}, {1840, 416, 32, 32}, PIPE_MOUTH_LEFT, PIPE_MOUTH_TOP},
-  {{2656, 368, 16, 32}, {2448, 176, 32, 32}, PIPE_MOUTH_LEFT, PIPE_MOUTH_TOP},
+  {{160, 176, 16, 32}, {40, 272, 32, 16}, PIPE_MOUTH_LEFT, PIPE_MOUTH_BOTTOM, 256},
+  {{1648, 400, 32, 48}, {1616, 512, 32, 16}, PIPE_MOUTH_TOP, PIPE_MOUTH_BOTTOM, 469},
+  {{1808, 656, 16, 32}, {1840, 416, 32, 32}, PIPE_MOUTH_LEFT, PIPE_MOUTH_TOP, 256},
+  {{2656, 368, 16, 32}, {2448, 176, 32, 32}, PIPE_MOUTH_LEFT, PIPE_MOUTH_TOP, 0},
 };
 
 static const LevelRewardBlock level_0_led_blocks[] = {

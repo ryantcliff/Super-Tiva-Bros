@@ -287,6 +287,7 @@ def generate(levels, types):
         "   LevelSolid exit;",
         "   PipeMouth entrance_mouth;",
         "   PipeMouth exit_mouth;",
+        "   int16_t exit_camera_y;",
         "} LevelPipeLink;", "",
         "/* One enemy spawn. type is the id from config/enemy_types.json, which",
         " * matches the enemy_type enum in statistics.h. Per-type numbers are",
@@ -421,9 +422,15 @@ def generate(levels, types):
             entrance_mouth = f"PIPE_MOUTH_{pipe['mouth'].upper()}"
             exit_rect = ", ".join(map(str, destination["rect"]))
             exit_mouth = f"PIPE_MOUTH_{destination['mouth'].upper()}"
+            exit_camera_y = integer(
+                destination.get("camera_y", -1),
+                f"{destination['id']}: camera_y",
+                -1,
+                max(0, level["height"] - 224),
+            )
             rows.append(
                 f"  {{{{{entrance_rect}}}, {{{exit_rect}}}, "
-                f"{entrance_mouth}, {exit_mouth}}},"
+                f"{entrance_mouth}, {exit_mouth}, {exit_camera_y}}},"
             )
 
         if rows:

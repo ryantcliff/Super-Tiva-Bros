@@ -59,6 +59,7 @@ typedef struct {
    LevelSolid exit;
    PipeMouth entrance_mouth;
    PipeMouth exit_mouth;
+   int16_t exit_camera_y;
 } LevelPipeLink;
 
 /* One enemy spawn. type is the id from config/enemy_types.json, which
