@@ -62,12 +62,15 @@ size_t protocol_encode(
         packet[26u + PROTOCOL_ITEM_BYTES + PROTOCOL_ENEMY_BYTES + i] = snapshot->led_pop_ticks[i];
     }
 
-    size_t battery_offset = 26u + PROTOCOL_ITEM_BYTES + PROTOCOL_ENEMY_BYTES + LEVEL_MAX_LED_BLOCKS;
-    insert_int16(packet, battery_offset, snapshot->battery_x);
-    insert_int16(packet, battery_offset + 2u, snapshot->battery_y);
-    packet[battery_offset + 4] = snapshot->battery_phase;
+    size_t reward_offset = 26u + PROTOCOL_ITEM_BYTES + PROTOCOL_ENEMY_BYTES + LEVEL_MAX_LED_BLOCKS;
+    for(size_t i = 0; i < LEVEL_MAX_LED_BLOCKS; i++){
+        size_t offset = reward_offset + i * PROTOCOL_REWARD_SIZE;
+        insert_int16(packet, offset, snapshot->reward_x[i]);
+        insert_int16(packet, offset + 2u, snapshot->reward_y[i]);
+        packet[offset + 4u] = snapshot->reward_phase[i];
+    }
 
-    size_t shot_offset = battery_offset + 5u;
+    size_t shot_offset = reward_offset + PROTOCOL_REWARD_BYTES;
     insert_int16(packet, shot_offset, snapshot->one_shot_x);
     insert_int16(packet, shot_offset + 2u, snapshot->one_shot_y);
     packet[shot_offset + 4u] = snapshot->one_shot_active;

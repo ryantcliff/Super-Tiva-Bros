@@ -55,11 +55,16 @@ static enemy_group level_enemies;
 static bool led_block_used[LEVEL_MAX_LED_BLOCKS];
 static uint8_t led_pop_ticks[LEVEL_MAX_LED_BLOCKS];
 
-static size_t pending_battery = LEVEL_MAX_LED_BLOCKS;
-static object battery_body;
-static physics battery_motion;
-static uint8_t battery_rise_remaining;
-static float battery_slide_speed;
+typedef struct{
+	bool active;
+	object body;
+	physics motion;
+	uint8_t rise_remaining;
+	float slide_speed;
+} SpawnedReward;
+
+static SpawnedReward spawned_rewards[LEVEL_MAX_LED_BLOCKS];
+
 static bool battery_growth_pending;
 static uint8_t hurt_immunity_ticks;
 
@@ -135,7 +140,7 @@ static bool game_load_level(
 
 	static_shot_ticks = 0u;
 
-	pending_battery = LEVEL_MAX_LED_BLOCKS;
+	memset(spawned_rewards, 0, sizeof(spawned_rewards));
 	battery_growth_pending = false;
 	hurt_immunity_ticks = 0u;
 	super_ticks = 0u;
@@ -536,59 +541,80 @@ void main(void){
 						}
 					}
 				}
-				if(pending_battery < active_level->led_block_count){
-					if(battery_rise_remaining > 0u){
-						battery_body.y -= 1.0f;
-						battery_rise_remaining--;
+				
+				for(size_t i = 0; i < active_level->led_block_count; i++){
+					SpawnedReward *item = &spawned_rewards[i];
+
+					if(!item->active) continue;
+
+					item_type reward_type = active_level->led_blocks[i].reward;
+
+					if(item->rise_remaining > 0u){
+						item->body.y -= 1.0f;
+						item->rise_remaining--;
 					}
-					else if(active_level->led_blocks[pending_battery].reward == ITEM_TYPE_BATTERY){
-						battery_motion.velocity_x = battery_slide_speed;
-						CollisionContacts battery_contacts = collision_move_static(
-							&battery_body, 
-							&battery_motion, 
-							active_level->solids,
-							active_level->solid_count,
-							FIXED_DELTA_TIME 
+					else if(reward_type == ITEM_TYPE_BATTERY){
+						item->motion.velocity_x = item->slide_speed;
+						CollisionContacts contacts = collision_move_static(
+							&item->body, &item->motion, active_level->solids, active_level->solid_count, FIXED_DELTA_TIME
 						);
-						if(battery_contacts.hit_left || battery_contacts.hit_right){
-							battery_slide_speed = -battery_slide_speed;
+						if(contacts.hit_left || contacts.hit_right){ // hit wall, turn around
+							item->slide_speed = -item->slide_speed;
 						}
-						if(battery_body.y >= active_level->height ||
-							battery_body.x + battery_body.width <= 0.0f ||
-							battery_body.x >= active_level->width){
-								pending_battery = LEVEL_MAX_LED_BLOCKS;
-							}
-					}
-				}
-				if(pending_battery < active_level->led_block_count && battery_rise_remaining == 0u){
-					collision battery_contact;
-					collision_init(&battery_contact, &player_object, &battery_body);
-					if(collision_check(&battery_contact)){
-						item_type reward = active_level->led_blocks[pending_battery].reward;
-						pending_battery = LEVEL_MAX_LED_BLOCKS;
-						++snapshot.item_pickup_count;
-						if(reward != ITEM_TYPE_STATIC_SHIELD){
-							player_statistics.score += 1000;
-						}
-						if(reward == ITEM_TYPE_BATTERY){
-							battery_growth_pending = player_statistics.size != BIG;
-						}
-						else if(reward == ITEM_TYPE_ONE_FLOWER){
-							player_statistics.onePower = true;
-							player_statistics.zeroPower = false;
-						}
-						else if(reward == ITEM_TYPE_ZERO_FLOWER){
-							player_statistics.onePower = false;
-							player_statistics.zeroPower = true;
-						}
-						else if(reward == ITEM_TYPE_STATIC_SHIELD){
-							++player_statistics.lives;
-						}
-						else if(reward == ITEM_TYPE_RGB_LED){
-							super_ticks = 12u * GAME_UPDATE_HZ;
+						if(
+							item->body.y >= active_level->height ||
+							item->body.x + item->body.width <= 0.0f ||
+							item->body.x > active_level->width
+						){
+							item->active = false;
+							continue;
 						}
 					}
+
+					if(item->rise_remaining > 0u) continue;
+
+					collision pickup;
+					collision_init(&pickup, &player_object, &item->body);
+					if(!collision_check(&pickup)) continue;			// skip if item not picked up yet
+					// therefore item has now been picked up
+					item->active = false;
+					++snapshot.item_pickup_count;
+					
+					if(reward_type != ITEM_TYPE_STATIC_SHIELD){
+						player_statistics.score += 1000;
+					}
+
+					switch (reward_type)
+					{
+					case ITEM_TYPE_BATTERY:
+						battery_growth_pending = player_statistics.size != BIG;
+						break;
+
+					case ITEM_TYPE_ONE_FLOWER:
+						player_statistics.onePower = true;
+						player_statistics.zeroPower = false;
+						break;
+
+					case ITEM_TYPE_ZERO_FLOWER:
+						player_statistics.onePower = false;
+						player_statistics.zeroPower = true;
+						break;
+
+					case ITEM_TYPE_STATIC_SHIELD:
+						player_statistics.lives++;
+						break;
+
+					case ITEM_TYPE_RGB_LED:
+						super_ticks = 12u * GAME_UPDATE_HZ;
+						break;
+
+					default:
+						break;
+					}
+
+
 				}
+
 				if(battery_growth_pending && player_entity.grounded){
 					float new_y = player_object.y + player_object.height - 32.0f;
 					bool room_to_grow = new_y >= 0.0f;
@@ -651,9 +677,8 @@ void main(void){
 								entry->reward == ITEM_TYPE_ONE_FLOWER ||
 								entry->reward == ITEM_TYPE_ZERO_FLOWER ||
 								entry->reward == ITEM_TYPE_STATIC_SHIELD ||
-								entry->reward == ITEM_TYPE_RGB_LED) &&
-								pending_battery == LEVEL_MAX_LED_BLOCKS){
-									pending_battery = i;
+								entry->reward == ITEM_TYPE_RGB_LED)){
+									
 									led_block_used[i] = true;
 
 									if(entry->hidden){
@@ -661,10 +686,12 @@ void main(void){
 									}
 
 									++snapshot.reward_block_count;
-									object_init(&battery_body, block->x, block->y, 16, 16, OBJECT_TYPE_ITEM);
-									physics_init(&battery_motion, 0.0f, 0.0f, 0.0f, PLAYER_GRAVITY, 0.0f);
-									battery_rise_remaining = 16u;
-									battery_slide_speed = 40.0f;
+									SpawnedReward *item = &spawned_rewards[i];
+									object_init(&item->body, block->x, block->y, 16, 16, OBJECT_TYPE_ITEM);
+									physics_init(&item->motion, 0.0f, 0.0f, 0.0f, PLAYER_GRAVITY, 0.0f);
+									item->rise_remaining = 16u;
+									item->slide_speed = 40.0f;
+									item->active = true;
 								}
 							break;
 						}
@@ -1143,13 +1170,19 @@ void main(void){
 			snapshot.flag_drop = (uint8_t)(flag_progress * 255.0f);
 			snapshot.menu_selection = (uint8_t)menu_selection;
 			
-			snapshot.battery_phase = 0u;
-			if(pending_battery < active_level->led_block_count){
-				snapshot.battery_x = (int16_t)battery_body.x;
-				snapshot.battery_y = (int16_t)battery_body.y;
-				uint8_t phase = battery_rise_remaining > 0u ? 1u : 2u;
-				item_type reward = active_level->led_blocks[pending_battery].reward;
-				snapshot.battery_phase =(uint8_t)((reward << 2u) | phase);
+			for(size_t i = 0; i < LEVEL_MAX_LED_BLOCKS; i++){
+				const SpawnedReward *item = &spawned_rewards[i];
+				snapshot.reward_x[i] = 0;
+				snapshot.reward_y[i] = 0;
+				snapshot.reward_phase[i] = 0u;
+
+				if(i >= active_level->led_block_count || !item->active) continue;
+
+				uint8_t phase = item->rise_remaining > 0u ? 1u : 2u;
+				item_type reward_type = active_level->led_blocks[i].reward;
+				snapshot.reward_x[i] = (int16_t)item->body.x;
+				snapshot.reward_y[i] = (int16_t)item->body.y;
+				snapshot.reward_phase[i] = (uint8_t)((reward_type << 2u) | phase);
 			}
 
 			snapshot.one_shot_active = 0u;

@@ -235,6 +235,20 @@ def build_level_scene(renderer, level_id, tivo):
 	return item_objects, enemy_objects, flag, flag_top, flag_travel, led_block_objects
 
 
+def add_platform_tiles(renderer, level):
+	platform_tiles = []
+	for platform in level.get("platforms", []):
+		x, y, width, _ = platform["rect"]
+		tiles = []
+		for offset in range(0, width, 16):
+			tile = RenderObject("interactable_sprites", x + offset, y, layer=2)
+			tile.set_sprite(5)
+			renderer.add_object(tile)
+			tiles.append(tile)
+		platform_tiles.append((platform, tiles))
+	return platform_tiles
+
+
 def update_enemy_objects(enemy_objects, snapshot, squash_timers):
 	"""Moves and animates every enemy sprite from the latest snapshot. A
 	defeated enemy shows its "dead" frame for a moment, then disappears."""
@@ -352,16 +366,7 @@ def main(argv=None) -> int:
 						renderer, snapshot.level_id, tivo,
 					)
 					renderer.add_object(battery)
-					platform_tiles = []
-					for platform in load_level(snapshot.level_id).get("platforms", []):
-						x, y, width, _ = platform["rect"]
-						tiles = []
-						for offset in range(0, width, 16):
-							tile = RenderObject("interactable_sprites", x + offset, y, layer=2)
-							tile.set_sprite(5)
-							renderer.add_object(tile)
-							tiles.append(tile)
-						platform_tiles.append((platform, tiles))
+					platform_tiles = add_platform_tiles(renderer, load_level(snapshot.level_id))
 					renderer.add_object(one_shot)
 					renderer.add_object(static_shot)
 					squash_timers = {}

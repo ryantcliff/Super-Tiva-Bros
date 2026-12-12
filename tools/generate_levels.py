@@ -19,6 +19,7 @@ ITEM_TYPES_FILE = ROOT / "config" / "item_types.json"
 SOLID_SPRITES = (
     "brick", "ground", "question_block", "chiseled_block",
     "underground_block", "underground_brick", "underground_chiseled_block",
+    "treetop_left", "treetop_middle", "treetop_right" 
 )
 
 

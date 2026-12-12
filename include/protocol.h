@@ -6,11 +6,15 @@
 #include "level_data.h"
 
 #define PROTOCOL_MAGIC          0xA5u
-#define PROTOCOL_VERSION        21u
+#define PROTOCOL_VERSION        22u
 #define PROTOCOL_ITEM_BYTES     ((LEVEL_MAX_ITEMS + LEVEL_MAX_LED_BLOCKS + 7u) / 8u)
 #define PROTOCOL_ENEMY_SIZE     5u  /* x (2), y (2), flags (1) */
 #define PROTOCOL_ENEMY_BYTES    (LEVEL_MAX_ENEMIES * PROTOCOL_ENEMY_SIZE)
-#define PROTOCOL_PACKET_SIZE    (14u + PROTOCOL_ITEM_BYTES + 12u + PROTOCOL_ENEMY_BYTES + LEVEL_MAX_LED_BLOCKS + 5u + 5u + 5u + 5u + 4u)
+
+#define PROTOCOL_REWARD_SIZE    5u
+#define PROTOCOL_REWARD_BYTES   (LEVEL_MAX_LED_BLOCKS * PROTOCOL_REWARD_SIZE)
+
+#define PROTOCOL_PACKET_SIZE    (26u + PROTOCOL_ITEM_BYTES + PROTOCOL_ENEMY_BYTES + LEVEL_MAX_LED_BLOCKS + PROTOCOL_REWARD_BYTES + 19u)
 
 /* bits in EnemySnapshot.flags */
 #define ENEMY_FLAG_ALIVE        0x01u
@@ -56,9 +60,9 @@ typedef struct{
     uint8_t stomp_count;    /* counts stomps; Pi plays "stomp" on change */
     EnemySnapshot enemies[LEVEL_MAX_ENEMIES];
     uint8_t led_pop_ticks[LEVEL_MAX_LED_BLOCKS];
-    int16_t battery_x;
-    int16_t battery_y;
-    uint8_t battery_phase;
+    int16_t reward_x[LEVEL_MAX_LED_BLOCKS];
+    int16_t reward_y[LEVEL_MAX_LED_BLOCKS];
+    uint8_t reward_phase[LEVEL_MAX_LED_BLOCKS];
     int16_t one_shot_x;
     int16_t one_shot_y;
     uint8_t one_shot_active;
