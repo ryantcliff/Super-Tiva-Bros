@@ -16,7 +16,7 @@ from .level import (
 	SPRITE_TYPES, add_custom_pipe_tiles, add_level_tiles, load_level,
 	reward_block_sprite, underground_palette, vertical_pipe_tiles,
 )
-from .game_protocol import MAX_ITEMS
+from .game_protocol import MAX_ITEMS, MAX_LED_BLOCKS
 
 ASSET_DIR = Path(__file__).resolve().parent / "assets"
 CONFIG_DIR = ASSET_DIR.parent.parent / "config"
@@ -317,12 +317,14 @@ def main(argv=None) -> int:
 		static_shot.set_sprite(2)
 		static_shot.visible = False
 
-		battery = RenderObject("item_sprites", 0, 0, layer=1)
+		reward_objects = [
+			RenderObject("item_sprites", 0, 0, layer=1)
+			for _ in range(MAX_LED_BLOCKS)
+		]
 		reward_frames = {
 			ITEM_TYPES[name]["id"]: ITEM_TYPES[name]["sprite"]["frame"]
 			for name in ("battery", "one_flower", "zero_flower", "static_shield", "rgb_led")
 		}
-		battery.visible = False
 
 		active_level_id = None
 		previous_snapshot = None
@@ -365,7 +367,8 @@ def main(argv=None) -> int:
 					item_objects, enemy_objects, flag, flag_top, flag_travel, led_block_objects = build_level_scene(
 						renderer, snapshot.level_id, tivo,
 					)
-					renderer.add_object(battery)
+					for reward_object in reward_objects:
+						renderer.add_object(reward_object)
 					platform_tiles = add_platform_tiles(renderer, load_level(snapshot.level_id))
 					renderer.add_object(one_shot)
 					renderer.add_object(static_shot)
@@ -483,15 +486,17 @@ def main(argv=None) -> int:
 						flag.x, flag_top + flag_travel * snapshot.flag_drop // 255
 					)
 
-				phase = snapshot.battery_phase & 0x03
-				battery.visible = phase != 0
-				if battery.visible:
-					reward_id = snapshot.battery_phase >> 2
+				for reward_object, (x, y, phase_and_type) in zip(reward_objects, snapshot.rewards):
+					phase = phase_and_type & 0x03
+					reward_object.visible = phase != 0
+					if not reward_object.visible:
+						continue
+					reward_id = phase_and_type >> 2
 					frames = reward_frames[reward_id]
 					frame_index = (item_animation_tick // 8) % len(frames)
-					battery.set_sprite(frames[frame_index])
-					battery.set_position(snapshot.battery_x, snapshot.battery_y)
-					battery.layer = 1 if phase == 1 else 2
+					reward_object.set_sprite(frames[frame_index])
+					reward_object.set_position(x, y)
+					reward_object.layer = 1 if phase == 1 else 2
 
 				one_shot.visible = bool(snapshot.one_shot_active)
 				if one_shot.visible:

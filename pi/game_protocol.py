@@ -36,9 +36,12 @@ ENEMY_BYTES = MAX_ENEMIES * ENEMY_STRUCT.size
 ENEMY_FLAG_ALIVE = 0x01
 ENEMY_FLAG_FACING_RIGHT = 0x02
 
-PACKET_STRUCT = struct.Struct(f"<BBBhhhhBBB{ITEM_BYTES}sHIBBBBBB{ENEMY_BYTES}s{MAX_LED_BLOCKS}shhBhhBhhB5BI")
+REWARD_STRUCT = struct.Struct("<hhB")
+REWARD_BYTES = MAX_LED_BLOCKS * REWARD_STRUCT.size
+
+PACKET_STRUCT = struct.Struct(f"<BBBhhhhBBB{ITEM_BYTES}sHIBBBBBB{ENEMY_BYTES}s{MAX_LED_BLOCKS}s{REWARD_BYTES}shhBhhB5BI")
 PROTOCOL_MAGIC = 0xA5
-PROTOCOL_VERSION = 0x15
+PROTOCOL_VERSION = 0x16
 
 PLAYER_IDLE = 0
 PLAYER_WALKING = 1
@@ -90,9 +93,7 @@ class GameSnapshot:
     stomp_count: int = 0
     enemies: tuple = NO_ENEMIES
     led_pop_ticks: bytes = bytes(MAX_LED_BLOCKS)
-    battery_x: int = 0
-    battery_y: int = 0
-    battery_phase: int = 0
+    rewards: tuple[tuple[int, int, int], ...] = ((0, 0, 0),) * MAX_LED_BLOCKS
     player_big: bool = False
     player_super: bool = False
     one_shot_x: int = 0
@@ -148,9 +149,7 @@ def decode_packet(packet: bytes) -> GameSnapshot:
         stomp_count,
         enemy_bytes,
         led_pop_ticks,
-        battery_x,
-        battery_y,
-        battery_phase,
+        reward_bytes,
         one_shot_x,
         one_shot_y,
         one_shot_active,
@@ -191,9 +190,7 @@ def decode_packet(packet: bytes) -> GameSnapshot:
         stomp_count=stomp_count,
         enemies=_decode_enemies(enemy_bytes),
         led_pop_ticks=led_pop_ticks,
-        battery_x=battery_x,
-        battery_y=battery_y,
-        battery_phase=battery_phase,
+        rewards=tuple(REWARD_STRUCT.iter_unpack(reward_bytes)),
         player_big=bool(player_state & PLAYER_STATE_BIG_FLAG),
         player_super=bool(player_state & PLAYER_STATE_SUPER_FLAG),
         one_shot_x=one_shot_x,
@@ -235,9 +232,7 @@ def encode_packet(snapshot: GameSnapshot) -> bytes:
         snapshot.stomp_count,
         _encode_enemies(snapshot.enemies),
         snapshot.led_pop_ticks,
-        snapshot.battery_x,
-        snapshot.battery_y,
-        snapshot.battery_phase,
+        b"".join(REWARD_STRUCT.pack(*reward) for reward in snapshot.rewards),
         snapshot.one_shot_x,
         snapshot.one_shot_y,
         snapshot.one_shot_active,
