@@ -283,7 +283,17 @@ void enemy_group_update(enemy_group *group, const LevelDefinition *level,
     size_t i;
 
     for (i = 0u; i < group->count; ++i){
-        enemy_activate_if_visible(&group->enemies[i], view_left, view_right);
-        enemy_update(&group->enemies[i], level, delta_time);
+        struct enemy *foe = &group->enemies[i];
+        enemy_activate_if_visible(foe, view_left, view_right);
+        if(foe->type == ENEMY_TYPE_STM){
+            float left = foe->object->x;
+            float right = left + (float)foe->object->width;
+            if(right <= view_left - ENEMY_WAKE_MARGIN ||
+                left >= view_right + ENEMY_WAKE_MARGIN
+            ){
+                continue;
+            }
+        }
+        enemy_update(foe, level, delta_time);
     }
 }
