@@ -8,7 +8,7 @@ class TivaGameStateReader:
             self,
             bus=0,
             device=0,
-            max_speed_hz=100000,
+            max_speed_hz=200000,
             spi_factory=None,
     ):
         self.bus = bus
