@@ -23,6 +23,8 @@
 
 #define GAME_UPDATE_HZ		60u
 #define FIXED_DELTA_TIME	(1.0f/60.0f)
+#define GAME_TICK_UNITS		1000u
+#define MAX_GAME_BACKLOG	(2u * GAME_TICK_UNITS)
 
 #ifndef DEVELOPMENT_SPI_KEYBOARD_INPUT
 #define DEVELOPMENT_SPI_KEYBOARD_INPUT 0
@@ -380,9 +382,15 @@ void main(void){
 		uint32_t elapsed_time = current_ms - previous_ms;
 		previous_ms = current_ms;
 
-		game_accumulator += elapsed_time * GAME_UPDATE_HZ;
+		/* Drop excess backlog so a stall cannot trigger a long burst of ticks. */
+		if(elapsed_time > (MAX_GAME_BACKLOG - game_accumulator) / GAME_UPDATE_HZ){
+			game_accumulator = MAX_GAME_BACKLOG;
+		}
+		else{
+			game_accumulator += elapsed_time * GAME_UPDATE_HZ;
+		}
 
-		while(game_accumulator >= 1000u){
+		while(game_accumulator >= GAME_TICK_UNITS){
 
 			#if DEVELOPMENT_SPI_KEYBOARD_INPUT
 			{
@@ -1208,7 +1216,7 @@ void main(void){
 				(void)spi_slave_publish(pi_packet);
 			}
 
-			game_accumulator -= 1000u;
+			game_accumulator -= GAME_TICK_UNITS;
 		}
 	}
 }

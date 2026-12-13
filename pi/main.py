@@ -4,7 +4,9 @@ import argparse
 import json
 import sys
 from contextlib import nullcontext
+from os import getenv
 from pathlib import Path
+from time import perf_counter
 import random
 
 import pygame
@@ -107,7 +109,7 @@ def build_level_scene(renderer, level_id, tivo):
 	)
 	background.set_sprite(level.get("background_frame", 0))
 
-	renderer.objects.clear()
+	renderer.clear_scene()
 
 	renderer.add_object(background)
 	add_level_tiles(renderer, {"solids": level.get("decor", [])})
@@ -339,6 +341,9 @@ def main(argv=None) -> int:
 		item_animation_tick = 0
 		size_flash_ticks = 0
 		running = True
+		profile = getenv("STB_PROFILE") == "1"
+		profile_start = None
+		profile_samples = []
 
 		try:
 			while running:
@@ -359,7 +364,11 @@ def main(argv=None) -> int:
 					break
 
 				spi_buttons = (buttons & ~0x04) | (0x04 if flag_audio_done else 0)
+				if profile:
+					poll_start = perf_counter()
 				snapshot = reader.poll(spi_buttons)
+				if profile:
+					poll_end = perf_counter()
 				level_changed = snapshot.level_id != active_level_id
 				desired_background = "super_music" if snapshot.player_super else "background_music"
 
@@ -516,7 +525,36 @@ def main(argv=None) -> int:
 					x = start + (offset if span > 0 else -offset)
 					for i, tile in enumerate(tiles):
 						tile.set_position(x + 16 * i, y)
-				renderer.draw(snapshot.led_count, snapshot.score, snapshot.lives, snapshot.menu_selection)
+				draw_times = renderer.draw(
+					snapshot.led_count, snapshot.score, snapshot.lives, snapshot.menu_selection,
+					profile=profile,
+				)
+				if profile:
+					now = perf_counter()
+					tick = snapshot.platform_tick
+					level = snapshot.level_id
+					if (profile_start is None or level != profile_start[1]
+							or tick < profile_start[2]):
+						profile_start = (now, level, tick)
+						profile_samples.clear()
+					else:
+						profile_samples.append((poll_end - poll_start, *draw_times))
+						elapsed = now - profile_start[0]
+						if elapsed >= 1.0:
+							spi, scene, scale, present = zip(*profile_samples)
+							average_ms = [
+								1000 * sum(samples) / len(samples)
+								for samples in (spi, scene, scale, present)
+							]
+							print(
+								f"level={level} fps={len(spi) / elapsed:.1f} "
+								f"game_ticks/s={(tick - profile_start[2]) / elapsed:.1f} "
+								f"avg ms SPI={average_ms[0]:.1f} scene={average_ms[1]:.1f} "
+								f"scale={average_ms[2]:.1f} present={average_ms[3]:.1f}",
+								file=sys.stderr, flush=True,
+							)
+							profile_start = (now, level, tick)
+							profile_samples.clear()
 				renderer.tick(60)
 
 		except KeyboardInterrupt:

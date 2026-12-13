@@ -276,11 +276,6 @@
       "y": 64
     },
     {
-      "type": "arduino",
-      "x": 1280,
-      "y": 80
-    },
-    {
       "type": "esp",
       "x": 1824,
       "y": 80
@@ -289,6 +284,11 @@
       "type": "stm",
       "x": 2128,
       "y": 192
+    },
+    {
+      "type": "arduino",
+      "x": 1280,
+      "y": 96
     }
   ],
   "solids": [
@@ -908,60 +908,6 @@
       "rect": [
         1152,
         144,
-        16,
-        16
-      ],
-      "sprite": "treetop_right"
-    },
-    {
-      "rect": [
-        1216,
-        96,
-        16,
-        16
-      ],
-      "sprite": "treetop_left"
-    },
-    {
-      "rect": [
-        1232,
-        96,
-        16,
-        16
-      ],
-      "sprite": "treetop_middle"
-    },
-    {
-      "rect": [
-        1248,
-        96,
-        16,
-        16
-      ],
-      "sprite": "treetop_middle"
-    },
-    {
-      "rect": [
-        1264,
-        96,
-        16,
-        16
-      ],
-      "sprite": "treetop_middle"
-    },
-    {
-      "rect": [
-        1280,
-        96,
-        16,
-        16
-      ],
-      "sprite": "treetop_middle"
-    },
-    {
-      "rect": [
-        1296,
-        96,
         16,
         16
       ],
@@ -1929,6 +1875,60 @@
         16
       ],
       "sprite": "chiseled_block"
+    },
+    {
+      "rect": [
+        1216,
+        112,
+        16,
+        16
+      ],
+      "sprite": "treetop_left"
+    },
+    {
+      "rect": [
+        1232,
+        112,
+        16,
+        16
+      ],
+      "sprite": "treetop_middle"
+    },
+    {
+      "rect": [
+        1248,
+        112,
+        16,
+        16
+      ],
+      "sprite": "treetop_middle"
+    },
+    {
+      "rect": [
+        1264,
+        112,
+        16,
+        16
+      ],
+      "sprite": "treetop_middle"
+    },
+    {
+      "rect": [
+        1280,
+        112,
+        16,
+        16
+      ],
+      "sprite": "treetop_middle"
+    },
+    {
+      "rect": [
+        1296,
+        112,
+        16,
+        16
+      ],
+      "sprite": "treetop_right"
     }
   ],
   "pipes": [],
@@ -3521,42 +3521,6 @@
       "rect": [
         1136,
         224,
-        16,
-        16
-      ],
-      "sprite": "tree_trunk"
-    },
-    {
-      "rect": [
-        1232,
-        96,
-        16,
-        16
-      ],
-      "sprite": "tree_trunk"
-    },
-    {
-      "rect": [
-        1248,
-        96,
-        16,
-        16
-      ],
-      "sprite": "tree_trunk"
-    },
-    {
-      "rect": [
-        1264,
-        96,
-        16,
-        16
-      ],
-      "sprite": "tree_trunk"
-    },
-    {
-      "rect": [
-        1280,
-        96,
         16,
         16
       ],

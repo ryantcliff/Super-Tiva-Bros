@@ -2,6 +2,7 @@
 
 import pygame
 from pathlib import Path
+from time import perf_counter
 
 ASSET_DIR = Path(__file__).resolve().parent / "assets" / "sprites"
 
@@ -63,6 +64,8 @@ class Render:
 	def __init__(self):
 		self.screen = None
 		self.objects = []
+		self.terrain_regions = {}
+		self.next_draw_order = 0
 		self.camera = Camera()
 		self.clock = None
 		self.hud_font = None
@@ -84,16 +87,38 @@ class Render:
 		pygame.quit()
 
 	def add_object(self, game_object):
-		self.objects.append(game_object)
+		self.objects.append((self.next_draw_order, game_object))
+		self.next_draw_order += 1
 
-	def draw(self, led_count=0, score=0, lives=3, menu_selection=0):
+	def add_terrain(self, game_object):
+		image = game_object.get_sprite().image
+		x, y = int(game_object.x), int(game_object.y)
+		for region in self.regions_for(x, y, image.get_width(), image.get_height()):
+			self.terrain_regions.setdefault(region, {})[self.next_draw_order] = game_object
+		self.next_draw_order += 1
+
+	def clear_scene(self):
+		self.objects.clear()
+		self.terrain_regions.clear()
+		self.next_draw_order = 0
+
+	@staticmethod
+	def regions_for(x, y, width, height):
+		for row in range(y // SCREEN_HEIGHT, (y + height - 1) // SCREEN_HEIGHT + 1):
+			for column in range(x // SCREEN_WIDTH, (x + width - 1) // SCREEN_WIDTH + 1):
+				yield column, row
+
+	def draw(self, led_count=0, score=0, lives=3, menu_selection=0, *, profile=False):
+		if profile:
+			scene_start = perf_counter()
 		self.screen.fill((0, 0, 0))
-		objects = sorted(
-			self.objects,
-			key=lambda obj: obj.layer
-		)
+		candidates = dict(self.objects)
+		for region in self.regions_for(
+			int(self.camera.x), int(self.camera.y), SCREEN_WIDTH + 1, SCREEN_HEIGHT + 1
+		):
+			candidates.update(self.terrain_regions.get(region, {}))
 
-		for game_object in objects:
+		for _, game_object in sorted(candidates.items(), key=lambda entry: (entry[1].layer, entry[0])):
 			if not game_object.visible:
 				continue
 			sprite = game_object.get_sprite()
@@ -122,10 +147,16 @@ class Render:
 				color = (255, 220, 90) if selected else (255, 255, 255)
 				label = self.hud_font.render(text, True, color)
 				self.screen.blit(label, label.get_rect(center=(128, y)))
+		if profile:
+			scale_start = perf_counter()
 		frame = pygame.transform.scale(self.screen, self.safe_size)
+		if profile:
+			present_start = perf_counter()
 		self.display.fill((0, 0, 0))
 		self.display.blit(frame, frame.get_rect(center=self.display.get_rect().center))
 		pygame.display.flip()
+		if profile:
+			return scale_start - scene_start, present_start - scale_start, perf_counter() - present_start
 
 	def tick(self, fps=60):
 		self.clock.tick(fps)

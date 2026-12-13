@@ -605,12 +605,6 @@ static const LevelSolid level_2_solids[] = {
     {1120, 144, 16, 16},
     {1136, 144, 16, 16},
     {1152, 144, 16, 16},
-    {1216, 96, 16, 16},
-    {1232, 96, 16, 16},
-    {1248, 96, 16, 16},
-    {1264, 96, 16, 16},
-    {1280, 96, 16, 16},
-    {1296, 96, 16, 16},
     {1568, 176, 16, 16},
     {1584, 176, 16, 16},
     {1600, 176, 16, 16},
@@ -718,6 +712,12 @@ static const LevelSolid level_2_solids[] = {
     {2288, 160, 16, 16},
     {2288, 176, 16, 16},
     {2288, 192, 16, 16},
+    {1216, 112, 16, 16},
+    {1232, 112, 16, 16},
+    {1248, 112, 16, 16},
+    {1264, 112, 16, 16},
+    {1280, 112, 16, 16},
+    {1296, 112, 16, 16},
     {944, 160, 16, 16},
 };
 
@@ -857,9 +857,9 @@ static const LevelEnemy level_2_enemies[] = {
     {0u, 704, 48, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
     {0u, 736, 48, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
     {1u, 1184, 64, 16u, 16u, 0.0f, 400.0f, 200u, 1u, 0u, 2000u, 0},  /* esp */
-    {0u, 1280, 80, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
     {1u, 1824, 80, 16u, 16u, 0.0f, 400.0f, 200u, 1u, 0u, 2000u, 0},  /* esp */
     {2u, 2128, 192, 16u, 16u, 30.0f, 400.0f, 400u, 2u, 1u, 3000u, 0},  /* stm */
+    {0u, 1280, 96, 16u, 16u, 30.0f, 400.0f, 100u, 1u, 1u, 0u, 0},  /* arduino */
 };
 
 static const LevelPipeLink level_0_pipe_links[] = {
@@ -928,7 +928,7 @@ static const LevelPlatform level_2_platforms[] = {
 
 static const LevelDefinition levels[] = {
     {LEVEL_ID_START, 3376, 479, 42.0f, 191.0f, level_0_solids, ARRAY_COUNT(level_0_solids), {3172, 39, 8, 152}, 1u, {3257, 176, 30, 31}, level_0_items, ARRAY_COUNT(level_0_items), level_0_enemies, ARRAY_COUNT(level_0_enemies), level_0_pipe_links, ARRAY_COUNT(level_0_pipe_links), level_0_led_blocks, ARRAY_COUNT(level_0_led_blocks), NULL, 0u},
-    {LEVEL_ID_SECOND, 3072, 720, 32.0f, 191.0f, level_1_solids, ARRAY_COUNT(level_1_solids), {2756, 40, 8, 152}, 1u, {2840, 176, 30, 31}, level_1_items, ARRAY_COUNT(level_1_items), level_1_enemies, ARRAY_COUNT(level_1_enemies), level_1_pipe_links, ARRAY_COUNT(level_1_pipe_links), level_1_led_blocks, ARRAY_COUNT(level_1_led_blocks), level_1_platforms, ARRAY_COUNT(level_1_platforms)},
+    {LEVEL_ID_SECOND, 3072, 720, 32.0f, 191.0f, level_1_solids, ARRAY_COUNT(level_1_solids), {2756, 40, 8, 152}, 1u, {24, 176, 30, 31}, level_1_items, ARRAY_COUNT(level_1_items), level_1_enemies, ARRAY_COUNT(level_1_enemies), level_1_pipe_links, ARRAY_COUNT(level_1_pipe_links), level_1_led_blocks, ARRAY_COUNT(level_1_led_blocks), level_1_platforms, ARRAY_COUNT(level_1_platforms)},
     {LEVEL_ID_THIRD, 2816, 240, 32.0f, 191.0f, level_2_solids, ARRAY_COUNT(level_2_solids), {2436, 40, 8, 152}, 1u, {25, 176, 30, 31}, level_2_items, ARRAY_COUNT(level_2_items), level_2_enemies, ARRAY_COUNT(level_2_enemies), NULL, 0u, level_2_led_blocks, ARRAY_COUNT(level_2_led_blocks), level_2_platforms, ARRAY_COUNT(level_2_platforms)},
 };
 

@@ -111,7 +111,7 @@ def add_level_tiles(renderer, level):
 				if sprite_name == "underground_chiseled_block":
 					block_sprite = block.get_sprite()
 					block_sprite.image = underground_palette(block_sprite.image)
-				renderer.add_object(block)
+				renderer.add_terrain(block)
 
 
 def add_custom_pipe_tiles(renderer, pipe):
