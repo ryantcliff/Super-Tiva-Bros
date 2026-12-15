@@ -22,80 +22,7 @@ BOARD = "board/ti_ek-tm4c1294xl.cfg"
 TARGET = "tm4c1294ncpdt.cpu"
 FLASH_SIZE = 1024 * 1024
 STACK_TOP = 0x20040000
-STARTUP = "tm4c1294ncpdt_startup_ccs.c"
 ELF_NAME = "super-tiva-bros.elf"
-TI_ASSEMBLY = {
-    "src/controller_gpio_init.s": {"input_controller_gpio_init", "input_controller_delay"},
-    "src/uart_init.s": {"uart_init"},
-}
-
-LINKER = """ENTRY(ResetISR)
-
-MEMORY
-{
-    FLASH (rx)  : ORIGIN = 0x00000000, LENGTH = 1024K
-    SRAM  (rwx) : ORIGIN = 0x20000000, LENGTH = 256K
-}
-
-__STACK_TOP = ORIGIN(SRAM) + LENGTH(SRAM);
-
-SECTIONS
-{
-    .intvecs ORIGIN(FLASH) : { KEEP(*(.intvecs)) } > FLASH
-    .text : { *(.text .text.*) *(.rodata .rodata.*) } > FLASH
-    .ARM.extab : { *(.ARM.extab* .gnu.linkonce.armextab.*) } > FLASH
-    .ARM.exidx :
-    {
-        __exidx_start = .;
-        *(.ARM.exidx* .gnu.linkonce.armexidx.*)
-        __exidx_end = .;
-    } > FLASH
-
-    .data :
-    {
-        . = ALIGN(4);
-        __data_start__ = .;
-        *(.data .data.*)
-        . = ALIGN(4);
-        __data_end__ = .;
-    } > SRAM AT> FLASH
-    __data_load__ = LOADADDR(.data);
-
-    .bss (NOLOAD) :
-    {
-        . = ALIGN(4);
-        __bss_start__ = .;
-        *(.bss .bss.*) *(COMMON)
-        . = ALIGN(4);
-        __bss_end__ = .;
-    } > SRAM
-
-    PROVIDE(end = __bss_end__);
-    PROVIDE(_end = __bss_end__);
-}
-"""
-
-GCC_DECLARATIONS = """extern void main(void);
-extern const uint32_t __data_load__[];
-extern uint32_t __data_start__[];
-extern uint32_t __data_end__[];
-extern uint32_t __bss_start__[];
-extern uint32_t __bss_end__[];"""
-
-GCC_RESET = """{
-    const uint32_t *source = __data_load__;
-    for (uint32_t *dest = __data_start__; dest != __data_end__; ++dest) {
-        *dest = *source++;
-    }
-    for (uint32_t *dest = __bss_start__; dest != __bss_end__; ++dest) {
-        *dest = 0;
-    }
-
-    main();
-    for (;;) {
-    }
-}"""
-
 PROBE = """import sys
 from collections import Counter
 from time import sleep
@@ -130,43 +57,13 @@ def run(*args, cwd=None, capture=False):
 
 def repository(directory):
     root = Path(run("git", "rev-parse", "--show-toplevel", cwd=directory, capture=True).strip())
-    if not (root / STARTUP).is_file() or not (root / "include/protocol.h").is_file():
+    if not (root / "src/main.c").is_file() or not (root / "include/protocol.h").is_file():
         raise ValueError(f"{root} does not look like a Super Tiva Bros firmware checkout.")
     return root
 
 
 def epoch_label():
     return datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-
-
-def replace_once(source, pattern, replacement):
-    result, count = re.subn(pattern, lambda _match: replacement, source)
-    if count != 1:
-        raise ValueError(f"Expected one match in the CCS startup file for {pattern!r}; found {count}.")
-    return result
-
-
-def convert_startup(original, destination):
-    source = original.read_text(encoding="utf-8")
-    source = replace_once(source, r"extern void _c_int00\(void\);", GCC_DECLARATIONS)
-    source = replace_once(
-        source, r'#pragma\s+DATA_SECTION\s*\(\s*g_pfnVectors\s*,\s*"\.intvecs"\s*\)',
-        '__attribute__((section(".intvecs"), used))',
-    )
-    source = replace_once(
-        source, r"(?m)^ResetISR\(void\)\s*\{[^{}]*^\}", "ResetISR(void)\n" + GCC_RESET,
-    )
-    destination.write_text(source, encoding="utf-8")
-
-
-def convert_assembly(original, destination, functions):
-    lines = [".syntax unified", ".cpu cortex-m4", ".thumb"]
-    for line in original.read_text(encoding="utf-8").splitlines():
-        line = line.replace(";", "@", 1)
-        if line.strip().removesuffix(":") in functions and line.strip().endswith(":"):
-            lines.append("    .thumb_func")
-        lines.append(line)
-    destination.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def check_vectors(elf):
@@ -208,13 +105,11 @@ def report_protocol(firmware, reader):
 
 
 def build(root, state, keyboard):
+    startup = root / "firmware/startup_gcc.c"
+    linker = root / "firmware/tm4c1294.ld"
+    if not startup.is_file() or not linker.is_file():
+        raise ValueError("GCC startup or linker script is missing. Use the build tool from this checkout.")
     output = Path(tempfile.mkdtemp(prefix=f"build-{epoch_label()}-", dir=state))
-    generated = output / "generated"
-    generated.mkdir()
-    startup = generated / "startup_gcc.c"
-    linker = generated / "tm4c1294.ld"
-    convert_startup(root / STARTUP, startup)
-    linker.write_text(LINKER, encoding="utf-8")
     paths = run(
         "git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "src/",
         cwd=root, capture=True,
@@ -231,9 +126,6 @@ def build(root, state, keyboard):
         source = root / name
         obj = output / (name + ".o")
         obj.parent.mkdir(parents=True, exist_ok=True)
-        if name in TI_ASSEMBLY:
-            source = generated / source.name
-            convert_assembly(root / name, source, TI_ASSEMBLY[name])
         flags = c_flags if source.suffix == ".c" else ()
         print(f"Compiling {name}", flush=True)
         run(GCC, *CPU, "-g", *flags, "-c", source, "-o", obj, cwd=root)
