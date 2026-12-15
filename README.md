@@ -109,6 +109,7 @@ python3 -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
 - `src/` and `include/` contain the firmware and hardware interfaces.
+- `firmware/` contains the GCC startup code and linker script for the TM4C1294.
 - `pi/` contains the SPI reader, renderer, audio playback, and assets.
 - `tests/` contains host-side Python and C tests.
 
