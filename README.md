@@ -42,7 +42,7 @@ The HUD tracks LEDs, score, and lives. World 1-1 is the project showcase. The re
 
 The Pi is the SPI controller and the Tiva’s interrupt-driven SSI2 peripheral returns a compact binary snapshot. The Pi draws the frame locally using the reported camera, player, enemies, pickups, projectiles, HUD, and event counters. It signals back when the level-finish audio has completed so the Tiva can advance. The same link carries input in the optional SSH keyboard development mode.
 
-The current build uses **SPI mode 1 at 100 kHz**, **protocol version 20**, and **152-byte snapshots** on `/dev/spidev0.0`. The packet starts with `a5 14`. Build the firmware and run the Pi code from the same revision.
+The Pi uses **SPI mode 1 at 100 kHz** on `/dev/spidev0.0`. Build the firmware and run the Pi code from the same checkout so the protocol version, packet length, and level data agree.
 
 | Raspberry Pi GPIO header | Tiva |
 | --- | --- |
@@ -58,21 +58,39 @@ The console tray, lid, rear I/O panel, controller shells, and button caps are av
 
 ## Build and run
 
-1. **Build the firmware.** Import the repository as an existing project in Code Composer Studio with **Copy projects into workspace** unchecked. The checked-in setup uses CCS 12.8.1, TI ARM Compiler 20.2.7.LTS, and TivaWare 2.2.0.295. If TivaWare is installed elsewhere, update the include and library paths in Debug and Release. Build and flash the LaunchPad through its onboard ICDI interface. The default firmware reads the physical controller.
-2. **Prepare the Pi.** Use a checkout of the same revision with Python 3, Pygame, and `spidev`. Enable SPI in Raspberry Pi OS and confirm that `/dev/spidev0.0` exists. For the CRT setup, use a compatible 3.5 mm composite A/V cable from the Pi to the RF modulator and set the TV and modulator to the same channel.
-3. **Start the game.** From the repository root, run the following in the Pi’s display session.
+The firmware workflow runs from the Raspberry Pi shell, including over SSH. It uses Arm GCC and OpenOCD with the LaunchPad’s onboard ICDI debugger.
+
+1. **Install the tools** on Raspberry Pi OS:
+
+   ```sh
+   sudo apt update
+   sudo apt install --no-install-recommends git python3 python3-pygame python3-spidev \
+       gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi openocd
+   ```
+
+2. **Connect the hardware.** Connect the LaunchPad’s **DEBUG USB** port to the Pi. Enable SPI in Raspberry Pi OS and confirm that `/dev/spidev0.0` exists. For the CRT setup, use a compatible 3.5 mm composite A/V cable from the Pi to the RF modulator and set the TV and modulator to the same channel.
+
+3. **Build and test.** From the repository root, with the renderer stopped, run:
+
+   ```sh
+   ./tools/stb.py build
+   ./tools/stb.py status
+   ./tools/stb.py backup   # Save the existing firmware before the first flash
+   ./tools/stb.py flash
+   ./tools/stb.py probe
+   ```
+
+   The build uses `-O2`, checks the reset, SysTick, and SSI2 vectors, and saves the ELF and map under `$XDG_STATE_HOME/stb-gcc` (default `~/.local/state/stb-gcc`). Check that `status` reports the same firmware and Pi reader protocol before flashing. `flash` programs the latest successful build for this checkout, verifies the image, and confirms a software reset. It programs word by word to work around ICDI block-write timeouts, so output may pause for a minute or more. `probe` checks for 40 valid snapshots with advancing sequence numbers.
+
+4. **Start the game.** From the same checkout, run this in the Pi’s display session:
 
    ```sh
    python3 -m pi.main --controller
    ```
 
-For bench testing over SSH, build the firmware with `DEVELOPMENT_SPI_KEYBOARD_INPUT=1` and run the Pi program without `--controller` from an interactive terminal with access to the Pi display. Use arrows to move, Z for A, X for B, and Enter for Start. Press Q, Escape, or Ctrl+C to exit.
+For keyboard bench testing over SSH, use `./tools/stb.py build --keyboard` before flashing. Run the Pi program without `--controller` from an interactive terminal with access to the Pi display. Use arrows to move, Z for A, X for B, and Enter for Start. Press Q, Escape, or Ctrl+C to exit. Use a plain `build` to return to physical controller input.
 
-If startup reports an SPI packet error, check that the Tiva is running and that both devices use the same protocol version and packet length. To check what the Pi expects:
-
-```sh
-python3 -B -c 'from pi.game_protocol import PROTOCOL_VERSION, PACKET_STRUCT; print(PROTOCOL_VERSION, PACKET_STRUCT.size)'
-```
+Use `./tools/stb.py reset` to restart the Tiva over SSH, `./tools/stb.py restore /path/to/before-flash.bin` to restore a verified full flash backup, or `./tools/stb.py --help` for all commands. If OpenOCD reports an `SRST error` on connection, check the later flash verification and software-reset results.
 
 ## Develop levels and audio
 
