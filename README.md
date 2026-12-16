@@ -92,6 +92,48 @@ For keyboard bench testing over SSH, use `./tools/stb.py build --keyboard` befor
 
 Use `./tools/stb.py reset` to restart the Tiva over SSH, `./tools/stb.py restore /path/to/before-flash.bin` to restore a verified full flash backup, or `./tools/stb.py --help` for all commands. If OpenOCD reports an `SRST error` on connection, check the later flash verification and software-reset results.
 
+## Level painter
+
+Edit the game's level JSON on Windows, macOS, or Linux with Python 3.10+ and Pygame. [Download the level painter and project assets as a ZIP](https://github.com/ryantcliff/Super-Tiva-Bros/archive/refs/heads/1-2.zip), extract it, and open a terminal in the extracted folder.
+
+**Windows (PowerShell)**
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install pygame
+.\.venv\Scripts\python.exe -m tools.level_painter --list
+.\.venv\Scripts\python.exe -m tools.level_painter 1
+```
+
+**macOS or Linux**
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install pygame
+.venv/bin/python -m tools.level_painter --list
+.venv/bin/python -m tools.level_painter 1
+```
+
+The example opens World 1-2. Pass another level ID from `--list` or a path to an existing level JSON to edit that level.
+
+| Action | Control |
+| --- | --- |
+| Select terrain, enemies, items, platforms, spawn, or goal | Click a brush. Scroll over the palette to reach the full list. |
+| Paint or erase | Left-click or drag to paint. Right-click or drag to erase. |
+| Paint a solid rectangle | Shift + left-drag |
+| Set a moving platform's route | Select the platform brush and drag horizontally |
+| Choose a reward | Select a reward-block brush, then use the reward selector at the bottom of the palette |
+| Pan or zoom | Middle-drag or arrow keys to pan. Scroll over the map to zoom. Home returns to the map origin. |
+| Toggle grid snapping | F |
+| Undo, redo, or save | Toolbar buttons or Ctrl+Z, Ctrl+Y, and Ctrl+S. Ctrl+Shift+Z also redoes an edit. |
+
+Save validates the edited level with the project's generator and writes the level JSON only after validation succeeds. Before building firmware for the edited map, regenerate the game data from the same checkout:
+
+```sh
+python3 tools/generate_levels.py
+python3 tools/generate_levels.py --check
+```
+
 ## Develop levels and audio
 
 Maps are authored in JSON. The Pi reads them at runtime, while the generator produces the collision and gameplay tables compiled into the Tiva firmware. After changing maps or generator inputs, regenerate the tables and deploy matching copies to both boards.
