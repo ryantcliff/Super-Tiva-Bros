@@ -92,6 +92,10 @@ For keyboard bench testing over SSH, use `./tools/stb.py build --keyboard` befor
 
 Use `./tools/stb.py reset` to restart the Tiva over SSH, `./tools/stb.py restore /path/to/before-flash.bin` to restore a verified full flash backup, or `./tools/stb.py --help` for all commands. If OpenOCD reports an `SRST error` on connection, check the later flash verification and software-reset results.
 
+## Level painter
+
+Design Super Tiva Bros levels with the desktop painter. The [painter and setup guide](https://github.com/ryantcliff/Super-Tiva-Bros/tree/1-2#level-painter) are on the `1-2` branch with its matching level format. [Download the ZIP](https://github.com/ryantcliff/Super-Tiva-Bros/archive/refs/heads/1-2.zip) to get the editor and project assets without installing Git.
+
 ## Develop levels and audio
 
 Maps are authored in JSON. The Pi reads them at runtime, while the generator produces the collision and gameplay tables compiled into the Tiva firmware. After changing maps or generator inputs, regenerate the tables and deploy matching copies to both boards.
