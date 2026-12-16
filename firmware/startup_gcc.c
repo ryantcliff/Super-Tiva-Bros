@@ -213,6 +213,12 @@ void (* const g_pfnVectors[])(void) =
 void
 ResetISR(void)
 {
+    /* Enable access to the Cortex-M4F's floating-point registers. */
+    volatile uint32_t *const cpacr = (volatile uint32_t *)0xE000ED88u;
+    *cpacr |= 0xFu << 20;
+    __asm__ volatile ("dsb" ::: "memory");
+    __asm__ volatile ("isb" ::: "memory");
+
     const uint32_t *source = __data_load__;
     for (uint32_t *dest = __data_start__; dest != __data_end__; ++dest) {
         *dest = *source++;

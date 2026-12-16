@@ -17,7 +17,7 @@ import tempfile
 
 STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "stb-gcc"
 GCC = "arm-none-eabi-gcc"
-CPU = ("-mcpu=cortex-m4", "-mthumb")
+CPU = ("-mcpu=cortex-m4", "-mthumb", "-mfpu=fpv4-sp-d16", "-mfloat-abi=softfp")
 BOARD = "board/ti_ek-tm4c1294xl.cfg"
 TARGET = "tm4c1294ncpdt.cpu"
 FLASH_SIZE = 1024 * 1024
